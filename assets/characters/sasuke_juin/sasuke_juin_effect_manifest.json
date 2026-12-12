@@ -1,0 +1,754 @@
+{
+  "effects": {
+    "tkatm": {
+      "frames": [
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/be50ebc38343025c7249e3daa2ba69ca.png",
+        "pixels/c9987b91146840f9e27f1ee86c34aca1.png",
+        "pixels/076ab830bf9aeb17e57d6201257301f9.png",
+        "pixels/5ef8443c7ef683f836b964e6744e5b33.png",
+        "pixels/87e63e4358825b0249d8eca516447ca9.png",
+        "pixels/c9087c1691bfb7a413d66c552eb4fb5a.png",
+        "pixels/f470b1b6453cdbf8077cf14cc1d2081a.png",
+        "pixels/c64bf9e1aba56fcd74e431e6f0ab2e09.png",
+        "pixels/567922821050eb36a29a215c9d163fc2.png",
+        "pixels/af486d1f240c8dd5eb946b03ba17633a.png",
+        "pixels/a8cdca9f85f5165413bf864da4514892.png",
+        "pixels/456df187e92da8fc03adcab527d415c4.png",
+        "pixels/297edbcd51db5cfb9d25b7c6166b0ab8.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/blank.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [],
+      "native_controller": true,
+      "labels": {
+        "loop": 15,
+        "hit": 16
+      },
+      "pixel_offsets": {
+        "0": [
+          0,
+          0.25,
+          0.25
+        ],
+        "1": [
+          0,
+          0.375,
+          0.25
+        ],
+        "2": [
+          0.125,
+          -0.25,
+          0.25
+        ],
+        "3": [
+          0.125,
+          -0.125,
+          0.25
+        ],
+        "4": [
+          0.125,
+          0.25,
+          0.25
+        ],
+        "5": [
+          0.125,
+          0.25,
+          0.25
+        ],
+        "6": [
+          0.25,
+          0.125,
+          0.25
+        ],
+        "7": [
+          0,
+          0.25,
+          0.25
+        ],
+        "8": [
+          0.375,
+          0.125,
+          0.25
+        ],
+        "9": [
+          0.125,
+          0.5,
+          0.25
+        ],
+        "10": [
+          0.125,
+          0.375,
+          0.25
+        ],
+        "11": [
+          0.125,
+          0.25,
+          0.25
+        ],
+        "12": [
+          0.25,
+          0.125,
+          0.25
+        ],
+        "13": [
+          0,
+          0.25,
+          0.25
+        ],
+        "14": [
+          0,
+          0.25,
+          0.25
+        ],
+        "15": [
+          0,
+          0.25,
+          0.25
+        ],
+        "16": [
+          0,
+          0,
+          1
+        ],
+        "17": [
+          0,
+          0,
+          1
+        ],
+        "18": [
+          0,
+          0.25,
+          0.25
+        ],
+        "19": [
+          0,
+          0.25,
+          0.25
+        ],
+        "20": [
+          0,
+          0,
+          1
+        ],
+        "21": [
+          0,
+          0,
+          1
+        ],
+        "22": [
+          0,
+          0.25,
+          0.25
+        ],
+        "23": [
+          0,
+          0.25,
+          0.25
+        ],
+        "24": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -21.3,
+        -21.6,
+        40.75,
+        44.5
+      ]
+    },
+    "zh1atm": {
+      "frames": [
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/be50ebc38343025c7249e3daa2ba69ca.png",
+        "pixels/c9987b91146840f9e27f1ee86c34aca1.png",
+        "pixels/076ab830bf9aeb17e57d6201257301f9.png",
+        "pixels/5ef8443c7ef683f836b964e6744e5b33.png",
+        "pixels/87e63e4358825b0249d8eca516447ca9.png",
+        "pixels/c9087c1691bfb7a413d66c552eb4fb5a.png",
+        "pixels/f470b1b6453cdbf8077cf14cc1d2081a.png",
+        "pixels/c64bf9e1aba56fcd74e431e6f0ab2e09.png",
+        "pixels/567922821050eb36a29a215c9d163fc2.png",
+        "pixels/af486d1f240c8dd5eb946b03ba17633a.png",
+        "pixels/a8cdca9f85f5165413bf864da4514892.png",
+        "pixels/456df187e92da8fc03adcab527d415c4.png",
+        "pixels/297edbcd51db5cfb9d25b7c6166b0ab8.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/eb833e5126fe933fa720e71aad58bc5b.png",
+        "pixels/blank.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [],
+      "native_controller": true,
+      "labels": {
+        "loop": 15,
+        "hit": 16
+      },
+      "pixel_offsets": {
+        "0": [
+          0,
+          0.25,
+          0.25
+        ],
+        "1": [
+          0,
+          0.375,
+          0.25
+        ],
+        "2": [
+          0.125,
+          -0.25,
+          0.25
+        ],
+        "3": [
+          0.125,
+          -0.125,
+          0.25
+        ],
+        "4": [
+          0.125,
+          0.25,
+          0.25
+        ],
+        "5": [
+          0.125,
+          0.25,
+          0.25
+        ],
+        "6": [
+          0.25,
+          0.125,
+          0.25
+        ],
+        "7": [
+          0,
+          0.25,
+          0.25
+        ],
+        "8": [
+          0.375,
+          0.125,
+          0.25
+        ],
+        "9": [
+          0.125,
+          0.5,
+          0.25
+        ],
+        "10": [
+          0.125,
+          0.375,
+          0.25
+        ],
+        "11": [
+          0.125,
+          0.25,
+          0.25
+        ],
+        "12": [
+          0.25,
+          0.125,
+          0.25
+        ],
+        "13": [
+          0,
+          0.25,
+          0.25
+        ],
+        "14": [
+          0,
+          0.25,
+          0.25
+        ],
+        "15": [
+          0,
+          0.25,
+          0.25
+        ],
+        "16": [
+          0,
+          0,
+          1
+        ],
+        "17": [
+          0,
+          0,
+          1
+        ],
+        "18": [
+          0,
+          0.25,
+          0.25
+        ],
+        "19": [
+          0,
+          0.25,
+          0.25
+        ],
+        "20": [
+          0,
+          0,
+          1
+        ],
+        "21": [
+          0,
+          0,
+          1
+        ],
+        "22": [
+          0,
+          0.25,
+          0.25
+        ],
+        "23": [
+          0,
+          0.25,
+          0.25
+        ],
+        "24": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -21.3,
+        -21.6,
+        40.75,
+        44.5
+      ]
+    },
+    "zh3mc": {
+      "frames": [
+        "pixels/6b0ae8c064924d7248134c28194f1877.png",
+        "pixels/6b0ae8c064924d7248134c28194f1877.png",
+        "pixels/3011f40157f9fa190c75037b18c51dab.png",
+        "pixels/2cefad60d9ba07aca9ec660a59ae3222.png",
+        "pixels/2cefad60d9ba07aca9ec660a59ae3222.png",
+        "pixels/199b73f6132e6515204bef3f63e6ec64.png",
+        "pixels/199b73f6132e6515204bef3f63e6ec64.png",
+        "pixels/199b73f6132e6515204bef3f63e6ec64.png",
+        "pixels/199b73f6132e6515204bef3f63e6ec64.png",
+        "pixels/0bc0de7048fdf15d1b8e2c564f5216c9.png",
+        "pixels/0bc0de7048fdf15d1b8e2c564f5216c9.png",
+        "pixels/ccecb32bc97bd7d26ba4878ce9da64dd.png",
+        "pixels/ccecb32bc97bd7d26ba4878ce9da64dd.png",
+        "pixels/blank.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [
+        {
+          "global_frame": 0,
+          "relative_frame": 0,
+          "duration": 8,
+          "scripts": [
+            "var $attacker_ctrler:*;\n\nfunction setAttackerCtrler(attackerCtrler:*):void{\n\t$attacker_ctrler = attackerCtrler;\n}"
+          ],
+          "calls": []
+        },
+        {
+          "global_frame": 8,
+          "relative_frame": 8,
+          "duration": 6,
+          "scripts": [
+            "$attacker_ctrler.endAct();"
+          ],
+          "calls": []
+        },
+        {
+          "global_frame": 4,
+          "relative_frame": 4,
+          "duration": 10,
+          "scripts": [
+            "$attacker_ctrler.effect.playSoundHit2();"
+          ],
+          "calls": []
+        }
+      ],
+      "native_controller": true,
+      "labels": {},
+      "pixel_offsets": {
+        "0": [
+          -18.75,
+          -19,
+          0.25
+        ],
+        "1": [
+          -18.75,
+          -19,
+          0.25
+        ],
+        "2": [
+          -11.375,
+          -34.5,
+          0.25
+        ],
+        "3": [
+          -5,
+          -38,
+          0.25
+        ],
+        "4": [
+          -5,
+          -38,
+          0.25
+        ],
+        "5": [
+          5.5,
+          -53.5,
+          0.25
+        ],
+        "6": [
+          5.5,
+          -53.5,
+          0.25
+        ],
+        "7": [
+          5.5,
+          -53.5,
+          0.25
+        ],
+        "8": [
+          5.5,
+          -53.5,
+          0.25
+        ],
+        "9": [
+          -2,
+          -55.375,
+          0.25
+        ],
+        "10": [
+          -2,
+          -55.375,
+          0.25
+        ],
+        "11": [
+          14,
+          -57.5,
+          0.25
+        ],
+        "12": [
+          14,
+          -57.5,
+          0.25
+        ],
+        "13": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -66.85,
+        -46.25,
+        84.75,
+        57
+      ]
+    },
+    "cbsmc": {
+      "frames": [
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5c71ebe639f629175058a49b6d40b5b6.png",
+        "pixels/5f2ad9ec8aeb846ba739995f2f9fc587.png",
+        "pixels/1c89ad58821ba5f5da6b46583329f08a.png",
+        "pixels/0e2ab85de0c0e1f6148a1121d3f65a2f.png",
+        "pixels/c636ca8e32ee4aa8221f359901722f00.png",
+        "pixels/26a80568f30dfa76e07fc437f4ce9127.png",
+        "pixels/f80568aaa106530298b2d5dc1a18b591.png",
+        "pixels/9d33bf67fa5c92b3b9bb1dd1d93329ae.png",
+        "pixels/9d33bf67fa5c92b3b9bb1dd1d93329ae.png",
+        "pixels/9d33bf67fa5c92b3b9bb1dd1d93329ae.png",
+        "pixels/9d33bf67fa5c92b3b9bb1dd1d93329ae.png",
+        "pixels/21b7c5a33f01f34589c62a2e2900cf25.png",
+        "pixels/f7db0c48497ce3d015d26159423f7d9f.png",
+        "pixels/05074317c6ca1e3b5b1f44f0384aa411.png",
+        "pixels/6a3343e59eea3e234a2f85f5e0291ab4.png",
+        "pixels/622ba5b7657a9fcb181b85ac3d41e433.png",
+        "pixels/634361e1f95f07aadd5739ab843a2c69.png",
+        "pixels/cc8be075f7d8fc6ac6c7e3b967df1dec.png",
+        "pixels/b48c04e1be91ffaf67311541fdba410d.png",
+        "pixels/c4a8c5bf420fc4e77edcb56d126588db.png",
+        "pixels/201e44f5bb6a5680af6f90ffbf17f23e.png",
+        "pixels/a5a27ed6d0bdda2d0dac67e3a4a2a144.png",
+        "pixels/009539b2f3e959a8a97fd766064633cb.png",
+        "pixels/009539b2f3e959a8a97fd766064633cb.png",
+        "pixels/7c2508f60c9c8f31125531a8f5b752c4.png",
+        "pixels/7c2508f60c9c8f31125531a8f5b752c4.png",
+        "pixels/966f71929e5f4ea04dfa7e91a90443a7.png",
+        "pixels/966f71929e5f4ea04dfa7e91a90443a7.png",
+        "pixels/1b43f28315768e63b4ef908bdfcf7b17.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [
+        {
+          "global_frame": 0,
+          "relative_frame": 0,
+          "duration": 9,
+          "scripts": [
+            "var $attacker_ctrler:*;\n\nfunction setAttackerCtrler(attackerCtrler:*):void{\n\t$attacker_ctrler = attackerCtrler;\n}"
+          ],
+          "calls": []
+        },
+        {
+          "global_frame": 9,
+          "relative_frame": 9,
+          "duration": 13,
+          "scripts": [
+            "$attacker_ctrler.effect.shine(0x9900FF);"
+          ],
+          "calls": []
+        },
+        {
+          "global_frame": 22,
+          "relative_frame": 22,
+          "duration": 15,
+          "scripts": [
+            "$attacker_ctrler.endAct();"
+          ],
+          "calls": []
+        },
+        {
+          "relative_frame": 9,
+          "native_sound": true,
+          "calls": [
+            {
+              "method": "soundName",
+              "sound_path": "res://assets/sfx/sasuke/swf_sound_847.mp3"
+            }
+          ]
+        }
+      ],
+      "native_controller": true,
+      "labels": {},
+      "pixel_offsets": {
+        "0": [
+          -1.25,
+          -426,
+          0.25
+        ],
+        "1": [
+          -1.25,
+          -421.25,
+          0.25
+        ],
+        "2": [
+          -1.25,
+          -374.5,
+          0.25
+        ],
+        "3": [
+          -1.25,
+          -327.75,
+          0.25
+        ],
+        "4": [
+          -1.25,
+          -280.75,
+          0.25
+        ],
+        "5": [
+          -1.25,
+          -234,
+          0.25
+        ],
+        "6": [
+          -1.25,
+          -187.25,
+          0.25
+        ],
+        "7": [
+          -1.25,
+          -140.5,
+          0.25
+        ],
+        "8": [
+          -1.25,
+          -93.75,
+          0.25
+        ],
+        "9": [
+          -1.25,
+          -148.125,
+          0.25
+        ],
+        "10": [
+          -1.25,
+          -148.125,
+          0.25
+        ],
+        "11": [
+          -1.25,
+          -47,
+          0.25
+        ],
+        "12": [
+          -3.5,
+          -130.625,
+          0.25
+        ],
+        "13": [
+          -3.5,
+          -130.625,
+          0.25
+        ],
+        "14": [
+          -1.25,
+          -47,
+          0.25
+        ],
+        "15": [
+          -7.5,
+          -47,
+          0.25
+        ],
+        "16": [
+          -7.5,
+          -47,
+          0.25
+        ],
+        "17": [
+          -7.5,
+          -47,
+          0.25
+        ],
+        "18": [
+          -7.5,
+          -47,
+          0.25
+        ],
+        "19": [
+          -7.5,
+          -148.125,
+          0.25
+        ],
+        "20": [
+          -9.5,
+          -151.25,
+          0.25
+        ],
+        "21": [
+          -9.5,
+          -72.25,
+          0.25
+        ],
+        "22": [
+          -9.5,
+          -155.25,
+          0.25
+        ],
+        "23": [
+          -9.5,
+          -155.25,
+          0.25
+        ],
+        "24": [
+          -5.5,
+          -150.5,
+          0.25
+        ],
+        "25": [
+          -5.5,
+          -184.875,
+          0.25
+        ],
+        "26": [
+          5,
+          -226,
+          0.25
+        ],
+        "27": [
+          5,
+          -273.375,
+          0.25
+        ],
+        "28": [
+          -2.75,
+          -327,
+          0.25
+        ],
+        "29": [
+          -2.75,
+          -387,
+          0.25
+        ],
+        "30": [
+          -9.125,
+          -36.25,
+          0.25
+        ],
+        "31": [
+          -9.125,
+          -36.25,
+          0.25
+        ],
+        "32": [
+          -9.5,
+          -34.5,
+          0.25
+        ],
+        "33": [
+          -9.5,
+          -34.5,
+          0.25
+        ],
+        "34": [
+          -5.5,
+          -31,
+          0.25
+        ],
+        "35": [
+          -5.5,
+          -31,
+          0.25
+        ],
+        "36": [
+          5,
+          -15,
+          0.25
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -119.65,
+        -584.9,
+        300,
+        612.3
+      ]
+    }
+  }
+}

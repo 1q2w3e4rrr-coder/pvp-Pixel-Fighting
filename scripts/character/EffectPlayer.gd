@@ -11,6 +11,7 @@ var frame_index: int = 0
 var frame_timer: float = 0.0
 var fps: float = 30.0
 
+var combat_frozen := false
 var playing: bool = false
 var facing: int = 1
 var original_time_scale: float = 1.0
@@ -40,29 +41,12 @@ func ensure_sprite() -> void:
 	additive_material = _create_original_flash_add_material()
 
 
-func _create_original_flash_add_material() -> ShaderMaterial:
-	# 原版 EffectView.as：display.blendMode = data.blendMode，XG_bs / XG_cbs 等使用 BlendMode.ADD。
-	# Godot 的普通 ADD 对当前预渲染 PNG 的低 alpha 边缘会过曝；用 alpha 预乘近似 Flash 光效合成。
-	var shader := Shader.new()
-	shader.code = """
-shader_type canvas_item;
-render_mode blend_add, unshaded;
-
-uniform float alpha_cutoff = 0.010;
-
-void fragment() {
-	vec4 tex = texture(TEXTURE, UV) * COLOR;
-	if (tex.a <= alpha_cutoff) {
-		discard;
-	}
-	tex.rgb *= tex.a;
-	COLOR = tex;
-}
-"""
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
-	mat.set_shader_parameter("alpha_cutoff", 0.010)
-	return mat
+func _create_original_flash_add_material() -> CanvasItemMaterial:
+	# Flash ADD on a straight-alpha texture: add the source color weighted by its alpha once.
+	var material_add := CanvasItemMaterial.new()
+	material_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	material_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return material_add
 
 
 func load_manifest() -> void:
@@ -99,6 +83,12 @@ func _apply_effect_registration(effect: Dictionary) -> void:
 	# 每个 effect 的 visual_offset 记录“原版 attacker 原点 -> 当前 PNG 画布中心”的补偿，
 	# 由 aizen_effect_manifest.json 提供，避免把 bsmc/zh3mc 的视觉修正硬编码在战斗逻辑中。
 	ensure_sprite()
+	var pose: Array = effect.get("pixel_offsets", effect.get("flash_offsets", {})).get(str(frame_index), [])
+	if not pose.is_empty():
+		sprite.position = Vector2(float(pose[0])*facing,float(pose[1]))
+		sprite.scale = Vector2.ONE * float(pose[2])
+		return
+	sprite.scale = Vector2.ONE
 	var visual_offset: Vector2 = _effect_vector2(effect, "visual_offset", Vector2.ZERO)
 	if bool(effect.get("visual_offset_mirrors_with_facing", false)):
 		visual_offset.x *= float(facing)
@@ -155,7 +145,7 @@ func stop_effect() -> void:
 
 
 func _process(delta: float) -> void:
-	if not playing:
+	if combat_frozen or not playing:
 		return
 
 	if not manifest.has("effects"):
@@ -175,8 +165,8 @@ func _process(delta: float) -> void:
 
 	var frame_duration: float = 1.0 / fps
 
-	while frame_timer >= frame_duration:
-		frame_timer -= frame_duration
+	while frame_timer + 0.0000001 >= frame_duration:
+		frame_timer = maxf(0.0, frame_timer - frame_duration)
 		frame_index += 1
 
 		if frame_index >= frames.size():

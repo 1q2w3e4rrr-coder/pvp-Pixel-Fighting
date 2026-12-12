@@ -1,0 +1,22 @@
+[
+  {
+    "id": "kenpachi",
+    "name": "更木剑八",
+    "move": "斩击"
+  },
+  {
+    "id": "hinata",
+    "name": "日向雏田",
+    "move": "柔拳"
+  },
+  {
+    "id": "uryuu",
+    "name": "石田雨龙",
+    "move": "光箭"
+  },
+  {
+    "id": "minato",
+    "name": "波风水门",
+    "move": "飞雷神连击"
+  }
+]

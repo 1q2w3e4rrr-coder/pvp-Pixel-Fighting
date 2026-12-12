@@ -1,0 +1,249 @@
+{
+  "actions": {
+    "idle": {
+      "name": "站立",
+      "suggested_key": "idle",
+      "start": 0,
+      "duration": 9,
+      "end": 9
+    },
+    "walk": {
+      "name": "走",
+      "suggested_key": "walk",
+      "start": 9,
+      "duration": 8,
+      "end": 17
+    },
+    "dash": {
+      "name": "瞬步",
+      "suggested_key": "dash",
+      "start": 17,
+      "duration": 15,
+      "end": 32
+    },
+    "jump_start": {
+      "name": "起跳",
+      "suggested_key": "jump_start",
+      "start": 32,
+      "duration": 5,
+      "end": 37
+    },
+    "jump": {
+      "name": "跳",
+      "suggested_key": "jump",
+      "start": 37,
+      "duration": 5,
+      "end": 42
+    },
+    "jump_mid": {
+      "name": "跳中",
+      "suggested_key": "jump_mid",
+      "start": 42,
+      "duration": 5,
+      "end": 47
+    },
+    "fall": {
+      "name": "落",
+      "suggested_key": "fall",
+      "start": 47,
+      "duration": 5,
+      "end": 52
+    },
+    "land": {
+      "name": "落地",
+      "suggested_key": "land",
+      "start": 52,
+      "duration": 19,
+      "end": 71
+    },
+    "jump_attack": {
+      "name": "跳砍",
+      "suggested_key": "jump_attack",
+      "start": 71,
+      "duration": 27,
+      "end": 98
+    },
+    "air_skill": {
+      "name": "跳招",
+      "suggested_key": "air_skill",
+      "start": 98,
+      "duration": 33,
+      "end": 131
+    },
+    "atk1": {
+      "name": "砍1",
+      "suggested_key": "atk1",
+      "start": 131,
+      "duration": 18,
+      "end": 149
+    },
+    "atk2": {
+      "name": "砍2",
+      "suggested_key": "atk2",
+      "start": 149,
+      "duration": 31,
+      "end": 180
+    },
+    "atk3": {
+      "name": "砍3",
+      "suggested_key": "atk3",
+      "start": 180,
+      "duration": 31,
+      "end": 211
+    },
+    "attack_skill2": {
+      "name": "砍技2",
+      "suggested_key": "attack_skill2",
+      "start": 211,
+      "duration": 40,
+      "end": 251
+    },
+    "attack_skill1": {
+      "name": "砍技1",
+      "suggested_key": "attack_skill1",
+      "start": 251,
+      "duration": 26,
+      "end": 277
+    },
+    "skill1": {
+      "name": "招1",
+      "suggested_key": "skill1",
+      "start": 277,
+      "duration": 42,
+      "end": 319
+    },
+    "skill2": {
+      "name": "招2",
+      "suggested_key": "skill2",
+      "start": 319,
+      "duration": 68,
+      "end": 387
+    },
+    "skill3": {
+      "name": "招3",
+      "suggested_key": "skill3",
+      "start": 387,
+      "duration": 32,
+      "end": 419
+    },
+    "throw1": {
+      "name": "摔1",
+      "suggested_key": "throw1",
+      "start": 419,
+      "duration": 24,
+      "end": 443
+    },
+    "throw2": {
+      "name": "摔2",
+      "suggested_key": "throw2",
+      "start": 443,
+      "duration": 34,
+      "end": 477
+    },
+    "super": {
+      "name": "必杀",
+      "suggested_key": "super",
+      "start": 477,
+      "duration": 101,
+      "end": 578
+    },
+    "super_up": {
+      "name": "上必杀",
+      "suggested_key": "super_up",
+      "start": 578,
+      "duration": 77,
+      "end": 655
+    },
+    "super_special": {
+      "name": "超必杀",
+      "suggested_key": "super_special",
+      "start": 655,
+      "duration": 101,
+      "end": 756
+    },
+    "defend": {
+      "name": "防御",
+      "suggested_key": "defend",
+      "start": 756,
+      "duration": 6,
+      "end": 762
+    },
+    "defend_recover": {
+      "name": "防御恢复",
+      "suggested_key": "defend_recover",
+      "start": 762,
+      "duration": 12,
+      "end": 774
+    },
+    "hurt": {
+      "name": "被打",
+      "suggested_key": "hurt",
+      "start": 774,
+      "duration": 13,
+      "end": 787
+    },
+    "knock_fly": {
+      "name": "击飞",
+      "suggested_key": "knock_fly",
+      "start": 787,
+      "duration": 5,
+      "end": 792
+    },
+    "knock_fall": {
+      "name": "击飞_落",
+      "suggested_key": "knock_fall",
+      "start": 792,
+      "duration": 10,
+      "end": 802
+    },
+    "knock_bounce": {
+      "name": "击飞_弹",
+      "suggested_key": "knock_bounce",
+      "start": 802,
+      "duration": 9,
+      "end": 811
+    },
+    "knock_down": {
+      "name": "击飞_倒",
+      "suggested_key": "knock_down",
+      "start": 811,
+      "duration": 9,
+      "end": 820
+    },
+    "knock_getup_part": {
+      "name": "击飞_起",
+      "suggested_key": "knock_getup_part",
+      "start": 820,
+      "duration": 16,
+      "end": 836
+    },
+    "getup": {
+      "name": "起身",
+      "suggested_key": "getup",
+      "start": 836,
+      "duration": 13,
+      "end": 849
+    },
+    "intro": {
+      "name": "开场",
+      "suggested_key": "intro",
+      "start": 849,
+      "duration": 53,
+      "end": 902
+    },
+    "win": {
+      "name": "胜利",
+      "suggested_key": "win",
+      "start": 902,
+      "duration": 23,
+      "end": 925
+    },
+    "lose": {
+      "name": "失败",
+      "suggested_key": "lose",
+      "start": 925,
+      "duration": 21,
+      "end": 946
+    }
+  }
+}

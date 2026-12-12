@@ -16,8 +16,8 @@ const HIT_EFFECT_BY_TYPE := {
 	4: "hit_4", # MAGIC -> XG_mfdj
 	5: "hit_5", # MAGIC_HEAVY -> XG_mfdjx
 	6: "hit_6", # KAN_HEAVY -> XG_kanx
-	7: "hit_5",
-	8: "hit_5",
+	7: "hit_7",
+	8: "hit_8",
 	9: "electric_hit", # ELECTRIC -> XG_leidian
 	11: "catch_hit"
 }
@@ -31,7 +31,7 @@ const DEFENSE_EFFECT_BY_TYPE := {
 	6: "defense_6", # XG_fykanx
 	7: "defense_5",
 	8: "defense_5",
-	9: "defense_5",
+	9: "defense_9",
 	11: "defense_2"
 }
 
@@ -74,6 +74,7 @@ const DEF_SOUND_BY_TYPE := {
 var manifest: Dictionary = {}
 var active_items: Array[Dictionary] = []
 var original_time_scale: float = 1.0
+var hard_light_material := ShaderMaterial.new()
 var additive_material: Material
 var frame_effect_count: Dictionary = {}
 var frame_effect_count_reset_queued: bool = false
@@ -81,36 +82,17 @@ var frame_effect_count_reset_queued: bool = false
 
 func _ready() -> void:
 	z_index = 80
+	hard_light_material.shader = preload("res://scripts/character/FlashHardLight.gdshader")
 	additive_material = _create_original_flash_add_material()
 	load_manifest()
 
 
-func _create_original_flash_add_material() -> ShaderMaterial:
-	# 原版依据：EffectView.as 使用 Bitmap.display.blendMode = EffectVO.blendMode；
-	# EffectModel.as 中 KAN / KAN_HEAVY / MAGIC 等 common hit 均为 BlendMode.ADD。
-	# 当前 Godot 不能直接复刻 Flash 的 BitmapData + ADD 透明合成；CanvasItemMaterial.ADD
-	# 会把预渲染 PNG 边缘低 alpha 像素放大成“电视雪花/白色马赛克”。
-	# 这里用 shader 先按 alpha 预乘再做 add，并丢弃极低 alpha 边缘，保留原版声音、freeze、shake、shine。
-	var shader := Shader.new()
-	shader.code = """
-shader_type canvas_item;
-render_mode blend_add, unshaded;
-
-uniform float alpha_cutoff = 0.012;
-
-void fragment() {
-	vec4 tex = texture(TEXTURE, UV) * COLOR;
-	if (tex.a <= alpha_cutoff) {
-		discard;
-	}
-	tex.rgb *= tex.a;
-	COLOR = tex;
-}
-"""
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
-	mat.set_shader_parameter("alpha_cutoff", 0.012)
-	return mat
+func _create_original_flash_add_material() -> CanvasItemMaterial:
+	# Flash ADD on a straight-alpha texture: add the source color weighted by its alpha once.
+	var material_add := CanvasItemMaterial.new()
+	material_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	material_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return material_add
 
 
 func set_original_time_scale(value: float) -> void:
@@ -129,26 +111,16 @@ func load_manifest() -> void:
 		push_warning("Common effect manifest parse failed: " + MANIFEST_PATH)
 
 
-func play_hit_effect(hit_vo: Dictionary, hit_rect: Rect2, facing: int = 1) -> void:
+func play_hit_effect(hit_vo: Dictionary, hit_rect: Rect2, _facing: int = 1) -> void:
 	var hit_type: int = int(hit_vo.get("hitType", 0))
 	var effect_id: String = str(HIT_EFFECT_BY_TYPE.get(hit_type, "hit_4"))
 	var sound_id: String = str(HIT_SOUND_BY_TYPE.get(hit_type, "snd_hit2"))
-	# Step49：hitType=9 原版为 XG_leidian，EffectModel.as 指定 blendMode=HARDLIGHT。
-	# Godot 当前不使用占位 hit_5；电属性使用从 effect.xfl/mc_029 渲染出的 electric_hit。
-	# HARDLIGHT 在当前 CanvasItemMaterial 里没有 1:1 等价项，这里先不套 ADD，保留原始 PNG 透明度；
-	# 后续 Step51 的 FlashMovieClipPlayer / shader 再补真正 hardlight 混合。
-	var additive: bool = hit_type != 9
-	# 原版 EffectModel.as: KAN/KAN_HEAVY/DA/DA_HEAVY/MAGIC/MAGIC_HEAVY 的 common hit 都 randRotate=true。
-	# 旧 Godot manifest 部分条目缺失 randRotate，这会让连续 J 的 KAN/KAN_HEAVY 视觉叠在同一角度，
-	# 更容易形成“雪花/马赛克”感；这里按原版 HitType 补回。
 	var original_rand_rotate: bool = hit_type in [1, 2, 3, 4, 5, 6]
-	play_effect(effect_id, hit_rect.get_center(), facing, 1.0, additive, original_rand_rotate)
+	play_effect(effect_id, hit_rect.get_center(), 1, 1.0, hit_type != 9 and hit_type != 11, original_rand_rotate)
 	AudioManager.play_effect_sfx(sound_id)
 
 
-func play_defense_effect(hit_vo: Dictionary, hit_rect: Rect2, facing: int = 1) -> void:
-	var hit_type: int = int(hit_vo.get("hitType", 0))
-	# 原版 HAND 防御遇到 KAN/KAN_HEAVY 会转成 DA/DA_HEAVY；当前蓝染是刀系，先按 SWOARD 处理。
+func play_defense_effect(hit_type: int, hit_rect: Rect2, facing: int = 1) -> void:
 	var effect_id: String = str(DEFENSE_EFFECT_BY_TYPE.get(hit_type, "defense_5"))
 	var sound_id: String = str(DEF_SOUND_BY_TYPE.get(hit_type, "snd_def"))
 	play_effect(effect_id, hit_rect.get_center(), facing, 1.0, true)
@@ -233,14 +205,23 @@ func play_effect(effect_id: String, pos: Vector2, facing: int = 1, effect_scale:
 	sprite.flip_h = facing < 0
 	if rand_rotate or bool(data.get("rand_rotate", false)) or bool(data.get("randRotate", false)):
 		sprite.rotation = randf_range(-PI, PI)
-	if additive or bool(data.get("additive", true)):
+	var visual: Node2D = sprite
+	if data.get("blend_mode") == "hardlight":
+		var copy := BackBufferCopy.new()
+		copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+		copy.add_child(sprite)
+		sprite.material = hard_light_material
+		visual = copy
+	elif additive or bool(data.get("additive", false)):
 		sprite.material = additive_material
-	add_child(sprite)
+	add_child(visual)
 
 	var item: Dictionary = {
+		"visual": visual,
 		"sprite": sprite,
 		"effect_id": effect_id,
 		"frames": frames,
+		"flash_origins": data.get("flash_origins", []),
 		"fps": float(data.get("fps", 30.0)),
 		"timer": 0.0,
 		"index": 0
@@ -257,17 +238,16 @@ func _process(delta: float) -> void:
 		var timer: float = float(item.get("timer", 0.0)) + delta * original_time_scale
 		var frame_time: float = 1.0 / maxf(1.0, fps)
 		var idx: int = int(item.get("index", 0))
-		while timer >= frame_time:
-			timer -= frame_time
+		while timer + 0.0000001 >= frame_time:
+			timer = maxf(0.0, timer - frame_time)
 			idx += 1
 		item["timer"] = timer
 		item["index"] = idx
 		active_items[i] = item
 		var frames: Array = item.get("frames", [])
 		if idx >= frames.size():
-			var sp: Sprite2D = item.get("sprite") as Sprite2D
-			if sp != null and is_instance_valid(sp):
-				sp.queue_free()
+			var visual: Node2D = item.visual
+			visual.queue_free()
 			active_items.remove_at(i)
 		else:
 			_update_item_frame(i)
@@ -289,3 +269,11 @@ func _update_item_frame(item_index: int) -> void:
 	var tex: Texture2D = load(frame_path)
 	if tex != null:
 		sprite.texture = tex
+		var origins: Array = item.flash_origins
+		if not origins.is_empty():
+			var pt: Array = origins[idx]
+			sprite.centered = false
+			# Mirror the entire registered frame around the contact point.
+			var left := float(pt[0])
+			if sprite.flip_h: left = -left - tex.get_width()
+			sprite.offset = Vector2(left,float(pt[1]))

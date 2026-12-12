@@ -1,0 +1,408 @@
+{
+  "frames": [
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/46c4d2fd04febe14a8ea35d8062652ea.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/46c4d2fd04febe14a8ea35d8062652ea.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/082091141dbdaf40a605211ce284edd4.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/e316ae84f10f5b527465f4c5b3a1f435.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/96343342411349cff1c8ee033a494628.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/8f7324bb0919111e51f1d2644cbce5b1.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/4234fdce342ce18fa40ae825e119c784.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/146ecb0c3327f48d454d5ae3420a2a80.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/5fd7d8294d25e47fee8c1710db5ac0e9.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/70926ddb6f955581fe20285c5297e962.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/9f2c9cfe2838e5eb0e8bf49257f25dac.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/1d6931aadeef71c86d4df6ee09c10031.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/c876bd7be41d5afc6fae26c37296f474.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/32dd75332090b591e71234810bfc267f.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/be46e663ef58ee6680471c61d50938ed.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/99894178623255e785ae988bde770322.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/73b285a3620d9ac580a9c2d01e1f8715.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/b211963b88595df448a5d707adea7190.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/1d9bb4c602efd657370c2d98267f21e8.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/1fb153515da5d51b2e7aec62dab09eb9.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/2e1748b3560ffcedb854561f040bd2c5.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/434d3977ad26d5694d881b4ccfd281eb.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/815412c52f6932365a77bdf14d448c47.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/5adfcaed53457a51a0ee44cbf1ab7bdc.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/a11e06c771411e8ae131f0c269fb2499.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/23a3090875cdeefd939a03af7a9cb91e.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/89c67df41b4ec171c1b16121c840d194.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/8e5d9072d2d51e71c1f30e6d9617e352.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/b0bf38ae2cd6166d3e21a43490489cb8.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/9068c36c0e0d02f740eb92be5b314181.png"
+    },
+    {
+      "pose": [
+        384,
+        317,
+        1
+      ],
+      "file": "pixels/9689c5eb8fa2cdf263303b7509429418.png"
+    }
+  ],
+  "fill": {
+    "pose": [
+      399,
+      562.5,
+      1
+    ],
+    "file": "pixels/6e70badf4ac3f3574c61132e661f9b7d.png"
+  },
+  "bar": {
+    "fill_bounds": [
+      19,
+      560.1,
+      760,
+      5
+    ],
+    "text_bounds": [
+      367.1,
+      571.4,
+      411.85,
+      24.800000000000068
+    ],
+    "bounds": [
+      17,
+      533.65,
+      764,
+      62.55000000000007
+    ]
+  },
+  "cards": {
+    "p2_aizen": {
+      "pose": [
+        126.5,
+        35,
+        1
+      ],
+      "file": "pixels/42ebd788d73d3099cfa46d50b243225a.png"
+    },
+    "p1_naruto": {
+      "pose": [
+        126.5,
+        35,
+        1
+      ],
+      "file": "pixels/c2d026d057b80225763b48e0e4a394c2.png"
+    },
+    "p2_uryuu": {
+      "pose": [
+        128,
+        32,
+        1
+      ],
+      "file": "pixels/b9667da712965ae3710198a0ee85d7f5.png"
+    },
+    "p2_naruto": {
+      "pose": [
+        126.5,
+        35,
+        1
+      ],
+      "file": "pixels/d33b21d1c9472bd4cc1b01a0c581bd72.png"
+    },
+    "p2_minato": {
+      "pose": [
+        128,
+        32,
+        1
+      ],
+      "file": "pixels/f186869ded24c5f47e183a322032900c.png"
+    },
+    "p2_hinata": {
+      "pose": [
+        128,
+        32,
+        1
+      ],
+      "file": "pixels/dd9d0a2ae38971e16c85765a3d1259ab.png"
+    },
+    "p1_minato": {
+      "pose": [
+        124,
+        32,
+        1
+      ],
+      "file": "pixels/8f383b80a44d3c85d25be65f8b9b0bff.png"
+    },
+    "p1_sasuke": {
+      "pose": [
+        126.5,
+        35,
+        1
+      ],
+      "file": "pixels/7e4194b2f2231dceade3b865035a909a.png"
+    },
+    "p1_aizen": {
+      "pose": [
+        126.5,
+        35,
+        1
+      ],
+      "file": "pixels/f56717bfd44b66b3f0cfd6710e542ef6.png"
+    },
+    "p1_hinata": {
+      "pose": [
+        124,
+        32,
+        1
+      ],
+      "file": "pixels/5d8a5fe09b30a97256bcb21cadf5576b.png"
+    },
+    "p1_uryuu": {
+      "pose": [
+        124,
+        32,
+        1
+      ],
+      "file": "pixels/a6cf450b1b850f58bf66d9c9520db739.png"
+    },
+    "p1_kenpachi": {
+      "pose": [
+        124,
+        32,
+        1
+      ],
+      "file": "pixels/895ae97cc15ea8f60bcfa7d615a91b15.png"
+    },
+    "p2_sasuke": {
+      "pose": [
+        126.5,
+        35,
+        1
+      ],
+      "file": "pixels/c2636fbe88ec018b20031e3f55a8da4c.png"
+    },
+    "p2_kenpachi": {
+      "pose": [
+        128,
+        32,
+        1
+      ],
+      "file": "pixels/7e7f9b1f0bf8297fbce67b0f813acc6b.png"
+    }
+  },
+  "fps": 30,
+  "sltui": [
+    0,
+    0
+  ],
+  "loop_start": 1,
+  "text_format": {
+    "color": 56056,
+    "align": "right",
+    "bold": false,
+    "font": "黑体",
+    "size": 14
+  },
+  "initial_text": "\r"
+}

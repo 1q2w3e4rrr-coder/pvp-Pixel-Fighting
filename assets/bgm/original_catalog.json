@@ -1,0 +1,65 @@
+{
+  "menus": {
+    "loading": "res://assets/bgm/loading.mp3",
+    "op": "res://assets/bgm/op.mp3",
+    "select": "res://assets/bgm/select.mp3",
+    "continue": "res://assets/bgm/continue.mp3",
+    "back": "res://assets/bgm/back.mp3",
+    "congratulation": "res://assets/bgm/congratulation.mp3",
+    "win": "res://assets/bgm/win.mp3",
+    "winloop": "res://assets/bgm/winloop.mp3"
+  },
+  "fighters": {
+    "aizen": {
+      "path": "res://assets/bgm/bleach_boss.mp3",
+      "rate": 0.9,
+      "name": "蓝染·惣右介"
+    },
+    "naruto": {
+      "path": "res://assets/bgm/char_naruto.mp3",
+      "rate": 0.7,
+      "name": "漩涡·鸣人"
+    },
+    "sasuke": {
+      "path": "res://assets/bgm/char_sasuke.mp3",
+      "rate": 0.8,
+      "name": "宇智波·佐助"
+    }
+  },
+  "maps": {
+    "GenSe": "res://assets/bgm/maps/stg_city.mp3",
+    "Rukongai": "res://assets/bgm/maps/stg_village.mp3",
+    "Seireitei": "res://assets/bgm/maps/stg_wind.mp3",
+    "Sokyoku": "res://assets/bgm/maps/stg_wind.mp3",
+    "DanGai": "res://assets/bgm/maps/stg_cave.mp3",
+    "ZangetsuHaka": "res://assets/bgm/maps/stg_wind.mp3",
+    "GoteiJusantai": "res://assets/bgm/maps/stg_village.mp3",
+    "UchinaruSekai": "res://assets/bgm/maps/stg_wind.mp3",
+    "KonohaMura": "res://assets/bgm/maps/stg_village.mp3",
+    "HotSpring": "res://assets/bgm/maps/stg_water.mp3",
+    "ShumatsuNoTani": "res://assets/bgm/maps/stg_waterfall.mp3",
+    "Roof": "res://assets/bgm/maps/stg_wind.mp3",
+    "UchihaMura": "res://assets/bgm/maps/stg_village.mp3",
+    "Forest": "res://assets/bgm/maps/stg_wind.mp3",
+    "KirinoMura": "res://assets/bgm/maps/stg_village.mp3"
+  },
+  "source_sha256": {
+    "bvn-godot/assets/bgm/loading.mp3": "ba66f6902ff5a332a2a45c0b6bd3f5281ce51877d1a928b54fe0840d6d6b8b26",
+    "bvn-godot/assets/bgm/op.mp3": "68a9547a8f3980b8f32b804fbf75539a3cdf1dd361e022a2636342352f0178cf",
+    "bvn-godot/assets/bgm/select.mp3": "4696ec45fe9d5cb506f9bdae4f6cc5eb40e705b5dde5ae79c5b89f535adc26b1",
+    "bvn-godot/assets/bgm/continue.mp3": "a42a7bea44b85b72ac4fa63c973dfaf4003e341666240058348b00454baaac69",
+    "bvn-godot/assets/bgm/back.mp3": "72e125a912b9452d846bf6c4412a9e583d60492ccde97726ada4591e4d2a21b0",
+    "bvn-godot/assets/bgm/congratulation.mp3": "0d86c5a988c25af68c1360d5b44951bd0aff79b101071d58792762df8aa46bdb",
+    "bvn-godot/assets/bgm/win.mp3": "dad9d5b41d5d36cf12ed6a2a24aa98dfa17399d0fc8cb45f17d6fe2cec0f2f0b",
+    "bvn-godot/assets/bgm/winloop.mp3": "425b107e5aa1fc2e862b8cb5bd453ccce98ae67dacab15f084e49fc604412b15",
+    "bvn-godot/assets/bgm/bleach_boss.mp3": "39b440dfb296a9d86f4dc412adb9dcc28f74641be2786a28d9b0ec18e5c1cec5",
+    "bvn-godot/assets/bgm/char_naruto.mp3": "5d544049f2d981ba3436379bbeb95d094ddc6b275eee0cae527e16093e641550",
+    "bvn-godot/assets/bgm/char_sasuke.mp3": "3250f5df6a731f78fe056da159e6163e81684d25f83a3857af2f170c5b71e809",
+    "bvn-godot/assets/bgm/maps/stg_city.mp3": "ccc5a233396129997a93f4ff5f0d3f6734c5410c0d90459b9dddb9197819356b",
+    "bvn-godot/assets/bgm/maps/stg_village.mp3": "215a648b60ccec1b3738745bbf0e39a2b1cdb66da1892a9ce80d1ea06063eb8f",
+    "bvn-godot/assets/bgm/maps/stg_wind.mp3": "b39578659d77c2714a4f590e317bc5f5abde36123073a1f803e0a6303aa85706",
+    "bvn-godot/assets/bgm/maps/stg_cave.mp3": "711f52aaa207e9622545b86edbe380f98b71d42f1b269153e951ad4ad6ff428d",
+    "bvn-godot/assets/bgm/maps/stg_water.mp3": "d6f18763944b8fcddb94a1a1d75c38bdbc3d5ba868868dcd3b3764d2fc4bd1e1",
+    "bvn-godot/assets/bgm/maps/stg_waterfall.mp3": "b6de04f17d4545978c691871847e8691d1c646d30135a1cd1ce7ee4f6cf27d04"
+  }
+}

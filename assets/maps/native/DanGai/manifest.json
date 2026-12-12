@@ -1,0 +1,171 @@
+{
+  "layers": {
+    "front_0": {
+      "frames": [
+        "pixels/b4f825bd8e015205f5344a0514a14034.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          457,
+          358,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "front",
+      "bounds": [
+        -524.95,
+        322,
+        1964.1000000000001,
+        73
+      ],
+      "optical": false,
+      "order": 0
+    },
+    "bg": {
+      "frames": [
+        "pixels/6c65bd6de64f1955afc24f5e7b8e9a6f.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          400,
+          300,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "bg",
+      "bounds": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "optical": false,
+      "order": 0
+    },
+    "map": {
+      "frames": [
+        "pixels/a6e956a3ba51b0bb17e6a174b681b1d3.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          500,
+          133.5,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "map",
+      "bounds": [
+        0,
+        -129.2,
+        1000.05,
+        525
+      ],
+      "optical": false,
+      "order": 0
+    }
+  },
+  "geometry": {
+    "line_left": {
+      "x": 0,
+      "height": 1001,
+      "y": 0,
+      "bounds": [
+        -0.5,
+        -0.5,
+        1.1,
+        1001
+      ],
+      "width": 1.1
+    },
+    "bottom": 395,
+    "bg": {
+      "x": 0,
+      "height": 600,
+      "y": 0,
+      "bounds": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "width": 800
+    },
+    "map": {
+      "x": 0,
+      "height": 525,
+      "y": -80.2,
+      "bounds": [
+        0,
+        -129.2,
+        1000.05,
+        525
+      ],
+      "width": 1000.05
+    },
+    "line_right": {
+      "x": 1000,
+      "height": 1001,
+      "y": 0,
+      "bounds": [
+        999.5,
+        -0.5,
+        1.1000000000000227,
+        1001
+      ],
+      "width": 1.1
+    },
+    "left": 0,
+    "p1": [
+      377.1,
+      366
+    ],
+    "stage_width": 1000.05,
+    "right": 1000,
+    "p2": [
+      615.1,
+      366
+    ],
+    "line_player_bottom": {
+      "x": 0,
+      "height": 1,
+      "y": 366,
+      "bounds": [
+        -0.5,
+        365.5,
+        1001,
+        1
+      ],
+      "width": 1001
+    },
+    "front": {
+      "x": 430.5,
+      "height": 73,
+      "y": 166.5,
+      "bounds": [
+        -524.95,
+        322,
+        1964.1000000000001,
+        73
+      ],
+      "width": 1964.1
+    },
+    "floors": [],
+    "player_bottom": 366,
+    "stage_height": 600,
+    "line_bottom": {
+      "x": 0,
+      "height": 1,
+      "y": 395,
+      "bounds": [
+        -0.5,
+        394.5,
+        1001,
+        1
+      ],
+      "width": 1001
+    }
+  }
+}

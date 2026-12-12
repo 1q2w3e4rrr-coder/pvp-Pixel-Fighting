@@ -1,0 +1,1362 @@
+{
+  "id": "minato",
+  "name": "波风水门",
+  "move": "飞雷神连击",
+  "total": 133,
+  "labels": {
+    "HIT": 60,
+    "HIT_False": 90
+  },
+  "scripts": {
+    "0": [
+      "stop();\n\nvar $assisterCtrler:*;\nvar defineAction:Function;\nfunction setAssistCtrler(ctrler:*):void{\n\t$assisterCtrler = ctrler;\n\tdefineAction = $assisterCtrler.defineAction;\n\t\n\tdefineActions();\n}\n\nfunction defineActions():void{\n\tdefineAction(\"atm1\",{power:40,hitType:3,hitx:6,hity:0,hurtTime:1000,hurtType:0,isBreakDef:false});\n\tdefineAction(\"atm2\",{power:20,hitType:6,hitx:4,hity:0,hurtTime:1000,hurtType:0,isBreakDef:true});\n\tdefineAction(\"atm3\",{power:5,hitType:4,hitx:0,hity:20,hurtTime:300,hurtType:0,isBreakDef:false});\n\tdefineAction(\"atm4\",{power:20,hitType:5,hitx:0,hity:20,hurtTime:0,hurtType:1,isBreakDef:false});\n}"
+    ],
+    "49": [
+      "$assisterCtrler.justHit(\"atm1\",\"HIT\",false);"
+    ],
+    "59": [
+      "$assisterCtrler.gotoAndPlay(\"HIT_False\");"
+    ],
+    "76": [
+      "$assisterCtrler.endAct();"
+    ],
+    "89": [
+      "$assisterCtrler.finish();"
+    ],
+    "124": [
+      "$assisterCtrler.endAct();"
+    ],
+    "30": [
+      "$assisterCtrler.moveToTarget(-100,0,false);\n$assisterCtrler.move(17,0);\n$assisterCtrler.damping(0.5,0);",
+      "$assisterCtrler.effect.dash();\n$assisterCtrler.effect.shadow(200,200,0);"
+    ],
+    "68": [
+      "$assisterCtrler.moveToTarget(10,0,true);"
+    ],
+    "90": [
+      "$assisterCtrler.moveToTarget(40,0,true);"
+    ],
+    "96": [
+      "$assisterCtrler.moveToTarget(-20,-200,false);\n$assisterCtrler.move(0,20);",
+      "$assisterCtrler.effect.shadow(200,200,0);"
+    ],
+    "1": [
+      "$assisterCtrler.effect.bisha(false);"
+    ],
+    "24": [
+      "$assisterCtrler.effect.endBisha();"
+    ],
+    "34": [
+      "$assisterCtrler.effect.shine(0xFFFF00);"
+    ],
+    "39": [
+      "$assisterCtrler.effect.endShadow();"
+    ],
+    "101": [
+      "$assisterCtrler.effect.endShadow();"
+    ],
+    "33": [
+      "$assisterCtrler.effect.playSoundHit2();"
+    ],
+    "72": [
+      "$assisterCtrler.effect.playSoundHit2();"
+    ]
+  },
+  "hits": {
+    "atm1": {
+      "power": 40,
+      "hitType": 3,
+      "hitx": 6,
+      "hity": 0,
+      "hurtTime": 1000,
+      "hurtType": 0,
+      "isBreakDef": false,
+      "id": "atm1"
+    },
+    "atm2": {
+      "power": 20,
+      "hitType": 6,
+      "hitx": 4,
+      "hity": 0,
+      "hurtTime": 1000,
+      "hurtType": 0,
+      "isBreakDef": true,
+      "id": "atm2"
+    },
+    "atm3": {
+      "power": 5,
+      "hitType": 4,
+      "hitx": 0,
+      "hity": 20,
+      "hurtTime": 300,
+      "hurtType": 0,
+      "isBreakDef": false,
+      "id": "atm3"
+    },
+    "atm4": {
+      "power": 20,
+      "hitType": 5,
+      "hitx": 0,
+      "hity": 20,
+      "hurtTime": 0,
+      "hurtType": 1,
+      "isBreakDef": false,
+      "id": "atm4"
+    }
+  },
+  "boxes": {
+    "34": [
+      [
+        "atm1",
+        -18.65,
+        -39.8,
+        54.699999999999996,
+        11.449999999999996
+      ]
+    ],
+    "35": [
+      [
+        "atm1",
+        -18.65,
+        -39.8,
+        54.699999999999996,
+        11.449999999999996
+      ]
+    ],
+    "36": [
+      [
+        "atm1",
+        -18.65,
+        -39.8,
+        54.699999999999996,
+        11.449999999999996
+      ]
+    ],
+    "73": [
+      [
+        "atm2",
+        -28.15,
+        -48.75,
+        59.349999999999994,
+        11.75
+      ]
+    ],
+    "74": [
+      [
+        "atm2",
+        -28.15,
+        -48.75,
+        59.349999999999994,
+        11.75
+      ]
+    ],
+    "75": [
+      [
+        "atm2",
+        -28.15,
+        -48.75,
+        59.349999999999994,
+        11.75
+      ]
+    ],
+    "101": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "102": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "103": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "104": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "105": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "106": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "107": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "108": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "109": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "110": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "111": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "112": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "113": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "114": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "115": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "116": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "117": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "118": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "119": [
+      [
+        "atm3",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "120": [
+      [
+        "atm4",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "121": [
+      [
+        "atm4",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "122": [
+      [
+        "atm4",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ],
+    "123": [
+      [
+        "atm4",
+        -3.65,
+        -50.4,
+        44.15,
+        60.8
+      ]
+    ]
+  },
+  "sounds": {
+    "1": [
+      "sound_4.mp3"
+    ],
+    "23": [
+      "sound_11.mp3"
+    ],
+    "62": [
+      "sound_11.mp3"
+    ],
+    "90": [
+      "sound_11.mp3"
+    ],
+    "103": [
+      "sound_43.mp3"
+    ]
+  },
+  "comic": 1,
+  "effects": {
+    "assist": {
+      "frames": [
+        "pixels/blank.png",
+        "pixels/f3a0b399043574a8a8a19fdce9837777.png",
+        "pixels/f3a0b399043574a8a8a19fdce9837777.png",
+        "pixels/1853d7ad14dd2ff2b96ac955486810fd.png",
+        "pixels/1853d7ad14dd2ff2b96ac955486810fd.png",
+        "pixels/e802172228fb3f7a5a667f179ff67377.png",
+        "pixels/e802172228fb3f7a5a667f179ff67377.png",
+        "pixels/a931b2327c461a3d2c42d0e451bdff71.png",
+        "pixels/a931b2327c461a3d2c42d0e451bdff71.png",
+        "pixels/45609e0c15225f05b530fc0c97886e51.png",
+        "pixels/45609e0c15225f05b530fc0c97886e51.png",
+        "pixels/f3a0b399043574a8a8a19fdce9837777.png",
+        "pixels/f3a0b399043574a8a8a19fdce9837777.png",
+        "pixels/1853d7ad14dd2ff2b96ac955486810fd.png",
+        "pixels/1853d7ad14dd2ff2b96ac955486810fd.png",
+        "pixels/e802172228fb3f7a5a667f179ff67377.png",
+        "pixels/e802172228fb3f7a5a667f179ff67377.png",
+        "pixels/a931b2327c461a3d2c42d0e451bdff71.png",
+        "pixels/a931b2327c461a3d2c42d0e451bdff71.png",
+        "pixels/45609e0c15225f05b530fc0c97886e51.png",
+        "pixels/45609e0c15225f05b530fc0c97886e51.png",
+        "pixels/f3a0b399043574a8a8a19fdce9837777.png",
+        "pixels/f3a0b399043574a8a8a19fdce9837777.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/blank.png",
+        "pixels/4e020ff609b93ee1282e9b39bbe155f4.png",
+        "pixels/4e020ff609b93ee1282e9b39bbe155f4.png",
+        "pixels/7dd75877b327dc4b4b1c285c38c620ae.png",
+        "pixels/7dd75877b327dc4b4b1c285c38c620ae.png",
+        "pixels/0109c713e0af8c0cd3e283cf1af2bf92.png",
+        "pixels/97033614e6b688e778fe0344576c355b.png",
+        "pixels/d5b74da5a9e77f8714623d7a60253db7.png",
+        "pixels/07749a6a0b8c836871e0ea4aee1ed812.png",
+        "pixels/0e5780c4c2541355aef26a192ae23482.png",
+        "pixels/0e5780c4c2541355aef26a192ae23482.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/cc39895673cdfe2d0338f39fad6f4ca4.png",
+        "pixels/b5a9f0dec1904038fbdcc5dec431d119.png",
+        "pixels/b5a9f0dec1904038fbdcc5dec431d119.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/553752877fb717c1aa2917f124aa286e.png",
+        "pixels/ae70a3eec831baf5a18bc43281c09648.png",
+        "pixels/ae70a3eec831baf5a18bc43281c09648.png",
+        "pixels/0750b69f9383ef97668b18b4c6f4dc67.png",
+        "pixels/0750b69f9383ef97668b18b4c6f4dc67.png",
+        "pixels/db358f4ab276c1efdb3fce7333c8dae1.png",
+        "pixels/db358f4ab276c1efdb3fce7333c8dae1.png",
+        "pixels/a7121285d1c79bc942154972071382e0.png",
+        "pixels/a7121285d1c79bc942154972071382e0.png",
+        "pixels/a7121285d1c79bc942154972071382e0.png",
+        "pixels/6273d810da3e00f4c6358c0eb56be22b.png",
+        "pixels/6273d810da3e00f4c6358c0eb56be22b.png",
+        "pixels/6273d810da3e00f4c6358c0eb56be22b.png",
+        "pixels/327d3d8bf631877b029690c578a91f5e.png",
+        "pixels/blank.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/blank.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/553752877fb717c1aa2917f124aa286e.png",
+        "pixels/3b417080fb8a5393b2b9c9fdcf706606.png",
+        "pixels/3b417080fb8a5393b2b9c9fdcf706606.png",
+        "pixels/a2e8cb765012a70241fb34e26643bfe9.png",
+        "pixels/a2e8cb765012a70241fb34e26643bfe9.png",
+        "pixels/2a5241477e7631415bd26818a8b495cb.png",
+        "pixels/2a5241477e7631415bd26818a8b495cb.png",
+        "pixels/0232dfd2190e3319b842e9c7bcd83d4a.png",
+        "pixels/0232dfd2190e3319b842e9c7bcd83d4a.png",
+        "pixels/ead010dbe0b78be288dbcc9dd3d34546.png",
+        "pixels/ead010dbe0b78be288dbcc9dd3d34546.png",
+        "pixels/50c3db8554ffa8fbb6778a087f0e7dd2.png",
+        "pixels/50c3db8554ffa8fbb6778a087f0e7dd2.png",
+        "pixels/6d780e84da1593493b655969ee8f0d83.png",
+        "pixels/6d780e84da1593493b655969ee8f0d83.png",
+        "pixels/bb15a6a5aff3a78ed606accbfc5a6188.png",
+        "pixels/bb15a6a5aff3a78ed606accbfc5a6188.png",
+        "pixels/e86db1567e5d67a5acac5fde1785e79f.png",
+        "pixels/e86db1567e5d67a5acac5fde1785e79f.png",
+        "pixels/54865b7162d0760fe9e60121b55e3282.png",
+        "pixels/54865b7162d0760fe9e60121b55e3282.png",
+        "pixels/0232dfd2190e3319b842e9c7bcd83d4a.png",
+        "pixels/0232dfd2190e3319b842e9c7bcd83d4a.png",
+        "pixels/ead010dbe0b78be288dbcc9dd3d34546.png",
+        "pixels/ead010dbe0b78be288dbcc9dd3d34546.png",
+        "pixels/50c3db8554ffa8fbb6778a087f0e7dd2.png",
+        "pixels/50c3db8554ffa8fbb6778a087f0e7dd2.png",
+        "pixels/53ae2f4a917bc80ceb2f289258f8c14f.png",
+        "pixels/53ae2f4a917bc80ceb2f289258f8c14f.png",
+        "pixels/d217fca0011f77a639e17769474ef59f.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/13de9ea6d06f6f60c587300374e3c2b3.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/246689def2b3a593000649dd90fcacc8.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/43548f4315ad5f0d7678c9107b240a79.png",
+        "pixels/blank.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          0,
+          0,
+          1
+        ],
+        "1": [
+          1.625,
+          -27.875,
+          0.25
+        ],
+        "2": [
+          1.625,
+          -27.875,
+          0.25
+        ],
+        "3": [
+          3.625,
+          -27.5,
+          0.25
+        ],
+        "4": [
+          3.625,
+          -27.5,
+          0.25
+        ],
+        "5": [
+          3.25,
+          -27.75,
+          0.25
+        ],
+        "6": [
+          3.25,
+          -27.75,
+          0.25
+        ],
+        "7": [
+          3.125,
+          -27.75,
+          0.25
+        ],
+        "8": [
+          3.125,
+          -27.75,
+          0.25
+        ],
+        "9": [
+          0.125,
+          -27.625,
+          0.25
+        ],
+        "10": [
+          0.125,
+          -27.625,
+          0.25
+        ],
+        "11": [
+          1.625,
+          -27.875,
+          0.25
+        ],
+        "12": [
+          1.625,
+          -27.875,
+          0.25
+        ],
+        "13": [
+          3.625,
+          -27.5,
+          0.25
+        ],
+        "14": [
+          3.625,
+          -27.5,
+          0.25
+        ],
+        "15": [
+          3.25,
+          -27.75,
+          0.25
+        ],
+        "16": [
+          3.25,
+          -27.75,
+          0.25
+        ],
+        "17": [
+          3.125,
+          -27.75,
+          0.25
+        ],
+        "18": [
+          3.125,
+          -27.75,
+          0.25
+        ],
+        "19": [
+          0.125,
+          -27.625,
+          0.25
+        ],
+        "20": [
+          0.125,
+          -27.625,
+          0.25
+        ],
+        "21": [
+          1.625,
+          -27.875,
+          0.25
+        ],
+        "22": [
+          1.625,
+          -27.875,
+          0.25
+        ],
+        "23": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "24": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "25": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "26": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "27": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "28": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "29": [
+          0,
+          0,
+          1
+        ],
+        "30": [
+          -4,
+          -22.5,
+          0.25
+        ],
+        "31": [
+          -4,
+          -22.5,
+          0.25
+        ],
+        "32": [
+          -3.5,
+          -26.75,
+          0.25
+        ],
+        "33": [
+          -3.5,
+          -26.75,
+          0.25
+        ],
+        "34": [
+          -32.625,
+          -28.875,
+          0.25
+        ],
+        "35": [
+          -29.875,
+          -29,
+          0.25
+        ],
+        "36": [
+          -27.375,
+          -28.875,
+          0.25
+        ],
+        "37": [
+          -31.375,
+          -26.875,
+          0.25
+        ],
+        "38": [
+          6.375,
+          -26.375,
+          0.25
+        ],
+        "39": [
+          6.375,
+          -26.375,
+          0.25
+        ],
+        "40": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "41": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "42": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "43": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "44": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "45": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "46": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "47": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "48": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "49": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "50": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "51": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "52": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "53": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "54": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "55": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "56": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "57": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "58": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "59": [
+          5.125,
+          -26.375,
+          0.25
+        ],
+        "60": [
+          4.75,
+          -26.375,
+          0.25
+        ],
+        "61": [
+          4.75,
+          -26.375,
+          0.25
+        ],
+        "62": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "63": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "64": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "65": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "66": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "67": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "68": [
+          25.5,
+          -27,
+          0.25
+        ],
+        "69": [
+          -23,
+          -29.5,
+          0.25
+        ],
+        "70": [
+          -23,
+          -29.5,
+          0.25
+        ],
+        "71": [
+          -22.375,
+          -29.5,
+          0.25
+        ],
+        "72": [
+          -22.375,
+          -29.5,
+          0.25
+        ],
+        "73": [
+          1.125,
+          -29.5,
+          0.25
+        ],
+        "74": [
+          1.125,
+          -29.5,
+          0.25
+        ],
+        "75": [
+          3.25,
+          -29.5,
+          0.25
+        ],
+        "76": [
+          3.25,
+          -29.5,
+          0.25
+        ],
+        "77": [
+          3.25,
+          -29.5,
+          0.25
+        ],
+        "78": [
+          6.625,
+          -24.875,
+          0.25
+        ],
+        "79": [
+          6.625,
+          -24.875,
+          0.25
+        ],
+        "80": [
+          6.625,
+          -24.875,
+          0.25
+        ],
+        "81": [
+          -8,
+          -27.75,
+          0.25
+        ],
+        "82": [
+          0,
+          0,
+          1
+        ],
+        "83": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "84": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "85": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "86": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "87": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "88": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "89": [
+          0,
+          0,
+          1
+        ],
+        "90": [
+          -14,
+          -20.5,
+          0.5
+        ],
+        "91": [
+          -14,
+          -20.5,
+          0.5
+        ],
+        "92": [
+          -15,
+          -20.25,
+          0.5
+        ],
+        "93": [
+          -15,
+          -20.25,
+          0.5
+        ],
+        "94": [
+          -13,
+          -20.75,
+          0.5
+        ],
+        "95": [
+          -13,
+          -20.75,
+          0.5
+        ],
+        "96": [
+          1.75,
+          -37.5,
+          0.25
+        ],
+        "97": [
+          -2.5,
+          -30.5,
+          0.25
+        ],
+        "98": [
+          -2.5,
+          -30.5,
+          0.25
+        ],
+        "99": [
+          1.625,
+          -33.75,
+          0.25
+        ],
+        "100": [
+          1.625,
+          -33.75,
+          0.25
+        ],
+        "101": [
+          8.75,
+          -18.75,
+          0.5
+        ],
+        "102": [
+          8.75,
+          -18.75,
+          0.5
+        ],
+        "103": [
+          17.5,
+          -68.5,
+          0.5
+        ],
+        "104": [
+          17.5,
+          -68.5,
+          0.5
+        ],
+        "105": [
+          17,
+          -66.5,
+          0.5
+        ],
+        "106": [
+          17,
+          -66.5,
+          0.5
+        ],
+        "107": [
+          15.25,
+          -71,
+          0.5
+        ],
+        "108": [
+          15.25,
+          -71,
+          0.5
+        ],
+        "109": [
+          14.5,
+          -71,
+          0.5
+        ],
+        "110": [
+          14.5,
+          -71,
+          0.5
+        ],
+        "111": [
+          14.5,
+          -77,
+          0.5
+        ],
+        "112": [
+          14.5,
+          -77,
+          0.5
+        ],
+        "113": [
+          15.25,
+          -77,
+          0.5
+        ],
+        "114": [
+          15.25,
+          -77,
+          0.5
+        ],
+        "115": [
+          15.75,
+          -74.5,
+          0.5
+        ],
+        "116": [
+          15.75,
+          -74.5,
+          0.5
+        ],
+        "117": [
+          17.5,
+          -68.5,
+          0.5
+        ],
+        "118": [
+          17.5,
+          -68.5,
+          0.5
+        ],
+        "119": [
+          17,
+          -66.5,
+          0.5
+        ],
+        "120": [
+          17,
+          -66.5,
+          0.5
+        ],
+        "121": [
+          15.25,
+          -71,
+          0.5
+        ],
+        "122": [
+          15.25,
+          -71,
+          0.5
+        ],
+        "123": [
+          14.5,
+          -71,
+          0.5
+        ],
+        "124": [
+          14.5,
+          -71,
+          0.5
+        ],
+        "125": [
+          14.5,
+          -77,
+          0.5
+        ],
+        "126": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "127": [
+          1,
+          -20.5,
+          0.5
+        ],
+        "128": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "129": [
+          0,
+          -20.25,
+          0.5
+        ],
+        "130": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "131": [
+          2,
+          -20.75,
+          0.5
+        ],
+        "132": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "fps": 30,
+      "loop": false
+    }
+  },
+  "calls": {
+    "49": [
+      [
+        "justHit",
+        [
+          "atm1",
+          "HIT",
+          false
+        ]
+      ]
+    ],
+    "59": [
+      [
+        "gotoAndPlay",
+        [
+          "HIT_False"
+        ]
+      ]
+    ],
+    "76": [
+      [
+        "endAct",
+        []
+      ]
+    ],
+    "89": [
+      [
+        "finish",
+        []
+      ]
+    ],
+    "124": [
+      [
+        "endAct",
+        []
+      ]
+    ],
+    "30": [
+      [
+        "moveToTarget",
+        [
+          -100,
+          0,
+          false
+        ]
+      ],
+      [
+        "move",
+        [
+          17,
+          0
+        ]
+      ],
+      [
+        "damping",
+        [
+          0.5,
+          0
+        ]
+      ],
+      [
+        "effect.dash",
+        []
+      ],
+      [
+        "effect.shadow",
+        [
+          200,
+          200,
+          0
+        ]
+      ]
+    ],
+    "68": [
+      [
+        "moveToTarget",
+        [
+          10,
+          0,
+          true
+        ]
+      ]
+    ],
+    "90": [
+      [
+        "moveToTarget",
+        [
+          40,
+          0,
+          true
+        ]
+      ]
+    ],
+    "96": [
+      [
+        "moveToTarget",
+        [
+          -20,
+          -200,
+          false
+        ]
+      ],
+      [
+        "move",
+        [
+          0,
+          20
+        ]
+      ],
+      [
+        "effect.shadow",
+        [
+          200,
+          200,
+          0
+        ]
+      ]
+    ],
+    "1": [
+      [
+        "effect.bisha",
+        [
+          false
+        ]
+      ]
+    ],
+    "24": [
+      [
+        "effect.endBisha",
+        []
+      ]
+    ],
+    "34": [
+      [
+        "effect.shine",
+        [
+          16776960
+        ]
+      ]
+    ],
+    "39": [
+      [
+        "effect.endShadow",
+        []
+      ]
+    ],
+    "101": [
+      [
+        "effect.endShadow",
+        []
+      ]
+    ],
+    "33": [
+      [
+        "effect.playSoundHit2",
+        []
+      ]
+    ],
+    "72": [
+      [
+        "effect.playSoundHit2",
+        []
+      ]
+    ]
+  }
+}

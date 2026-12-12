@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dveyg03j2ac87"]
 
-[ext_resource type="Script" uid="uid://d2nacjt8711fw" path="res://scripts/ui/CharacterSelect.gd" id="1_of04n"]
+[ext_resource type="Script" path="res://scripts/ui/OriginalCharacterSelect.gd" id="1_of04n"]
 
 [node name="CharacterSelect" type="Control" unique_id=975302831]
 layout_mode = 3

@@ -1,7 +1,4 @@
 {
-  "character": "naruto",
-  "source": "OpenBleachVsNaruto/swf_source/f_fighter/naruto/LIBRARY/元件/mc_0004.xml",
-  "fps": 30,
   "actions": {
     "idle": {
       "label": "站立",
@@ -1600,6 +1597,13 @@
         "actions/lose/0020.png"
       ],
       "events": []
+    },
+    "transform": {
+      "name": "万解",
+      "suggested_key": "",
+      "start": 1136,
+      "duration": 144,
+      "end": 1280
     }
   }
 }

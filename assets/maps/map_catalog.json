@@ -1,0 +1,898 @@
+{
+  "version": 1,
+  "coordinates": "Original SWF feet coordinates after MapMain offsetY; no texture scaling",
+  "maps": {
+    "GenSe": {
+      "id": "GenSe",
+      "name": "现世",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 570.0,
+      "p1": [
+        370.1,
+        570.0
+      ],
+      "p2": [
+        643.55,
+        570.0
+      ],
+      "platforms": [
+        [
+          -0.25,
+          298.95,
+          492.35
+        ],
+        [
+          714.5,
+          1000.7,
+          492.35
+        ]
+      ],
+      "offset_y": 205.0,
+      "stage_size": [
+        999.9,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        999.9,
+        600.0
+      ],
+      "camera_offset": 30.0,
+      "bgm": "res://assets/bgm/maps/stg_city.mp3",
+      "preview": "res://assets/ui/map_select/previews/GenSe.png",
+      "swf_sha256": "6cfb163663dc8d9268a35df542f9ed19b08512c995807e32e92edf294b7d1108"
+    },
+    "Rukongai": {
+      "id": "Rukongai",
+      "name": "流魂街",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 571.0,
+      "p1": [
+        374.1,
+        571.0
+      ],
+      "p2": [
+        637.0,
+        571.0
+      ],
+      "platforms": [
+        [
+          9.85,
+          243.79999999999998,
+          463.20000000000005
+        ],
+        [
+          385.45,
+          529.15,
+          447.20000000000005
+        ],
+        [
+          537.4,
+          764.0999999999999,
+          471.20000000000005
+        ],
+        [
+          592.55,
+          724.6999999999999,
+          399.25
+        ],
+        [
+          842.6,
+          999.85,
+          494.5
+        ],
+        [
+          848.85,
+          999.85,
+          423.15000000000003
+        ]
+      ],
+      "offset_y": 205.0,
+      "stage_size": [
+        999.9,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        999.9,
+        600.0
+      ],
+      "camera_offset": 29.0,
+      "bgm": "res://assets/bgm/maps/stg_village.mp3",
+      "preview": "res://assets/ui/map_select/previews/Rukongai.png",
+      "swf_sha256": "afe4650da3ba12b5cfa8f5672a9bd46d05368f13ea6d5b508bac8ef2593a0cf1"
+    },
+    "Seireitei": {
+      "id": "Seireitei",
+      "name": "静灵廷",
+      "left": 0.0,
+      "right": 999.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 572.0,
+      "p1": [
+        374.1,
+        572.0
+      ],
+      "p2": [
+        638.35,
+        572.0
+      ],
+      "platforms": [
+        [
+          33.3,
+          210.2,
+          444.35
+        ],
+        [
+          313.5,
+          546.45,
+          442.35
+        ],
+        [
+          777.75,
+          929.65,
+          442.35
+        ],
+        [
+          783.1,
+          923.5,
+          282.3
+        ],
+        [
+          344.75,
+          521.7,
+          41.200000000000045
+        ],
+        [
+          0.04999999999999999,
+          297.35,
+          324.3
+        ],
+        [
+          0.04999999999999999,
+          305.3,
+          413.5
+        ],
+        [
+          344.75,
+          521.7,
+          -86.54999999999995
+        ],
+        [
+          793.0,
+          917.2,
+          -86.54999999999995
+        ],
+        [
+          793.0,
+          917.2,
+          41.200000000000045
+        ],
+        [
+          344.75,
+          521.7,
+          169.25
+        ],
+        [
+          793.0,
+          917.2,
+          169.25
+        ]
+      ],
+      "offset_y": 205.0,
+      "stage_size": [
+        999.95,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        999.95,
+        600.0
+      ],
+      "camera_offset": 28.0,
+      "bgm": "res://assets/bgm/maps/stg_wind.mp3",
+      "preview": "res://assets/ui/map_select/previews/Seireitei.png",
+      "swf_sha256": "36fc5b28e71627de7970250c0994d469fdebd92d936b7e80cda6bf7d33f47767"
+    },
+    "Sokyoku": {
+      "id": "Sokyoku",
+      "name": "双极之丘",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 571.85,
+      "p1": [
+        374.1,
+        571.85
+      ],
+      "p2": [
+        637.1,
+        571.85
+      ],
+      "platforms": [
+        [
+          275.3,
+          775.5,
+          478.6
+        ],
+        [
+          0.25,
+          426.5,
+          372.35
+        ],
+        [
+          656.65,
+          1000.5,
+          372.35
+        ]
+      ],
+      "offset_y": 204.85000000000002,
+      "stage_size": [
+        999.9,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        999.9,
+        600.0
+      ],
+      "camera_offset": 28.149999999999977,
+      "bgm": "res://assets/bgm/maps/stg_wind.mp3",
+      "preview": "res://assets/ui/map_select/previews/Sokyoku.png",
+      "swf_sha256": "036f566fde982d7b5321e5b92c592511afbf0af10ea276ff56cc44942f496636"
+    },
+    "DanGai": {
+      "id": "DanGai",
+      "name": "断界",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 571.0,
+      "p1": [
+        377.1,
+        571.0
+      ],
+      "p2": [
+        615.1,
+        571.0
+      ],
+      "platforms": [],
+      "offset_y": 205.0,
+      "stage_size": [
+        1000.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1000.05,
+        600.0
+      ],
+      "camera_offset": 29.0,
+      "bgm": "res://assets/bgm/maps/stg_cave.mp3",
+      "preview": "res://assets/ui/map_select/previews/DanGai.png",
+      "swf_sha256": "31fe7d65f86c3bb7024ba5146e72034466ce5381e15722719cfe7fb3f218d84c"
+    },
+    "ZangetsuHaka": {
+      "id": "ZangetsuHaka",
+      "name": "斩魂刀冢",
+      "left": 0.0,
+      "right": 2047.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 554.0,
+      "p1": [
+        903.1,
+        554.0
+      ],
+      "p2": [
+        1148.1,
+        554.0
+      ],
+      "platforms": [],
+      "offset_y": 0.0,
+      "stage_size": [
+        2047.2,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        2047.2,
+        600.0
+      ],
+      "camera_offset": 46.0,
+      "bgm": "res://assets/bgm/maps/stg_wind.mp3",
+      "preview": "res://assets/ui/map_select/previews/ZangetsuHaka.png",
+      "swf_sha256": "27d364ebcb4844675dfa56f9d1cb35e763176a99c4d9214408959c77e15eba58"
+    },
+    "GoteiJusantai": {
+      "id": "GoteiJusantai",
+      "name": "护廷十三队",
+      "left": 0.0,
+      "right": 1307.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 553.9,
+      "p1": [
+        494.1,
+        553.9
+      ],
+      "p2": [
+        757.1,
+        553.9
+      ],
+      "platforms": [],
+      "offset_y": 168.89999999999998,
+      "stage_size": [
+        1307.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1307.05,
+        600.0
+      ],
+      "camera_offset": 46.10000000000002,
+      "bgm": "res://assets/bgm/maps/stg_village.mp3",
+      "preview": "res://assets/ui/map_select/previews/GoteiJusantai.png",
+      "swf_sha256": "0768be58d2063363660347005930f4ee51879edf7e3bd3452992a5931e3e6fd5"
+    },
+    "UchinaruSekai": {
+      "id": "UchinaruSekai",
+      "name": "内心世界",
+      "left": 0.0,
+      "right": 1500.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 557.35,
+      "p1": [
+        639.15,
+        557.35
+      ],
+      "p2": [
+        936.15,
+        557.35
+      ],
+      "platforms": [
+        [
+          970.7,
+          1500.45,
+          399.6
+        ],
+        [
+          0.25,
+          606.1,
+          339.6
+        ]
+      ],
+      "offset_y": 167.35000000000002,
+      "stage_size": [
+        1500.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1500.05,
+        600.0
+      ],
+      "camera_offset": 42.64999999999998,
+      "bgm": "res://assets/bgm/maps/stg_wind.mp3",
+      "preview": "res://assets/ui/map_select/previews/UchinaruSekai.png",
+      "swf_sha256": "8b62e3cb7c3b14bd330b618bfbe2fa42649a90184fd6d473a4a87e1f83030323"
+    },
+    "KonohaMura": {
+      "id": "KonohaMura",
+      "name": "木叶村",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 570.0,
+      "p1": [
+        387.85,
+        570.0
+      ],
+      "p2": [
+        638.85,
+        570.0
+      ],
+      "platforms": [
+        [
+          29.05,
+          153.4,
+          459.35
+        ],
+        [
+          315.75,
+          418.65,
+          413.15000000000003
+        ],
+        [
+          614.25,
+          667.15,
+          480.70000000000005
+        ],
+        [
+          803.25,
+          889.4,
+          388.40000000000003
+        ],
+        [
+          803.5,
+          895.6,
+          462.5
+        ],
+        [
+          907.5,
+          1000.1,
+          438.0
+        ],
+        [
+          592.25,
+          712.8,
+          441.15000000000003
+        ],
+        [
+          499.45,
+          577.65,
+          408.5
+        ],
+        [
+          172.45,
+          281.2,
+          433.25
+        ]
+      ],
+      "offset_y": 205.0,
+      "stage_size": [
+        1000.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1000.05,
+        600.0
+      ],
+      "camera_offset": 30.0,
+      "bgm": "res://assets/bgm/maps/stg_village.mp3",
+      "preview": "res://assets/ui/map_select/previews/KonohaMura.png",
+      "swf_sha256": "3c9c5379339b1210f5f2dff0ae7ecfe448b422d8bf92a6c286ea0f88c23b1538"
+    },
+    "HotSpring": {
+      "id": "HotSpring",
+      "name": "温泉",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 569.85,
+      "p1": [
+        356.6,
+        569.85
+      ],
+      "p2": [
+        625.6,
+        569.85
+      ],
+      "platforms": [
+        [
+          229.0,
+          316.95,
+          442.05000000000007
+        ],
+        [
+          21.7,
+          286.8,
+          412.30000000000007
+        ],
+        [
+          39.2,
+          273.25,
+          272.95000000000005
+        ],
+        [
+          71.7,
+          238.7,
+          104.15000000000003
+        ],
+        [
+          909.5,
+          999.7,
+          442.05000000000007
+        ],
+        [
+          697.45,
+          970.75,
+          412.05000000000007
+        ],
+        [
+          712.95,
+          953.75,
+          272.20000000000005
+        ],
+        [
+          746.95,
+          919.7,
+          104.15000000000003
+        ],
+        [
+          0.25,
+          77.2,
+          442.05000000000007
+        ],
+        [
+          669.5,
+          757.45,
+          442.05000000000007
+        ]
+      ],
+      "offset_y": 204.85000000000002,
+      "stage_size": [
+        1000.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1000.05,
+        600.0
+      ],
+      "camera_offset": 30.149999999999977,
+      "bgm": "res://assets/bgm/maps/stg_water.mp3",
+      "preview": "res://assets/ui/map_select/previews/HotSpring.png",
+      "swf_sha256": "94ddefaf77846a027a29f463ebf01f26acc551da1efa1a820d0837e9de5a3e27"
+    },
+    "ShumatsuNoTani": {
+      "id": "ShumatsuNoTani",
+      "name": "终结之谷",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 572.0,
+      "p1": [
+        365.1,
+        479.25
+      ],
+      "p2": [
+        637.85,
+        469.25
+      ],
+      "platforms": [
+        [
+          0.5,
+          71.6,
+          363.8
+        ],
+        [
+          11.05,
+          214.05,
+          498.75
+        ],
+        [
+          796.45,
+          991.5500000000001,
+          499.75
+        ],
+        [
+          130.8,
+          193.60000000000002,
+          352.35
+        ],
+        [
+          177.6,
+          242.6,
+          268.3
+        ],
+        [
+          765.85,
+          830.3000000000001,
+          276.3
+        ],
+        [
+          807.45,
+          870.8000000000001,
+          352.95000000000005
+        ],
+        [
+          882.35,
+          999.85,
+          362.95000000000005
+        ],
+        [
+          327.6,
+          399.70000000000005,
+          479.40000000000003
+        ],
+        [
+          464.7,
+          536.25,
+          515.6
+        ],
+        [
+          602.2,
+          674.3000000000001,
+          469.40000000000003
+        ]
+      ],
+      "offset_y": 205.0,
+      "stage_size": [
+        1000.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1000.05,
+        600.0
+      ],
+      "camera_offset": 28.0,
+      "bgm": "res://assets/bgm/maps/stg_waterfall.mp3",
+      "preview": "res://assets/ui/map_select/previews/ShumatsuNoTani.png",
+      "swf_sha256": "0619dd62fa2899e96190ea61563d7f0c9e88c3dc7fe1b7435ec4f74647f16699"
+    },
+    "Roof": {
+      "id": "Roof",
+      "name": "楼顶",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 578.0,
+      "p1": [
+        373.7,
+        115.4
+      ],
+      "p2": [
+        628.95,
+        115.4
+      ],
+      "platforms": [
+        [
+          48.3,
+          955.15,
+          489.65000000000003
+        ],
+        [
+          76.65,
+          157.75,
+          385.15000000000003
+        ],
+        [
+          72.75,
+          819.65,
+          293.65000000000003
+        ],
+        [
+          869.45,
+          922.0500000000001,
+          293.65000000000003
+        ],
+        [
+          200.15,
+          926.05,
+          385.15000000000003
+        ],
+        [
+          157.75,
+          834.1,
+          115.65000000000003
+        ],
+        [
+          150.75,
+          838.6,
+          203.70000000000002
+        ]
+      ],
+      "offset_y": 95.0,
+      "stage_size": [
+        1000.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1000.05,
+        600.0
+      ],
+      "camera_offset": 22.0,
+      "bgm": "res://assets/bgm/maps/stg_wind.mp3",
+      "preview": "res://assets/ui/map_select/previews/Roof.png",
+      "swf_sha256": "b5efc557794056fbb614add7e4d56144552fa13cb49aea7d480fa1615279e89f"
+    },
+    "UchihaMura": {
+      "id": "UchihaMura",
+      "name": "宇智波村",
+      "left": 0.0,
+      "right": 1000.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 571.0,
+      "p1": [
+        377.1,
+        571.0
+      ],
+      "p2": [
+        635.1,
+        571.0
+      ],
+      "platforms": [
+        [
+          -0.15000000000000002,
+          762.7,
+          418.65000000000003
+        ],
+        [
+          756.75,
+          999.95,
+          485.15000000000003
+        ],
+        [
+          743.0,
+          943.45,
+          391.65000000000003
+        ],
+        [
+          756.75,
+          1000.0,
+          254.60000000000002
+        ],
+        [
+          -0.25,
+          610.85,
+          254.60000000000002
+        ]
+      ],
+      "offset_y": 205.0,
+      "stage_size": [
+        1000.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1000.05,
+        600.0
+      ],
+      "camera_offset": 29.0,
+      "bgm": "res://assets/bgm/maps/stg_village.mp3",
+      "preview": "res://assets/ui/map_select/previews/UchihaMura.png",
+      "swf_sha256": "4bdbbf87bc3ed81b649dd20560ce6d9ee79b34ba8a7aae09ed405659318fe7cd"
+    },
+    "Forest": {
+      "id": "Forest",
+      "name": "森林",
+      "left": 0.0,
+      "right": 1620.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 556.85,
+      "p1": [
+        528.1,
+        314.85
+      ],
+      "p2": [
+        791.0,
+        314.85
+      ],
+      "platforms": [
+        [
+          114.75,
+          1488.2,
+          440.1
+        ],
+        [
+          200.5,
+          1413.35,
+          315.05
+        ],
+        [
+          880.4,
+          1073.0,
+          266.5
+        ]
+      ],
+      "offset_y": 158.85000000000002,
+      "stage_size": [
+        1620.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1620.05,
+        600.0
+      ],
+      "camera_offset": 43.14999999999998,
+      "bgm": "res://assets/bgm/maps/stg_wind.mp3",
+      "preview": "res://assets/ui/map_select/previews/Forest.png",
+      "swf_sha256": "a9ae202e759aad003b0636af90b5493f9c85454dad0a0253b3ed8c16134c3e1c"
+    },
+    "KirinoMura": {
+      "id": "KirinoMura",
+      "name": "雾隐村",
+      "left": 0.0,
+      "right": 1499.0,
+      "top": -1000.0,
+      "bottom": 600.0,
+      "player_bottom": 570.0,
+      "p1": [
+        746.1,
+        570.0
+      ],
+      "p2": [
+        1013.05,
+        570.0
+      ],
+      "platforms": [
+        [
+          66.95,
+          593.4000000000001,
+          428.0
+        ],
+        [
+          704.6,
+          1047.3,
+          428.0
+        ],
+        [
+          1179.0,
+          1339.65,
+          430.75
+        ],
+        [
+          625.35,
+          681.25,
+          498.05
+        ],
+        [
+          36.5,
+          98.15,
+          530.3
+        ],
+        [
+          1056.5,
+          1118.15,
+          530.3
+        ],
+        [
+          1409.5,
+          1471.15,
+          530.3
+        ]
+      ],
+      "offset_y": 0.0,
+      "stage_size": [
+        1500.05,
+        600.0
+      ],
+      "camera_bounds": [
+        0.0,
+        -1000.0,
+        1500.05,
+        600.0
+      ],
+      "camera_offset": 30.0,
+      "bgm": "res://assets/bgm/maps/stg_village.mp3",
+      "preview": "res://assets/ui/map_select/previews/KirinoMura.png",
+      "swf_sha256": "d2285f938e394f6f1540755e736fe91665bfa633dff1bd6d2dfc5249f4198e8c"
+    }
+  }
+}

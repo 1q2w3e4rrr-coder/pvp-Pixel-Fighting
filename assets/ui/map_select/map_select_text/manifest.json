@@ -1,0 +1,40 @@
+{
+  "layers": {
+    "instance2": {
+      "frames": [
+        "pixels/186b099d9eba611cb678ac3f3bdfd336.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          91.5,
+          16,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "panel",
+      "bounds": [
+        0,
+        0,
+        183,
+        32
+      ],
+      "optical": false,
+      "order": 0
+    }
+  },
+  "geometry": {
+    "instance2": {
+      "x": 0,
+      "height": 32,
+      "y": 0,
+      "bounds": [
+        0,
+        0,
+        183,
+        32
+      ],
+      "width": 183
+    }
+  }
+}

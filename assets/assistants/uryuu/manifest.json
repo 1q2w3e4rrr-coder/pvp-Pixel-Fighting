@@ -1,0 +1,814 @@
+{
+  "id": "uryuu",
+  "name": "石田雨龙",
+  "move": "光箭",
+  "total": 62,
+  "labels": {},
+  "scripts": {
+    "0": [
+      "stop();\n\nvar $assisterCtrler:*;\nvar defineAction:Function;\nfunction setAssistCtrler(ctrler:*):void{\n\t$assisterCtrler = ctrler;\n\tdefineAction = $assisterCtrler.defineAction;\n\t\n\tdefineActions();\n}\n\nfunction defineActions():void{\n\tdefineAction(\"atm1\",{power:80,hitType:5,hitx:4,hity:10,hurtTime:800,hurtType:0,isBreakDef:false});\n}"
+    ],
+    "16": [
+      "$assisterCtrler.setApplyG(false);",
+      "$assisterCtrler.moveToTarget(-0.01 , -150);"
+    ],
+    "19": [
+      "$assisterCtrler.effect.bisha(false);",
+      "$assisterCtrler.effect.endShadow();"
+    ],
+    "38": [
+      "$assisterCtrler.effect.endBisha();"
+    ],
+    "40": [
+      "$assisterCtrler.setApplyG(true);",
+      "$assisterCtrler.move(0,-20);\n$assisterCtrler.damping(0,1);",
+      "$assisterCtrler.effect.shine(0x00CCFF);"
+    ],
+    "44": [
+      "$assisterCtrler.endAct();"
+    ],
+    "46": [
+      "$assisterCtrler.effect.endShadow();"
+    ],
+    "12": [
+      "$assisterCtrler.effect.shadow(0,100,255);"
+    ],
+    "14": [
+      "$assisterCtrler.effect.dash();"
+    ]
+  },
+  "hits": {
+    "atm1": {
+      "power": 80,
+      "hitType": 5,
+      "hitx": 4,
+      "hity": 10,
+      "hurtTime": 800,
+      "hurtType": 0,
+      "isBreakDef": false,
+      "id": "atm1"
+    }
+  },
+  "boxes": {
+    "41": [
+      [
+        "atm1",
+        -77.5,
+        10.8,
+        142.4,
+        192.54999999999998
+      ]
+    ],
+    "42": [
+      [
+        "atm1",
+        -120.45,
+        96,
+        230.4,
+        269.85
+      ]
+    ],
+    "43": [
+      [
+        "atm1",
+        -163.4,
+        181.3,
+        318.4,
+        347.15000000000003
+      ]
+    ]
+  },
+  "sounds": {
+    "39": [
+      "sound_29.mp3",
+      "sound_30.mp3"
+    ]
+  },
+  "comic": 0,
+  "effects": {
+    "assist": {
+      "frames": [
+        "pixels/blank.png",
+        "pixels/f2715b51ac628b071205ac810706cfad.png",
+        "pixels/4a8c8e7c761b38678c15f4d76ab290dd.png",
+        "pixels/4a8c8e7c761b38678c15f4d76ab290dd.png",
+        "pixels/9c3140d3a02c159f2deb97aa869077ac.png",
+        "pixels/9c3140d3a02c159f2deb97aa869077ac.png",
+        "pixels/f2715b51ac628b071205ac810706cfad.png",
+        "pixels/f2715b51ac628b071205ac810706cfad.png",
+        "pixels/4a8c8e7c761b38678c15f4d76ab290dd.png",
+        "pixels/4a8c8e7c761b38678c15f4d76ab290dd.png",
+        "pixels/9c3140d3a02c159f2deb97aa869077ac.png",
+        "pixels/9c3140d3a02c159f2deb97aa869077ac.png",
+        "pixels/f2715b51ac628b071205ac810706cfad.png",
+        "pixels/f2715b51ac628b071205ac810706cfad.png",
+        "pixels/739c054deb99b1034ac3b7763ce4d62a.png",
+        "pixels/2fc67b949d4546f4ba3085b1a41d2ec9.png",
+        "pixels/blank.png",
+        "pixels/e1ced1157bd16dd927c2b98c03114600.png",
+        "pixels/2cc6fdcd0c45d32dfc2849ccff402a6e.png",
+        "pixels/8bb484c625b66124098e7cfecaf46b26.png",
+        "pixels/8bb484c625b66124098e7cfecaf46b26.png",
+        "pixels/8bb484c625b66124098e7cfecaf46b26.png",
+        "pixels/d68d4f8ea5212301ad3c20172414bfba.png",
+        "pixels/d68d4f8ea5212301ad3c20172414bfba.png",
+        "pixels/b369d6e376e9a6725a47328561e8b7a6.png",
+        "pixels/b369d6e376e9a6725a47328561e8b7a6.png",
+        "pixels/46866d5676572cadb710dd1447f397ca.png",
+        "pixels/46866d5676572cadb710dd1447f397ca.png",
+        "pixels/3b95da57e71f3f1cca4ca4a90844240e.png",
+        "pixels/3b95da57e71f3f1cca4ca4a90844240e.png",
+        "pixels/04a14209eae0ae2cdd75a8261b170d97.png",
+        "pixels/04a14209eae0ae2cdd75a8261b170d97.png",
+        "pixels/08b38f74fce8bba4f9f7c23cf08ab052.png",
+        "pixels/08b38f74fce8bba4f9f7c23cf08ab052.png",
+        "pixels/bbc4adccf708d90efb3d61408b7b8c5d.png",
+        "pixels/bbc4adccf708d90efb3d61408b7b8c5d.png",
+        "pixels/62357529a8bf22554e0b3fc32fb86367.png",
+        "pixels/62357529a8bf22554e0b3fc32fb86367.png",
+        "pixels/c4c92ea1c1acb4b91efc4ec760aa02a8.png",
+        "pixels/c4c92ea1c1acb4b91efc4ec760aa02a8.png",
+        "pixels/430b41a255f77a11d1cccb967e89a0ca.png",
+        "pixels/4501ffb9829841b39bc01fb30b9aa385.png",
+        "pixels/ad686f73e10105dbfcff9dd8ca2873eb.png",
+        "pixels/84047e266ebb6d01ab4f2dafcd833e49.png",
+        "pixels/e798f5bfaa7a9b1155332ecb5ec86ace.png",
+        "pixels/49d199d20ec5574d74793cffd6f39058.png",
+        "pixels/bfce667d14da224bd0f0b3e23238834f.png",
+        "pixels/bfce667d14da224bd0f0b3e23238834f.png",
+        "pixels/a4571525dd3aad1644330e05c5ff5b99.png",
+        "pixels/a4571525dd3aad1644330e05c5ff5b99.png",
+        "pixels/88c5fba12f096b9b16620dc89edd2006.png",
+        "pixels/88c5fba12f096b9b16620dc89edd2006.png",
+        "pixels/94273c0c2c3556da1d06106858cf46eb.png",
+        "pixels/5474d526c4fc23cab5048f99186a9068.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+        "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          0,
+          0,
+          1
+        ],
+        "1": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "2": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "3": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "4": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "5": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "6": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "7": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "8": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "9": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "10": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "11": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "12": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "13": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "14": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "15": [
+          8,
+          -24.75,
+          0.25
+        ],
+        "16": [
+          0,
+          0,
+          1
+        ],
+        "17": [
+          -7.75,
+          -51.5,
+          0.25
+        ],
+        "18": [
+          -7.75,
+          -51.5,
+          0.25
+        ],
+        "19": [
+          -7.75,
+          -51.5,
+          0.25
+        ],
+        "20": [
+          -7.75,
+          -51.5,
+          0.25
+        ],
+        "21": [
+          -7.75,
+          -51.5,
+          0.25
+        ],
+        "22": [
+          -7.75,
+          -51.5,
+          0.25
+        ],
+        "23": [
+          -7.75,
+          -51.5,
+          0.25
+        ],
+        "24": [
+          -0.75,
+          -51,
+          0.25
+        ],
+        "25": [
+          -0.75,
+          -51,
+          0.25
+        ],
+        "26": [
+          -0.25,
+          -52,
+          0.25
+        ],
+        "27": [
+          -0.25,
+          -52,
+          0.25
+        ],
+        "28": [
+          -5.75,
+          -51.5,
+          0.25
+        ],
+        "29": [
+          -5.75,
+          -51.5,
+          0.25
+        ],
+        "30": [
+          -9.75,
+          -51,
+          0.25
+        ],
+        "31": [
+          -9.75,
+          -51,
+          0.25
+        ],
+        "32": [
+          -10.25,
+          -51,
+          0.25
+        ],
+        "33": [
+          -10.25,
+          -51,
+          0.25
+        ],
+        "34": [
+          -7.75,
+          -45,
+          0.25
+        ],
+        "35": [
+          -7.75,
+          -45,
+          0.25
+        ],
+        "36": [
+          -10.75,
+          -46.5,
+          0.25
+        ],
+        "37": [
+          -10.75,
+          -46.5,
+          0.25
+        ],
+        "38": [
+          -10.25,
+          -49,
+          0.25
+        ],
+        "39": [
+          -10.25,
+          -49,
+          0.25
+        ],
+        "40": [
+          -25.75,
+          -32.875,
+          0.25
+        ],
+        "41": [
+          -6.375,
+          52.375,
+          0.25
+        ],
+        "42": [
+          -4.875,
+          121.375,
+          0.25
+        ],
+        "43": [
+          -1.75,
+          206.75,
+          0.25
+        ],
+        "44": [
+          -2.5,
+          204.375,
+          0.25
+        ],
+        "45": [
+          -43.25,
+          -62.125,
+          0.25
+        ],
+        "46": [
+          -48.25,
+          -66.125,
+          0.25
+        ],
+        "47": [
+          -48.25,
+          -66.125,
+          0.25
+        ],
+        "48": [
+          -50.75,
+          -66.125,
+          0.25
+        ],
+        "49": [
+          -50.75,
+          -66.125,
+          0.25
+        ],
+        "50": [
+          -48.25,
+          -66.125,
+          0.25
+        ],
+        "51": [
+          -48.25,
+          -66.125,
+          0.25
+        ],
+        "52": [
+          -47.75,
+          -62.125,
+          0.25
+        ],
+        "53": [
+          -44.75,
+          -53.625,
+          0.25
+        ],
+        "54": [
+          -11.25,
+          -46,
+          0.25
+        ],
+        "55": [
+          -11.25,
+          -46,
+          0.25
+        ],
+        "56": [
+          -11.25,
+          -46,
+          0.25
+        ],
+        "57": [
+          -11.25,
+          -46,
+          0.25
+        ],
+        "58": [
+          -11.25,
+          -46,
+          0.25
+        ],
+        "59": [
+          -11.25,
+          -46,
+          0.25
+        ],
+        "60": [
+          -11.25,
+          -46,
+          0.25
+        ],
+        "61": [
+          -11.25,
+          -46,
+          0.25
+        ]
+      },
+      "flash_layers": {
+        "40": [
+          [
+            "normal",
+            "pixels/e7b176e46c734785fd9883a7feb2a039.png",
+            -8.75,
+            -32.875,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/ba461f4af5e32d2b29d5cfa476b058a6.png",
+            -27.25,
+            -52.25,
+            0.25
+          ]
+        ],
+        "41": [
+          [
+            "normal",
+            "pixels/4a3c4e46362328f5aeb3199d1b98c0c7.png",
+            -0.625,
+            52.375,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/ba461f4af5e32d2b29d5cfa476b058a6.png",
+            -27.25,
+            -52.25,
+            0.25
+          ]
+        ],
+        "42": [
+          [
+            "normal",
+            "pixels/fc33ff6b3ef752045e5a369a1e2b3f0d.png",
+            -2.25,
+            137.5,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/81cd08f3947e571ea77f34b1798ba982.png",
+            -46.75,
+            -78.25,
+            0.25
+          ]
+        ],
+        "43": [
+          [
+            "normal",
+            "pixels/987503829c77edae6b98a089fec5164e.png",
+            -1.75,
+            222.875,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/81cd08f3947e571ea77f34b1798ba982.png",
+            -46.75,
+            -78.25,
+            0.25
+          ]
+        ],
+        "44": [
+          [
+            "normal",
+            "pixels/a6fe9863faf944f9a601e0f1a89a9df1.png",
+            -2.5,
+            220.5,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/414da7bb409e65eb5658d2d53fa015c5.png",
+            -43.25,
+            -75.25,
+            0.25
+          ]
+        ],
+        "45": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/414da7bb409e65eb5658d2d53fa015c5.png",
+            -43.25,
+            -75.25,
+            0.25
+          ]
+        ],
+        "46": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/e3c4f4236e336937e18f7fae644ebd1f.png",
+            -51.75,
+            -82.75,
+            0.25
+          ]
+        ],
+        "47": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/e3c4f4236e336937e18f7fae644ebd1f.png",
+            -51.75,
+            -82.75,
+            0.25
+          ]
+        ],
+        "48": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/b87235efaba4df1cd87f7a75e8a9e5cd.png",
+            -62.25,
+            -91.25,
+            0.25
+          ]
+        ],
+        "49": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/b87235efaba4df1cd87f7a75e8a9e5cd.png",
+            -62.25,
+            -91.25,
+            0.25
+          ]
+        ],
+        "50": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/ba41d8cc204d3085b15f1a73ed987e7f.png",
+            -64.75,
+            -94.25,
+            0.25
+          ]
+        ],
+        "51": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/ba41d8cc204d3085b15f1a73ed987e7f.png",
+            -64.75,
+            -94.25,
+            0.25
+          ]
+        ],
+        "52": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/19ad01d6ec8bf8d864d48dc53d7c9447.png",
+            -68.25,
+            -93.25,
+            0.25
+          ]
+        ],
+        "53": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ],
+          [
+            "screen",
+            "pixels/2dab592a786df0a43d026617c2776ec0.png",
+            -75.25,
+            -87.75,
+            0.25
+          ]
+        ],
+        "54": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ]
+        ],
+        "55": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ]
+        ],
+        "56": [
+          [
+            "normal",
+            "pixels/9ba2bf61cdc79163a0e29aa926d8d804.png",
+            -11.25,
+            -46,
+            0.25
+          ]
+        ]
+      },
+      "fps": 30,
+      "loop": false
+    }
+  },
+  "calls": {
+    "16": [
+      [
+        "setApplyG",
+        [
+          false
+        ]
+      ],
+      [
+        "moveToTarget",
+        [
+          -0.01,
+          -150
+        ]
+      ]
+    ],
+    "19": [
+      [
+        "effect.bisha",
+        [
+          false
+        ]
+      ],
+      [
+        "effect.endShadow",
+        []
+      ]
+    ],
+    "38": [
+      [
+        "effect.endBisha",
+        []
+      ]
+    ],
+    "40": [
+      [
+        "setApplyG",
+        [
+          true
+        ]
+      ],
+      [
+        "move",
+        [
+          0,
+          -20
+        ]
+      ],
+      [
+        "damping",
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        "effect.shine",
+        [
+          52479
+        ]
+      ]
+    ],
+    "44": [
+      [
+        "endAct",
+        []
+      ]
+    ],
+    "46": [
+      [
+        "effect.endShadow",
+        []
+      ]
+    ],
+    "12": [
+      [
+        "effect.shadow",
+        [
+          0,
+          100,
+          255
+        ]
+      ]
+    ],
+    "14": [
+      [
+        "effect.dash",
+        []
+      ]
+    ]
+  }
+}

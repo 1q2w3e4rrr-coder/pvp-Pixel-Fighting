@@ -1,0 +1,212 @@
+{
+  "tk": {
+    "power": 60,
+    "hitType": 2,
+    "hitx": 3,
+    "hity": 6,
+    "hurtTime": 300,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "tk"
+  },
+  "tz": {
+    "power": 80,
+    "hitType": 3,
+    "hitx": 3,
+    "hity": 5,
+    "hurtTime": 400,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "tz"
+  },
+  "k1": {
+    "power": 20,
+    "hitType": 1,
+    "hitx": 2,
+    "hity": 0,
+    "hurtTime": 300,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "k1"
+  },
+  "k2": {
+    "power": 20,
+    "hitType": 1,
+    "hitx": 2,
+    "hity": 0,
+    "hurtTime": 350,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "k2"
+  },
+  "k3": {
+    "power": 60,
+    "hitType": 3,
+    "hitx": 3,
+    "hity": 0,
+    "hurtTime": 400,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "k3"
+  },
+  "k4": {
+    "power": 60,
+    "hitType": 6,
+    "hitx": 2,
+    "hity": -7,
+    "hurtTime": 500,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "k4"
+  },
+  "kj1": {
+    "power": 200,
+    "hitType": 3,
+    "hitx": 10,
+    "hity": 0,
+    "hurtTime": 0,
+    "hurtType": 1,
+    "isBreakDef": false,
+    "id": "kj1"
+  },
+  "kj2": {
+    "power": 0,
+    "hitType": 11,
+    "hitx": 0,
+    "hity": 0,
+    "hurtTime": 800,
+    "hurtType": 0,
+    "isBreakDef": true,
+    "id": "kj2"
+  },
+  "kj21": {
+    "power": 200,
+    "hitType": 3,
+    "hitx": 15,
+    "hity": 0,
+    "hurtTime": 0,
+    "hurtType": 1,
+    "isBreakDef": false,
+    "id": "kj21"
+  },
+  "zh1": {
+    "power": 20,
+    "hitType": 1,
+    "hitx": 2,
+    "hity": 0,
+    "hurtTime": 500,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "zh1"
+  },
+  "zh11": {
+    "power": 20,
+    "hitType": 2,
+    "hitx": -6,
+    "hity": 0,
+    "hurtTime": 500,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "zh11"
+  },
+  "zh2": {
+    "power": 60,
+    "hitType": 3,
+    "hitx": 10,
+    "hity": 0,
+    "hurtTime": 0,
+    "hurtType": 1,
+    "isBreakDef": false,
+    "id": "zh2"
+  },
+  "zh3": {
+    "power": 20,
+    "hitType": 1,
+    "hitx": 0,
+    "hity": -6,
+    "hurtTime": 500,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "zh3"
+  },
+  "bs1": {
+    "power": 30,
+    "hitType": 4,
+    "hitx": 6,
+    "hity": 0,
+    "hurtTime": 800,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "bs1"
+  },
+  "bs2": {
+    "power": 130,
+    "hitType": 5,
+    "hitx": 10,
+    "hity": 0,
+    "hurtTime": 0,
+    "hurtType": 1,
+    "isBreakDef": false,
+    "id": "bs2"
+  },
+  "sbs": {
+    "power": 350,
+    "hitType": 3,
+    "hitx": 15,
+    "hity": -15,
+    "hurtTime": 0,
+    "hurtType": 1,
+    "isBreakDef": false,
+    "id": "sbs"
+  },
+  "cbs": {
+    "power": 500,
+    "hitType": 5,
+    "hitx": 50,
+    "hity": 0,
+    "hurtTime": 0,
+    "hurtType": 1,
+    "isBreakDef": false,
+    "id": "cbs"
+  },
+  "sh1": {
+    "power": 0,
+    "hitType": 11,
+    "hitx": 0,
+    "hity": 0,
+    "hurtTime": 1000,
+    "hurtType": 0,
+    "isBreakDef": true,
+    "id": "sh1"
+  },
+  "sh12": {
+    "power": 50,
+    "hitType": 6,
+    "hitx": 5,
+    "hity": -3,
+    "hurtTime": 1000,
+    "hurtType": 0,
+    "isBreakDef": false,
+    "id": "sh12"
+  },
+  "sh2": {
+    "power": 0,
+    "hitType": 11,
+    "hitx": 0,
+    "hity": 0,
+    "hurtTime": 1000,
+    "hurtType": 0,
+    "isBreakDef": true,
+    "id": "sh2"
+  },
+  "sh22": {
+    "power": 150,
+    "hitType": 3,
+    "hitx": 10,
+    "hity": 0,
+    "hurtTime": 1000,
+    "hurtType": 1,
+    "isBreakDef": false,
+    "id": "sh22"
+  }
+}

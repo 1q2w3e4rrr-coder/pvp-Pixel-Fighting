@@ -1,0 +1,98 @@
+[
+  {
+    "id": "random",
+    "name": "随机场景",
+    "preview": "res://assets/ui/map_select/previews/random.png",
+    "bgm": ""
+  },
+  {
+    "id": "GenSe",
+    "name": "现世",
+    "preview": "res://assets/ui/map_select/previews/GenSe.png",
+    "bgm": "res://assets/bgm/maps/stg_city.mp3"
+  },
+  {
+    "id": "Rukongai",
+    "name": "流魂街",
+    "preview": "res://assets/ui/map_select/previews/Rukongai.png",
+    "bgm": "res://assets/bgm/maps/stg_village.mp3"
+  },
+  {
+    "id": "Seireitei",
+    "name": "静灵廷",
+    "preview": "res://assets/ui/map_select/previews/Seireitei.png",
+    "bgm": "res://assets/bgm/maps/stg_wind.mp3"
+  },
+  {
+    "id": "Sokyoku",
+    "name": "双极之丘",
+    "preview": "res://assets/ui/map_select/previews/Sokyoku.png",
+    "bgm": "res://assets/bgm/maps/stg_wind.mp3"
+  },
+  {
+    "id": "DanGai",
+    "name": "断界",
+    "preview": "res://assets/ui/map_select/previews/DanGai.png",
+    "bgm": "res://assets/bgm/maps/stg_cave.mp3"
+  },
+  {
+    "id": "ZangetsuHaka",
+    "name": "斩魂刀冢",
+    "preview": "res://assets/ui/map_select/previews/ZangetsuHaka.png",
+    "bgm": "res://assets/bgm/maps/stg_wind.mp3"
+  },
+  {
+    "id": "GoteiJusantai",
+    "name": "护廷十三队",
+    "preview": "res://assets/ui/map_select/previews/GoteiJusantai.png",
+    "bgm": "res://assets/bgm/maps/stg_village.mp3"
+  },
+  {
+    "id": "UchinaruSekai",
+    "name": "内心世界",
+    "preview": "res://assets/ui/map_select/previews/UchinaruSekai.png",
+    "bgm": "res://assets/bgm/maps/stg_wind.mp3"
+  },
+  {
+    "id": "KonohaMura",
+    "name": "木叶村",
+    "preview": "res://assets/ui/map_select/previews/KonohaMura.png",
+    "bgm": "res://assets/bgm/maps/stg_village.mp3"
+  },
+  {
+    "id": "HotSpring",
+    "name": "温泉",
+    "preview": "res://assets/ui/map_select/previews/HotSpring.png",
+    "bgm": "res://assets/bgm/maps/stg_water.mp3"
+  },
+  {
+    "id": "ShumatsuNoTani",
+    "name": "终结之谷",
+    "preview": "res://assets/ui/map_select/previews/ShumatsuNoTani.png",
+    "bgm": "res://assets/bgm/maps/stg_waterfall.mp3"
+  },
+  {
+    "id": "Roof",
+    "name": "楼顶",
+    "preview": "res://assets/ui/map_select/previews/Roof.png",
+    "bgm": "res://assets/bgm/maps/stg_wind.mp3"
+  },
+  {
+    "id": "UchihaMura",
+    "name": "宇智波村",
+    "preview": "res://assets/ui/map_select/previews/UchihaMura.png",
+    "bgm": "res://assets/bgm/maps/stg_village.mp3"
+  },
+  {
+    "id": "Forest",
+    "name": "森林",
+    "preview": "res://assets/ui/map_select/previews/Forest.png",
+    "bgm": "res://assets/bgm/maps/stg_wind.mp3"
+  },
+  {
+    "id": "KirinoMura",
+    "name": "雾隐村",
+    "preview": "res://assets/ui/map_select/previews/KirinoMura.png",
+    "bgm": "res://assets/bgm/maps/stg_village.mp3"
+  }
+]

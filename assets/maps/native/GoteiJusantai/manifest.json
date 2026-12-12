@@ -1,0 +1,259 @@
+{
+  "geometry": {
+    "line_bottom": {
+      "x": 0,
+      "height": 1,
+      "y": 431.1,
+      "bounds": [
+        -0.5,
+        430.6,
+        1308,
+        1
+      ],
+      "width": 1308
+    },
+    "bottom": 431.1,
+    "stage_width": 1307.05,
+    "map": {
+      "x": 0,
+      "height": 1000,
+      "y": -80.2,
+      "bounds": [
+        0,
+        -568.2,
+        1307.05,
+        1000
+      ],
+      "width": 1307.05
+    },
+    "stage_height": 600,
+    "line_left": {
+      "x": 0,
+      "height": 1308,
+      "y": -568.2,
+      "bounds": [
+        -0.5,
+        -568.7,
+        1.1,
+        1308
+      ],
+      "width": 1.1
+    },
+    "left": 0,
+    "line_right": {
+      "x": 1307,
+      "height": 1308,
+      "y": -568.2,
+      "bounds": [
+        1306.5,
+        -568.7,
+        1.099999999999909,
+        1308
+      ],
+      "width": 1.1
+    },
+    "bg": {
+      "x": 0,
+      "height": 600,
+      "y": 0,
+      "bounds": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "width": 800
+    },
+    "p1": [
+      494.1,
+      385
+    ],
+    "right": 1307,
+    "floors": [],
+    "player_bottom": 385,
+    "front": {
+      "x": 430.5,
+      "height": 192,
+      "y": 176.5,
+      "bounds": [
+        -240.5,
+        239.55,
+        1791.9,
+        192
+      ],
+      "width": 1791.9
+    },
+    "p2": [
+      757.1,
+      385
+    ],
+    "line_player_bottom": {
+      "x": 0,
+      "height": 1,
+      "y": 385,
+      "bounds": [
+        -0.5,
+        384.5,
+        1308,
+        1
+      ],
+      "width": 1308
+    }
+  },
+  "layers": {
+    "front_2": {
+      "frames": [
+        "pixels/e19f6e3f1bdd3d9457fc3591d7607be5.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          1095,
+          335,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "front",
+      "bounds": [
+        1079.45,
+        239.55,
+        32,
+        192
+      ],
+      "optical": true,
+      "order": 2
+    },
+    "front_0": {
+      "frames": [
+        "pixels/e19f6e3f1bdd3d9457fc3591d7607be5.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          215,
+          335,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "front",
+      "bounds": [
+        199.5,
+        239.55,
+        32,
+        192
+      ],
+      "optical": true,
+      "order": 0
+    },
+    "front_3": {
+      "frames": [
+        "pixels/e19f6e3f1bdd3d9457fc3591d7607be5.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          -225,
+          335,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "front",
+      "bounds": [
+        -240.5,
+        239.55,
+        32,
+        192
+      ],
+      "optical": true,
+      "order": 3
+    },
+    "bg": {
+      "frames": [
+        "pixels/5f0142ae982ea07dbdf3b4e89f2bcba6.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          400,
+          300,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "bg",
+      "bounds": [
+        0,
+        0,
+        800,
+        600
+      ],
+      "optical": false,
+      "order": 0
+    },
+    "map": {
+      "frames": [
+        "pixels/4b76430287ccdc1f3c3f48dd7e209372.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          653.5,
+          -68,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "map",
+      "bounds": [
+        0,
+        -568.2,
+        1307.05,
+        1000
+      ],
+      "optical": false,
+      "order": 0
+    },
+    "front_4": {
+      "frames": [
+        "pixels/e19f6e3f1bdd3d9457fc3591d7607be5.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          1535,
+          335,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "front",
+      "bounds": [
+        1519.4,
+        239.55,
+        32,
+        192
+      ],
+      "optical": true,
+      "order": 4
+    },
+    "front_1": {
+      "frames": [
+        "pixels/e19f6e3f1bdd3d9457fc3591d7607be5.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          655,
+          335,
+          1
+        ]
+      },
+      "fps": 30,
+      "kind": "front",
+      "bounds": [
+        639.45,
+        239.55,
+        32,
+        192
+      ],
+      "optical": true,
+      "order": 1
+    }
+  }
+}

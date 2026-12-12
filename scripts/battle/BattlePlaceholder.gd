@@ -2,13 +2,28 @@ extends Control
 
 const ManifestFighter = preload("res://scripts/character/ManifestFighter.gd")
 const EffectPlayer = preload("res://scripts/character/EffectPlayer.gd")
+const SummonedAttacker = preload("res://scripts/character/SummonedAttacker.gd")
 const BishaEffectPlayer = preload("res://scripts/character/BishaEffectPlayer.gd")
 const CommonEffectLayer = preload("res://scripts/character/CommonEffectLayer.gd")
 const ShadowEffectLayer = preload("res://scripts/character/ShadowEffectLayer.gd")
+const OriginalMapStageScript = preload("res://scripts/battle/OriginalMapStage.gd")
 const FightHud = preload("res://scripts/ui/FightHud.gd")
 
+var preloaded_battle_resources: Array[Resource] = []
 var p1
 var p2
+var summons: Array[SummonedAttacker] = []
+var contacts_pending := false
+
+# Flash advances fighters and their nested clips before resolving this tick's contacts.
+class ContactPass extends Node:
+	func _process(delta: float) -> void:
+		get_parent().resolve_frame_contacts(delta)
+var cinematic_casters: Array[Node] = []
+var cinematic_waiting_casters: Array[Node] = []
+var cinematic_begin_tick := -1
+var cinematic_caster: Node
+var cinematic_frozen_nodes: Array[Node] = []
 var p1_effect
 var p2_effect
 var bisha_effect
@@ -17,6 +32,9 @@ var shadow_effects: ShadowEffectLayer
 
 # 原版 GameStage / GameCamera 显示层。
 # HUD 留在根 Control；地图、人物、普通特效放进 game_layer，按原版 camera.scrollRect + scale 逻辑统一移动/缩放。
+var map_stage: Node2D
+var map_data: Dictionary = {}
+var selected_map_id := "GenSe"
 var game_layer: Node2D
 var map_sprite: Sprite2D
 var map_bg_sprite: Sprite2D
@@ -28,16 +46,22 @@ var camera_rect: Rect2 = Rect2(Vector2.ZERO, Vector2(800, 600))
 var camera_target_zoom: float = 1.0
 var camera_target_logic_zoom: float = 1.0
 var camera_target_rect: Rect2 = Rect2(Vector2.ZERO, Vector2(800, 600))
+# GameStage renders its camera once before the frame's sprite updates. All
+# boundary corrections share that snapshot, including subsequent body pushes.
+var bounds_camera_tick := -1
+var bounds_camera_rect := Rect2(Vector2.ZERO, Vector2(800, 600))
+var bounds_camera_logic_zoom := 1.0
 
 # Step50：按原版 EffectCtrl.bisha / BlackBackView 复刻必杀黑底阶段。
 # 原版做法是隐藏地图、黑底放在 GameStage 底层、只让发动者继续播放必杀动画。
 var original_bisha_stage_mode_active: bool = false
+var original_ghost_caster: Node2D
+var original_ghost_clocks: Dictionary = {}
 # Step80：原版 EffectCtrl.bisha(isSuper=true) 会 cameraFocusOne(target)，endBisha() 会 cameraResume()。
 var original_bisha_super_camera_focus_active: bool = false
 var original_bisha_saved_canvas_states: Array = []
 var original_bisha_black_backfill: ColorRect
 
-var move_speed: float = 220.0
 var dash_distance: float = 180.0
 
 # Step11 原版时间轴控制事件：shine / dash / moveToTarget / movePercent / isApplyG。
@@ -56,9 +80,9 @@ const ORIGINAL_SHINE_DURATION: float = 0.12
 # 当前 Godot actions_game PNG 是 normalized centered Sprite2D，idle 非透明底部到纹理中心约 111px；
 # 因此在本地 scale=1.25 时，Node2D y = 570 - 111*1.25 = 431.25。
 const ORIGINAL_GAME_SIZE := Vector2(800.0, 600.0)
-const ORIGINAL_STAGE_SIZE := Vector2(1000.0, 600.0)
-const ORIGINAL_MAP_LEFT: float = 0.0
-const ORIGINAL_MAP_RIGHT: float = 1000.0
+var ORIGINAL_STAGE_SIZE := Vector2(1000.0, 600.0)
+var ORIGINAL_MAP_LEFT: float = 0.0
+var ORIGINAL_MAP_RIGHT: float = 1000.0
 # 原版地图通过 line_left / line_right 限制角色活动范围。
 # xianshi.swf 当前已确认 mapLayer 宽 1000；角色不能越过地图可见活动边界，
 # 这里用角色可见身体半宽作为边界内缩，避免 camera 到边缘后人物继续走出画面。
@@ -66,16 +90,16 @@ const ORIGINAL_FIGHTER_BOUND_MARGIN_X: float = 42.0
 # Step78：原版 GameConfig.X_SIDE_OFFSET = 10。角色逻辑脚底点被限制在 line_left+10 / line_right-10；
 # 之前的 42 是为了视觉边缘内缩的临时值，不符合原版 GameLogic.fixGameSpritePosition。
 const ORIGINAL_MAP_X_SIDE_OFFSET: float = 10.0
-const ORIGINAL_PLAYER_BOTTOM: float = 570.0
-const ORIGINAL_MAP_BOTTOM: float = 600.0
-const ORIGINAL_CAMERA_OFFSET_Y: float = ORIGINAL_MAP_BOTTOM - ORIGINAL_PLAYER_BOTTOM
+var ORIGINAL_PLAYER_BOTTOM: float = 570.0
+var ORIGINAL_MAP_BOTTOM: float = 600.0
+var ORIGINAL_CAMERA_OFFSET_Y: float = ORIGINAL_MAP_BOTTOM - ORIGINAL_PLAYER_BOTTOM
 const ORIGINAL_CAMERA_AUTO_ZOOM_MIN: float = 1.0
 const ORIGINAL_CAMERA_AUTO_ZOOM_MAX: float = 2.5
 # 原版 GameCamera 仍按 autoZoomMin=1 / autoZoomMax=2.5 / margin=0.8 计算。
 # 但当前 Godot 版 xianshi 分层 PNG 与 centered ManifestFighter 的导出基准合成后，实际画面比 3.8.4.3 运行版偏大。
 # 这里不改原版公式，只在最终 viewport 显示 zoom 上做一次坐标系校正，让近战最小画面和远景最小画面更接近原版截图。
 const GODOT_XIANSHI_CAMERA_VISUAL_SCALE: float = 1.00
-const ORIGINAL_CAMERA_TWEEN_SPEED: float = 2.5
+const ORIGINAL_CAMERA_TWEEN_SPEED: float = 5.0 # GameStage: 2.5 / SPEED_PLUS_DEFAULT at 60 Hz
 const ORIGINAL_CAMERA_MARGIN_RATE: float = 0.8
 const ORIGINAL_FIGHTER_SCALE: float = 1.25
 const ORIGINAL_IDLE_FOOT_FROM_CENTER: float = 111.0
@@ -87,25 +111,14 @@ const ORIGINAL_FIGHTER_FOOT_OFFSET_Y: float = ORIGINAL_IDLE_FOOT_FROM_CENTER * O
 # L 瞬步烟尘单独用脚底对齐，不复用这个 70px。
 const ORIGINAL_SWF_IDLE_BOTTOM_FROM_REGISTRATION: float = 26.10
 const ORIGINAL_SWF_EFFECT_Y_FROM_GODOT_ORIGIN: float = 70.0
-# hit / defense / steel / break_def 等公共命中特效只修正视觉高度，不改变实际碰撞框。
-# 原版 EffectCtrl.doHitEffect(hitvo, hitRect) 直接使用 hitRect.center。
-# 当前 Godot 的 hitRect 是按 Node2D/PNG centered 坐标推出来的，需要补一个“Flash 注册点 -> Godot 可见角色”的视觉 Y 偏移。
-# Step82 把所有 common hit 都补到脚底 offset，J/连续J 的刀击会压得过低。
-# Step83：普通 J / 连续 J / 空中 J 单独按角色可见高度约 2/3 位置补偿，落在胸腹/刀击交汇高度附近。
-const ORIGINAL_HIT_EFFECT_VISUAL_Y_CORRECTION: float = ORIGINAL_FIGHTER_FOOT_OFFSET_Y
-const ORIGINAL_AIZEN_J_HIT_EFFECT_VISUAL_Y_RATE: float = 0.66
-const ORIGINAL_AIZEN_J_HIT_EFFECT_VISUAL_Y_CORRECTION: float = ORIGINAL_FIGHTER_FOOT_OFFSET_Y * ORIGINAL_AIZEN_J_HIT_EFFECT_VISUAL_Y_RATE
-const ORIGINAL_AIZEN_J_HIT_IDS: Array[String] = ["k1", "k2", "k3", "k4", "k5", "k52", "tk"]
 # XG_rush / dash 的 PNG bbox 底部比纹理中心低约 7px；为了让灰尘底部贴角色脚底，origin 用 foot - 7。
 const ORIGINAL_DASH_DUST_FRAME_BOTTOM_FROM_CENTER: float = 7.0
 const ORIGINAL_DASH_EFFECT_Y_FROM_GODOT_ORIGIN: float = ORIGINAL_FIGHTER_FOOT_OFFSET_Y - ORIGINAL_DASH_DUST_FRAME_BOTTOM_FROM_CENTER
-# 原版 FighterMain.speed=6；瞬步 timeline 为 dash(4) -> dashStop()，不能再手动瞬移 180px。
-const ORIGINAL_FIGHTER_SPEED_PER_FRAME: float = 6.0
 const ORIGINAL_DASH_INPUT_MANUAL_DISTANCE: float = 0.0
-const GROUND_Y: float = ORIGINAL_PLAYER_BOTTOM - ORIGINAL_FIGHTER_FOOT_OFFSET_Y
-const P1_START_POS := Vector2(370.1, GROUND_Y)
-const P2_START_POS := Vector2(643.55, GROUND_Y)
-const ORIGINAL_XIANSHI_MAP_Y: float = ORIGINAL_MAP_BOTTOM - 397.0
+var GROUND_Y: float = ORIGINAL_PLAYER_BOTTOM - ORIGINAL_FIGHTER_FOOT_OFFSET_Y
+var P1_START_POS := Vector2(370.1, GROUND_Y)
+var P2_START_POS := Vector2(643.55, GROUND_Y)
+var ORIGINAL_XIANSHI_MAP_Y: float = ORIGINAL_MAP_BOTTOM - 397.0
 # 原版 xianshi.swf / MapMain.as：frontLayer 在 _playerLayer 上方，render(gameX, gameY, zoom) 时按 0.1 视差移动。
 # FFDec 导出的 DefineSprite_18 是 1201x229；mapLayer 宽 1000，所以默认 x 取居中后的 -100.5，
 # 默认 y 按 bottom=600 与 frontLayer 高度 229 对齐到 371。
@@ -118,6 +131,7 @@ const ORIGINAL_XIANSHI_FRONT_ROOT_POS := Vector2(430.5, 166.5)
 const ORIGINAL_XIANSHI_FRONT_DEFAULT_POS := Vector2(430.5, 166.5 + (ORIGINAL_GAME_SIZE.y - 395.0))
 const ORIGINAL_FRONT_OPTICAL_ALPHA: float = 0.5
 
+var pending_action_keys: Dictionary[int, bool] = {}
 var prev_j_pressed: bool = false
 var prev_k_pressed: bool = false
 var prev_l_pressed: bool = false
@@ -127,7 +141,7 @@ var prev_p_pressed: bool = false
 var prev_t_pressed: bool = false
 
 # Step60：按原版 ConfigVO.as 的 P2 默认键位接入 2P 操作：
-# ↑/↓/←/→ + Num1/Num2/Num3/Num4/Num5/Num6。Num6 对应 O/beckons，当前仍暂不接支援/换人。
+# ↑/↓/←/→ + Num1/Num2/Num3/Num4/Num5/Num6。Num6 对应 O/beckons，由 OriginalAssist 处理助战召唤。
 var prev_p2_attack_pressed: bool = false
 var prev_p2_jump_pressed: bool = false
 var prev_p2_dash_pressed: bool = false
@@ -186,7 +200,6 @@ var active_attacker_effect_name: String = ""
 var active_attacker_offset: Vector2 = Vector2.ZERO
 var active_attacker_original_origin: Vector2 = Vector2.ZERO
 var active_attacker_facing: int = 1
-var active_attacker_start_ms: int = 0
 
 # 第 6 步：原版攻击面调试显示。
 # 已确认：mc_024 是基础攻击面，原始 shape 边界为 1319 x 810 XFL 单位；换算为 Flash 像素约 65.95 x 40.5。
@@ -219,13 +232,11 @@ var original_move_target_actor: Variant = null
 # Step18：原版 catch / throw 入口。
 # FighterMcCtrler.allowCatch(): 目标不能处于 HURT_ING，双方 body 贴边 disX < 2，脚底 y 差 disY < 1，且必须朝向目标。
 # 当前 Godot ManifestFighter 的 Node2D.position 是脚底/地面点，body 宽度用 Step17 分离距离 54px 对齐。
-const ORIGINAL_CATCH_BODY_WIDTH: float = ORIGINAL_FIGHTER_BODY_SEPARATION_X
-const ORIGINAL_CATCH_BODY_HEIGHT: float = 80.0
 const ORIGINAL_CATCH_MAX_GAP_X: float = 2.0
 const ORIGINAL_CATCH_MAX_GAP_Y: float = 1.0
 var p1_catch1_ready: bool = true
 var p1_catch2_ready: bool = true
-var original_catch_target: Variant = null
+var caught_targets: Dictionary = {}
 var original_core_battle_audit_printed: bool = false
 var original_final_stage_audit_printed: bool = false
 # Step19-21：核心战斗整合状态。
@@ -362,75 +373,23 @@ func load_all_character_stage90_data() -> void:
 	load_character_attacker_manifest("naruto")
 
 
+var sasuke_hit_vo: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/characters/sasuke/sasuke_hitvo.json"))
+
+var transformed_hit_vo: Dictionary = {}
+
 func get_hit_vo_for_attacker(attacker: Variant, hit_vo_id: String) -> Dictionary:
 	var char_id: String = get_fighter_character_id(attacker, "aizen")
-	if char_id == "naruto" and naruto_hit_vo_stage1.has(hit_vo_id):
+	if char_id not in ["aizen","naruto","sasuke"]:
+		if not transformed_hit_vo.has(char_id):
+			var path := "res://assets/characters/%s/%s_hitvo.json" % [char_id,char_id]
+			transformed_hit_vo[char_id] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+		return transformed_hit_vo[char_id].get(hit_vo_id,{})
+	if char_id == "sasuke":
+		return sasuke_hit_vo.get(hit_vo_id,{})
+	if char_id == "naruto":
 		return naruto_hit_vo_stage1.get(hit_vo_id, {}) as Dictionary
 	return AIZEN_HIT_VO.get(hit_vo_id, {}) as Dictionary
 
-# mc_023 主时间轴里的普攻攻击面。矩形由 mc_024 基础尺寸 65.95 x 40.5 乘以 Matrix(a,d)，再加 tx/ty 得到。
-# 这些不是手写猜测框，而是从 k1atm / k2atm / k3atm / k4atm / k5atm / k52atm 的 XFL Matrix 换算。
-const K1ATM_RECT := Rect2(Vector2(-36.30, -27.85), Vector2(90.93, 42.07))
-const K2ATM_RECT := Rect2(Vector2(-61.00, -34.85), Vector2(126.89, 65.69))
-const K3ATM_RECT := Rect2(Vector2(-49.75, -19.10), Vector2(153.68, 27.14))
-const K4ATM_RECT_A := Rect2(Vector2(-48.10, -24.85), Vector2(82.35, 35.53))
-const K4ATM_RECT_B := Rect2(Vector2(-44.30, -24.85), Vector2(90.61, 35.53))
-const K5ATM_RECT_A := Rect2(Vector2(-30.85, -62.75), Vector2(141.40, 85.35))
-const K5ATM_RECT_B := Rect2(Vector2(-29.75, -60.20), Vector2(150.80, 83.37))
-const K52ATM_RECT := Rect2(Vector2(-25.50, -80.40), Vector2(172.33, 105.99))
-
-# 第 9 步：蓝染 S+J / W+J 技能攻击面。
-# 砍技1：不是主动命中技，而是 setHurtAction("砍技1_HA") 的反击动作；真正攻击面 kj1atm 在“砍技1_HA”全局帧 458-460。
-# 砍技2：先用 kj2_chkm 检测目标，命中后跳到“砍技2_CHK”；后续 W+J 可进入“砍技2_1”。
-const KJ1ATM_RECT := Rect2(Vector2(-50.30, -25.75), Vector2(255.31, 41.19))
-const KJ2_CHKM_RECT := Rect2(Vector2(-0.40, -29.40), Vector2(79.60, 54.93))
-const KJ21ATM_RECT := Rect2(Vector2(-98.90, -37.55), Vector2(165.73, 57.64))
-const KJ2ATM_RECT := Rect2(Vector2(15.70, -76.15), Vector2(113.09, 131.93))
-
-# 第 12 步：蓝染 U / S+U。
-# 招1：zh1atm 在全局帧 511/513/515/517，矩形由 mc_024 + Matrix 换算。
-# 招2：先用 zh2_chkm 检测，命中后跳转到“招2_CHK”，zh2atm 负责实际攻击。
-const ZH1ATM_RECT_A := Rect2(Vector2(14.15, -35.95), Vector2(113.10, 46.33))
-const ZH1ATM_RECT_B := Rect2(Vector2(18.00, -33.20), Vector2(214.34, 49.19))
-const ZH1ATM_RECT_C := Rect2(Vector2(23.55, -45.95), Vector2(309.90, 68.08))
-const ZH1ATM_RECT_D := Rect2(Vector2(24.55, -42.45), Vector2(307.10, 53.13))
-const ZH2_CHKM_RECT := Rect2(Vector2(-14.20, -33.05), Vector2(48.39, 58.01))
-const ZH2ATM_RECT := Rect2(Vector2(6.30, -65.80), Vector2(55.37, 107.87))
-
-# 第 13 步：蓝染空中攻击面。
-# 跳砍 start=78：tkatm 全局帧 81-84，对应 relative 3-6。
-# 跳招 start=103：tzatm 全局帧 118-127，对应 relative 15-24。
-# 空中必杀 start=1126：kbsatm 全局帧 1148-1150，对应 relative 22-24。
-const TKATM_RECT_A := Rect2(Vector2(-24.80, -57.85), Vector2(91.55, 152.01))
-const TKATM_RECT_B := Rect2(Vector2(24.15, 6.65), Vector2(80.36, 127.20))
-const TZATM_RECT_A := Rect2(Vector2(-75.60, -35.55), Vector2(152.68, 65.57))
-const TZATM_RECT_B := Rect2(Vector2(-75.60, -84.30), Vector2(152.68, 113.63))
-const TZATM_RECT_C := Rect2(Vector2(-88.35, -139.65), Vector2(188.36, 171.16))
-const KBSATM_RECT := Rect2(Vector2(-55.50, -103.15), Vector2(197.80, 200.25))
-
-# 第 14 步：蓝染 W+I 上必杀 / S+I 超必杀攻击面。
-# 矩形来自 mc_023 攻击面层 sbs1atm/sbs2atm/sbs3atm/sbs4atm/sbsatm/cbs2atm/cbsatm 的 Matrix。
-const SBS1ATM_RECT_A := Rect2(Vector2(-37.30, -43.39), Vector2(91.80, 57.89))
-const SBS1ATM_RECT_B := Rect2(Vector2(-48.75, -32.10), Vector2(107.02, 45.70))
-const SBS1ATM_RECT_C := Rect2(Vector2(-8.80, -30.77), Vector2(92.90, 57.17))
-const SBS2ATM_RECT := Rect2(Vector2(-61.40, -34.12), Vector2(127.71, 64.67))
-const SBS3ATM_RECT := Rect2(Vector2(-24.10, -40.95), Vector2(81.88, 90.40))
-const SBS1ATM_RECT_D := Rect2(Vector2(-32.70, -55.37), Vector2(83.37, 67.42))
-const SBS4ATM_RECT_A := Rect2(Vector2(-37.05, -41.73), Vector2(140.95, 72.38))
-const SBS4ATM_RECT_B := Rect2(Vector2(-22.30, -82.91), Vector2(128.41, 119.81))
-const SBSATM_RECT_A := Rect2(Vector2(50.65, -278.75), Vector2(27.25, 506.70))
-const SBSATM_RECT_B := Rect2(Vector2(54.40, -278.75), Vector2(20.45, 506.70))
-const SBSATM_RECT_C := Rect2(Vector2(55.40, -278.75), Vector2(18.11, 506.70))
-const CBS2ATM_RECT := Rect2(Vector2(-611.05, -444.42), Vector2(1213.78, 897.37))
-const CBSATM_RECT := Rect2(Vector2(-611.05, -444.42), Vector2(1213.78, 897.37))
-
-# 第 18 步：蓝染投技攻击面。
-# throw1: sh1atm global 709-711, sh12atm global 715-717。
-# throw2: sh1atm global 730-732 映射 HitVO sh2，sh22atm global 746-748。
-const SH1ATM_THROW1_RECT := Rect2(Vector2(4.05, -31.40), Vector2(33.45, 54.69))
-const SH12ATM_RECT := Rect2(Vector2(-36.80, -43.95), Vector2(91.72, 58.28))
-const SH1ATM_THROW2_RECT := Rect2(Vector2(1.80, -25.90), Vector2(30.64, 43.85))
-const SH22ATM_RECT := Rect2(Vector2(2.80, -62.95), Vector2(115.39, 89.12))
 
 
 var p1_hp_bar: ColorRect
@@ -446,7 +405,6 @@ var p2_qi_label: Label
 var p1_combo_label: Label
 var p2_combo_label: Label
 var ko_label: Label
-var qi_hint_label: Label
 var fight_hud: Control
 
 var p1_combo_count: int = 0
@@ -501,21 +459,19 @@ const ORIGINAL_ENERGY_MAX := 100.0
 const ORIGINAL_FZQI_MAX := 100.0
 const ORIGINAL_START_QI := 0.0
 const ORIGINAL_START_ENERGY := 100.0
-const ORIGINAL_START_FZQI := 0.0
+const ORIGINAL_START_FZQI := 100.0
 # GameConfig.as：命中/受击怒气增量。
 const QI_ADD_HIT_BISHA_RATE := 0.0
-const QI_ADD_HIT_RATE := 0.17
+const QI_ADD_HIT_RATE := 0.16
 const QI_ADD_HIT_BULLET_RATE := 0.10
-const QI_ADD_HIT_ATTACKER_RATE := 0.13
+const QI_ADD_HIT_ATTACKER_RATE := 0.15
 const QI_ADD_HIT_ASSISTER_RATE := 0.15
 const QI_ADD_HIT_MAX := 15.0
-const QI_ADD_HURT_RATE := 0.08
+const QI_ADD_HURT_RATE := 0.085
 const QI_ADD_HURT_MAX := 20.0
 # 原版 GameConfig.HURT_GAP_FRAME = 4；持续攻击面每 4 个动画帧可再次命中一次。
 const ORIGINAL_REHIT_GAP_FRAMES := 4.0
 const ORIGINAL_NARUTO_PROJECTILE_REHIT_FRAMES := 4.0
-const ORIGINAL_NARUTO_JUMP_ATTACK_REACH_PAD_X := 0.0 # Step130: 原版 tkatm 全矩阵重算后不再额外扩展
-const ORIGINAL_NARUTO_JUMP_ATTACK_REACH_PAD_Y := 0.0 # Step130: 原版 tkatm 全矩阵重算后不再额外扩展
 
 # Step56：原版 EffectModel.as / EffectCtrl.as 中命中特效的声音来源。
 # 原版 doHitEffect(hitvo, hitRect) 会先按 hitType 取得 EffectVO，再由 EffectView.start(playSound=true) 播放 EffectVO.sound。
@@ -670,6 +626,7 @@ var active_attacker_has_hit: bool = false
 var active_attack_key: String = ""
 
 var pending_hit_target_checker: String = ""
+var pending_hit_target_source_action: String = ""
 var pending_hit_target_action: String = ""
 var pending_hit_target_enabled: bool = false
 var attack_skill2_1_ready: bool = false
@@ -703,8 +660,8 @@ var p2_active_attacker_effect_name: String = ""
 var p2_active_attacker_offset: Vector2 = Vector2.ZERO
 var p2_active_attacker_original_origin: Vector2 = Vector2.ZERO
 var p2_active_attacker_facing: int = -1
-var p2_active_attacker_start_ms: int = 0
 var p2_pending_hit_target_checker: String = ""
+var p2_pending_hit_target_source_action: String = ""
 var p2_pending_hit_target_action: String = ""
 var p2_pending_hit_target_enabled: bool = false
 var p2_attack_skill2_1_ready: bool = false
@@ -726,9 +683,18 @@ var p2_last_hit_vo_id: String = ""
 var p2_last_hit_action: String = ""
 
 
+const Assist = preload("res://scripts/character/OriginalAssist.gd")
+var assists: Array = []
+
 func _ready() -> void:
+	preloaded_battle_resources.assign(GameData.pending_battle_resources)
+	GameData.pending_battle_resources.clear()
+	var contact_pass := ContactPass.new()
+	contact_pass.process_priority = 1
+	add_child(contact_pass)
 	print("BattlePlaceholder ready")
-	AudioManager.play_music("res://assets/bgm/bleach.mp3")
+	configure_selected_map()
+	AudioManager.play_original_fight_music(selected_map_id, GameData.p1_character, GameData.p2_character)
 	create_background()
 	create_ui()
 	create_attack_debug_layer()
@@ -740,58 +706,38 @@ func _ready() -> void:
 	audit_original_final_stage_once()
 
 
-func create_background() -> void:
-	# 原版 xianshi.swf 并不是当前项目早期使用的 450x270 合成小图。
-	# FFDec 导出确认：
-	#   DefineSprite_3 / 1.png = 800x600 原版远景背景组合层；
-	#   images/4.png = 1000x397 原版 map 主层，透明 PNG；
-	#   DefineSprite_18 / 1.png = 1201x229 原版 front 候选层，先保留资源，不叠加以免与 images/4 重复。
-	# 因此这里取消旧 xianshi.png * 2.222 缩放，改为原版 SWF 导出的实际像素层。
-	var fixed_bg := TextureRect.new()
-	fixed_bg.name = "XianshiOriginalBgStage"
-	fixed_bg.texture = load("res://assets/maps/xianshi_layers/bg_stage.png")
-	if fixed_bg.texture == null:
-		fixed_bg.texture = load("res://assets/maps/xianshi.png")
-	fixed_bg.position = Vector2.ZERO
-	fixed_bg.size = ORIGINAL_GAME_SIZE
-	fixed_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fixed_bg.stretch_mode = TextureRect.STRETCH_SCALE
-	fixed_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	fixed_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fixed_bg)
-	move_child(fixed_bg, 0)
+func configure_selected_map() -> void:
+	selected_map_id = GameData.selected_map
+	if selected_map_id in ["", "default"]: selected_map_id = "GenSe"
+	if selected_map_id == "random":
+		var entries: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OriginalMapStageScript.CATALOG)).maps
+		selected_map_id = str(entries.keys().pick_random())
+	map_data = OriginalMapStageScript.get_map_data(selected_map_id)
+	if map_data.is_empty():
+		push_warning("Unknown map: " + selected_map_id + "; using GenSe")
+		selected_map_id = "GenSe"
+		map_data = OriginalMapStageScript.get_map_data(selected_map_id)
+	ORIGINAL_STAGE_SIZE = Vector2(float(map_data.stage_size[0]), float(map_data.stage_size[1]))
+	ORIGINAL_MAP_LEFT = float(map_data.left)
+	ORIGINAL_MAP_RIGHT = float(map_data.right)
+	ORIGINAL_MAP_BOTTOM = float(map_data.bottom)
+	ORIGINAL_PLAYER_BOTTOM = float(map_data.player_bottom)
+	ORIGINAL_CAMERA_OFFSET_Y = float(map_data.camera_offset)
+	GROUND_Y = ORIGINAL_PLAYER_BOTTOM - ORIGINAL_FIGHTER_FOOT_OFFSET_Y
+	P1_START_POS = Vector2(float(map_data.p1[0]), float(map_data.p1[1]) - ORIGINAL_FIGHTER_FOOT_OFFSET_Y)
+	P2_START_POS = Vector2(float(map_data.p2[0]), float(map_data.p2[1]) - ORIGINAL_FIGHTER_FOOT_OFFSET_Y)
 
+
+func create_background() -> void:
 	game_layer = Node2D.new()
 	game_layer.name = "OriginalGameLayer"
 	game_layer.z_index = 1
 	add_child(game_layer)
-
-	create_world_backfill_background()
-
-	map_sprite = Sprite2D.new()
-	map_sprite.name = "XianshiOriginalMapLayer"
-	map_sprite.texture = load("res://assets/maps/xianshi_layers/map_layer.png")
-	if map_sprite.texture == null:
-		push_error("xianshi 原版 map_layer.png 没有加载成功，请检查 res://assets/maps/xianshi_layers/map_layer.png")
-	map_sprite.centered = false
-	map_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	map_sprite.scale = Vector2.ONE
-	# images/4.png 高 397，原版 bottom=600，因此主 map 层 y=203。
-	# 这一步替代旧版 450x270 合成图放大，避免地面/角色比例失真。
-	if map_sprite.texture != null:
-		map_sprite.position = Vector2(0.0, ORIGINAL_XIANSHI_MAP_Y)
-	game_layer.add_child(map_sprite)
-
-	# v15：frontLayer 不再用 FFDec 导出的整张扁平 Sprite 直接盖在角色上。
-	# 原版 MapMain.renderOptical(frontLayer) 是逐个 front 子 MovieClip 检测角色 area，
-	# 相交的子元件 alpha=0.5；如果使用整张 flat PNG，就无法做到逐元件透明，会出现柱子完全盖住角色。
-	# 这里按 xianshi.swf 的 DefineSprite_18 display list 重建 frontLayer 子元件。
-	map_front_sprite = Node2D.new()
-	map_front_sprite.name = "XianshiOriginalFrontLayer"
-	map_front_sprite.position = ORIGINAL_XIANSHI_FRONT_DEFAULT_POS
-	map_front_sprite.z_index = 90
-	game_layer.add_child(map_front_sprite)
-	_build_xianshi_front_layer_children()
+	map_stage = OriginalMapStageScript.new()
+	map_stage.name = "OriginalMapStage"
+	add_child(map_stage)
+	move_child(map_stage, 0)
+	map_stage.setup(selected_map_id, game_layer)
 
 
 func create_ui() -> void:
@@ -802,19 +748,12 @@ func create_ui() -> void:
 	add_child(fight_hud)
 	if fight_hud.has_method("setup"):
 		fight_hud.call("setup", GameData.p1_character, GameData.p2_character)
+	for second in [false,true]:
+		var assist := Assist.new()
+		game_layer.add_child(assist)
+		assist.setup(GameData.p2_assist if second else GameData.p1_assist,second,fight_hud)
+		assists.append(assist)
 
-	# 小字提示：课程演示/测试用。按 P 只补满双方 qi，不改 HP/energy/fzqi，避免影响防御/破防测试。
-	qi_hint_label = Label.new()
-	qi_hint_label.name = "QiFillHintLabel"
-	qi_hint_label.position = Vector2(250, 72)
-	qi_hint_label.size = Vector2(300, 18)
-	qi_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	qi_hint_label.add_theme_font_size_override("font_size", 12)
-	qi_hint_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55, 0.92))
-	qi_hint_label.text = "按“p”补满怒气"
-	qi_hint_label.z_index = 205
-	qi_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(qi_hint_label)
 
 	# 保留一个独立 KO Label，避免旧场景里引用 ko_label 时报空；FightHud 自己也有 show_ko。
 	ko_label = Label.new()
@@ -964,14 +903,7 @@ func create_pause_volume_panel() -> Panel:
 	panel.add_child(pause_volume_percent_label)
 	update_pause_volume_label()
 
-	var hint := Label.new()
-	hint.position = Vector2(76, 176)
-	hint.size = Vector2(360, 24)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 15)
-	hint.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0, 0.95))
-	hint.text = "拖动滑块调整整体音乐和音效音量"
-	panel.add_child(hint)
+	panel.add_child(preload("res://scripts/ui/BackgroundMuteToggle.gd").new())
 	return panel
 
 
@@ -1003,22 +935,32 @@ func create_pause_combo_panel() -> Panel:
 	panel.add_child(p2_head)
 
 	var p1_text := Label.new()
-	p1_text.position = Vector2(70, 106)
-	p1_text.size = Vector2(272, 380)
+	p1_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p1_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	p1_text.add_theme_font_size_override("font_size", 15)
 	p1_text.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0, 1.0))
 	p1_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p1_text.text = get_pause_combo_text_p1()
-	panel.add_child(p1_text)
+	var p1_text_scroll := ScrollContainer.new()
+	p1_text_scroll.position = Vector2(70, 106)
+	p1_text_scroll.size = Vector2(282, 380)
+	p1_text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(p1_text_scroll)
+	p1_text_scroll.add_child(p1_text)
 
 	var p2_text := Label.new()
-	p2_text.position = Vector2(390, 106)
-	p2_text.size = Vector2(272, 380)
+	p2_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p2_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	p2_text.add_theme_font_size_override("font_size", 15)
 	p2_text.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0, 1.0))
 	p2_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p2_text.text = get_pause_combo_text_p2()
-	panel.add_child(p2_text)
+	var p2_text_scroll := ScrollContainer.new()
+	p2_text_scroll.position = Vector2(390, 106)
+	p2_text_scroll.size = Vector2(282, 380)
+	p2_text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(p2_text_scroll)
+	p2_text_scroll.add_child(p2_text)
 	return panel
 
 
@@ -1113,6 +1055,13 @@ func set_battle_world_processing_disabled(disabled: bool) -> void:
 
 
 func clear_pause_input_edges() -> void:
+	pending_action_keys.clear()
+	sync_p2_input_edge_state()
+	p2_attack_buffer_timer = 0.0
+	p2_skill_buffer_timer = 0.0
+	p2_bisha_buffer_timer = 0.0
+	p2_jump_buffer_timer = 0.0
+	p2_dash_buffer_timer = 0.0
 	prev_j_pressed = false
 	prev_k_pressed = false
 	prev_l_pressed = false
@@ -1250,45 +1199,12 @@ func _play_pause_open_sfx() -> void:
 
 
 func get_pause_combo_text_p1() -> String:
-	return "" + \
-		"移动：A / D\n" + \
-		"方向：W 上，S 下\n" + \
-		"J：普攻，可连续 J 连段\n" + \
-		"S + J：砍技1 / 反击准备\n" + \
-		"W + J：砍技2\n" + \
-		"K：跳跃\n" + \
-		"L：瞬步 / dash\n" + \
-		"U：招1\n" + \
-		"S + U：招2\n" + \
-		"W + U：招3\n" + \
-		"I：普通必杀，消耗 100 怒气\n" + \
-		"W + I：上必杀，消耗 100 怒气\n" + \
-		"S + I：超必杀，消耗 300 怒气\n" + \
-		"空中 J：跳砍\n" + \
-		"空中 U：跳招\n" + \
-		"空中 I：空中必杀\n" + \
-		"O：支援 / 换人（当前暂未接入）"
+	return preload("res://scripts/ui/CombatMoveList.gd").for_player(false, get_fighter_character_id(p1, GameData.p1_character), GameData.p1_assist)
 
 
 func get_pause_combo_text_p2() -> String:
-	return "" + \
-		"移动：← / →\n" + \
-		"方向：↑ 上，↓ 下\n" + \
-		"Num1：普攻，可连续 Num1 连段\n" + \
-		"↓ + Num1：砍技1 / 反击准备\n" + \
-		"↑ + Num1：砍技2\n" + \
-		"Num2：跳跃\n" + \
-		"Num3：瞬步 / dash\n" + \
-		"Num4：招1\n" + \
-		"↓ + Num4：招2\n" + \
-		"↑ + Num4：招3\n" + \
-		"Num5：普通必杀，消耗 100 怒气\n" + \
-		"↑ + Num5：上必杀，消耗 100 怒气\n" + \
-		"↓ + Num5：超必杀，消耗 300 怒气\n" + \
-		"空中 Num1：跳砍\n" + \
-		"空中 Num4：跳招\n" + \
-		"空中 Num5：空中必杀\n" + \
-		"Num6：支援 / 换人（当前暂未接入）"
+	return preload("res://scripts/ui/CombatMoveList.gd").for_player(true, get_fighter_character_id(p2, GameData.p2_character), GameData.p2_assist)
+
 
 func create_hp_ui() -> void:
 	var p1_back := ColorRect.new()
@@ -1421,21 +1337,14 @@ func create_hp_ui() -> void:
 
 
 func get_character_manifest_path(char_id: String) -> String:
-	var id: String = char_id.to_lower()
-	if id == "aizen":
-		return "res://assets/characters/aizen/aizen_game_manifest.json"
-	if id == "naruto":
-		return "res://assets/characters/naruto/naruto_game_manifest.json"
-	return ""
-
+	var id := char_id.to_lower()
+	var path := "res://assets/characters/%s/%s_game_manifest.json" % [id,id]
+	return path if FileAccess.file_exists(path) else ""
 
 func get_character_effect_manifest_path(char_id: String) -> String:
-	var id: String = char_id.to_lower()
-	if id == "aizen":
-		return "res://assets/characters/aizen/aizen_effect_manifest.json"
-	if id == "naruto":
-		return "res://assets/characters/naruto/naruto_effect_manifest.json"
-	return ""
+	var id := char_id.to_lower()
+	var path := "res://assets/characters/%s/%s_effect_manifest.json" % [id,id]
+	return path if FileAccess.file_exists(path) else ""
 
 
 func get_fighter_character_id(fighter: Variant, fallback: String = "aizen") -> String:
@@ -1459,18 +1368,12 @@ func create_manifest_fighter_for_character(char_id: String, pos: Vector2, facing
 	game_layer.add_child(fighter)
 	fighter.position = pos
 	fighter.ground_y = GROUND_Y
+	fighter.configure_stage_geometry(GROUND_Y, map_stage.get_platforms(ORIGINAL_FIGHTER_FOOT_OFFSET_Y))
 	fighter.scale = Vector2(ORIGINAL_FIGHTER_SCALE, ORIGINAL_FIGHTER_SCALE)
 	fighter.z_index = 10
 	fighter.setup(manifest_path)
 	apply_original_default_battle_stats(fighter)
 	fighter.set_facing(facing_dir)
-
-	# Stage89：Naruto 先接入正常形态主动作与基础控制参数。后续再单独补齐专属攻击框/特效。
-	if char_id.to_lower() == "naruto":
-		fighter.set("jump_speed", -650.0)
-		fighter.set_meta("original_speed", 8)
-		fighter.set_meta("original_heavy", 3)
-		fighter.set_meta("original_defense_type", 1)
 
 	return fighter
 
@@ -1484,6 +1387,12 @@ func spawn_fighters() -> void:
 	if p2 != null and p2.has_signal("frame_event"):
 		p2.frame_event.connect(_on_p2_frame_event)
 
+	if p1 is ManifestFighter:
+		p1.opponent = p2 as Node2D
+		p1.original_map_bounds_resolver = Callable(self,"clamp_fighter_to_original_map_bounds").bind(p1)
+	if p2 is ManifestFighter:
+		p2.opponent = p1 as Node2D
+		p2.original_map_bounds_resolver = Callable(self,"clamp_fighter_to_original_map_bounds").bind(p2)
 	spawn_effect_players()
 
 
@@ -1536,6 +1445,7 @@ func spawn_effect_players() -> void:
 
 	bisha_effect = BishaEffectPlayer.new()
 	add_child(bisha_effect)
+	bisha_effect.setup_world_effect(game_layer)
 	bisha_effect.z_index = 100
 
 	create_shine_overlay()
@@ -1571,6 +1481,7 @@ func create_placeholder_player(char_id: String, pos: Vector2) -> Label:
 
 
 func _process(delta: float) -> void:
+	contacts_pending = false
 	if Input.is_action_just_pressed("ui_cancel"):
 		handle_pause_escape_input()
 		return
@@ -1606,23 +1517,39 @@ func _process(delta: float) -> void:
 	if p1 == null and p2 == null:
 		return
 
-	if hit_stop_timer > 0.0:
-		hit_stop_timer = maxf(0.0, hit_stop_timer - delta)
-		update_hp_ui()
-		update_resource_ui()
+	if original_bisha_stage_mode_active:
+		if is_instance_valid(original_ghost_caster):
+			step_original_ghost_step(delta * get_original_slow_time_scale())
+		# EffectCtrler iterates its live target vector. Removal may defer the next
+		# simultaneous caster by one 30 Hz animation tick, as in native Flash.
+		var caster_index := 0
+		while caster_index < cinematic_casters.size():
+			var active_caster: Node = cinematic_casters[caster_index]
+			if active_caster in assists:
+				var second: bool = active_caster == assists[1]
+				active_caster.step(delta * get_original_slow_time_scale(),false,p2 if second else p1,p1 if second else p2,self,second)
+			if active_caster not in cinematic_casters and caster_index < cinematic_casters.size():
+				# The shifted target misses this shared 30 Hz animation pass.
+				cinematic_casters[caster_index].frame_timer = 0.0
+			caster_index += 1
 		update_original_camera(delta)
 		return
 
+	if hit_stop_timer > 0.0:
+		hit_stop_timer -= delta
+		if hit_stop_timer > 0.000001:
+			update_hp_ui()
+			update_resource_ui()
+			update_original_camera(delta)
+			return
+		hit_stop_timer = 0.0
+		set_hit_stop_nodes(false)
+
+	refresh_original_bounds_camera_snapshot()
 	update_attacker_follow_target()
 	update_p2_attacker_follow_target()
 	update_original_move_target(delta * get_original_slow_time_scale())
-	update_original_attack_box()
-	update_target_hurt_box()
-	update_p1_hurt_box()
-	update_pending_hit_target_check()
-	update_p2_pending_hit_target_check()
-	check_active_hit_target()
-	update_p2_test_attack_box()
+	contacts_pending = true
 	update_original_naruto_bullets(delta * get_original_slow_time_scale())
 	update_hp_ui()
 	# 先更新 combo 计时，再刷新 HUD；否则 combo 归零后的这一帧仍会把上一帧 HITS 贴图写回去。
@@ -1647,12 +1574,14 @@ func _process(delta: float) -> void:
 	if p1 != null and not as_bool(p1.get("in_air")):
 		p1_air_skill_ready = false
 		p1_air_bisha_ready = false
+	var assist_input_keys := pending_action_keys.duplicate()
 	handle_p1_input(delta * get_original_slow_time_scale())
 	handle_p2_input(delta * get_original_slow_time_scale())
+	assists[0].step(0.0,assist_input_keys.has(KEY_O),p1,p2,self,false)
+	assists[1].step(0.0,assist_input_keys.has(KEY_KP_6) or assist_input_keys.has(KEY_6),p2,p1,self,true)
+	pending_action_keys.clear()
 	# 原版每帧先 fixGameSpritePosition，再 checkBodyHit；这里先夹边界并记录 isTouchSide，
 	# 再按原版重叠/速度/重量逻辑做双方身体挤压。
-	clamp_fighters_to_original_map_bounds()
-	resolve_original_cross_collision()
 	clamp_fighters_to_original_map_bounds()
 	force_reapply_original_world_locked_positions()
 	if ORIGINAL_DEV_KEYS_ENABLED:
@@ -1779,15 +1708,15 @@ func update_original_camera_focus_one(_delta: float, immediate: bool = false) ->
 	var fallback := P1_START_POS
 	if original_camera_focus_one_target == p2:
 		fallback = P2_START_POS
-	var focus_center := _camera_focus_one_point(original_camera_focus_one_target, fallback)
+	var focus_center := _camera_focus_point(original_camera_focus_one_target, fallback) if original_bisha_super_camera_focus_active else _camera_focus_one_point(original_camera_focus_one_target, fallback)
 	var target_zoom: float = maxf(0.001, ORIGINAL_CAMERA_FOCUS_ONE_ZOOM * GODOT_XIANSHI_CAMERA_VISUAL_SCALE)
 	var view_size := ORIGINAL_GAME_SIZE / target_zoom
 	var target_rect := Rect2(Vector2.ZERO, view_size)
 	target_rect.position.x = focus_center.x - view_size.x * 0.5
 	target_rect.position.y = focus_center.y - view_size.y * 0.5 - ORIGINAL_CAMERA_OFFSET_Y
 
-	var min_x := ORIGINAL_MAP_LEFT
-	var max_x := maxf(min_x, ORIGINAL_MAP_RIGHT - view_size.x)
+	var min_x := float(map_data.camera_bounds[0])
+	var max_x := maxf(min_x, ORIGINAL_STAGE_SIZE.x - view_size.x)
 	var min_y := -1000.0 * target_zoom
 	var max_y := maxf(min_y, ORIGINAL_MAP_BOTTOM - view_size.y)
 	target_rect.position.x = clampf(target_rect.position.x, min_x, max_x)
@@ -1807,7 +1736,7 @@ func update_original_camera_focus_one(_delta: float, immediate: bool = false) ->
 		camera_rect.size = ORIGINAL_GAME_SIZE / camera_zoom
 
 	game_layer.scale = Vector2(camera_zoom, camera_zoom)
-	game_layer.position = -camera_rect.position * camera_zoom
+	game_layer.position = -camera_rect.position.round() * camera_zoom
 	update_original_front_layer()
 
 
@@ -1837,8 +1766,8 @@ func update_original_camera(_delta: float, immediate: bool = false) -> void:
 	target_rect.position.y = focus_center.y - view_size.y * 0.5 - ORIGINAL_CAMERA_OFFSET_Y
 
 	# 对齐 GameCamera.setStageBounds(new Rectangle(0, -1000, stageSize.x, stageSize.y)) 的边界修正。
-	var min_x := ORIGINAL_MAP_LEFT
-	var max_x := maxf(min_x, ORIGINAL_MAP_RIGHT - view_size.x)
+	var min_x := float(map_data.camera_bounds[0])
+	var max_x := maxf(min_x, ORIGINAL_STAGE_SIZE.x - view_size.x)
 	var min_y := -1000.0 * target_zoom
 	var max_y := maxf(min_y, ORIGINAL_MAP_BOTTOM - view_size.y)
 	target_rect.position.x = clampf(target_rect.position.x, min_x, max_x)
@@ -1858,11 +1787,29 @@ func update_original_camera(_delta: float, immediate: bool = false) -> void:
 		camera_rect.size = ORIGINAL_GAME_SIZE / camera_zoom
 
 	game_layer.scale = Vector2(camera_zoom, camera_zoom)
-	game_layer.position = -camera_rect.position * camera_zoom
+	game_layer.position = -camera_rect.position.round() * camera_zoom
 	update_original_front_layer()
 
 
 func update_original_front_layer() -> void:
+	if map_stage != null:
+		var bodies: Array[Rect2] = []
+		for actor in [p1, p2]:
+			if not is_instance_valid(actor): continue
+			get_original_fighter_body_rect(actor)
+			# FighterMain.getArea retains its last non-null WORLD body rectangle.
+			# A frame without bdmn must not move or clear that cached rectangle.
+			var body: Rect2 = actor.get_meta("original_optical_area",Rect2())
+			body.position.y += ORIGINAL_FIGHTER_FOOT_OFFSET_Y
+			bodies.append(body)
+		for assist in assists:
+			if is_instance_valid(assist) and assist.visible:
+				bodies.append(map_stage.get_sprite_optical_area("assister",assist.IDS[assist.kind],assist.position+Vector2(0,ORIGINAL_FIGHTER_FOOT_OFFSET_Y)))
+		for summon in summons:
+			if is_instance_valid(summon) and summon.playing and is_instance_valid(summon.fighter):
+				bodies.append(map_stage.get_sprite_optical_area("attacker",summon.current_effect,summon.position+Vector2(0,ORIGINAL_FIGHTER_FOOT_OFFSET_Y),summon.fighter.character_id))
+		map_stage.render_camera(-camera_rect.position, bodies)
+		return
 	if map_front_sprite == null:
 		return
 	# 对齐 MapMain.render(gameX, gameY, zoom)：
@@ -1927,7 +1874,7 @@ func _update_xianshi_front_optical() -> void:
 		var child_rect := Rect2(map_front_sprite.position + sp.position, sp.texture.get_size())
 		var hit := false
 		for area in areas:
-			if child_rect.intersects(area, true):
+			if area.has_area() and child_rect.intersects(area, true):
 				hit = true
 				break
 		# 原版 MapMain.renderOptical：d.alpha = checkHitGameSprite(...) ? 0.5 : 1。
@@ -1936,6 +1883,8 @@ func _update_xianshi_front_optical() -> void:
 
 func _camera_focus_point(node: Variant, fallback: Vector2) -> Vector2:
 	var pos := get_node_ground_pos(node, fallback)
+	if node != null and node.has_method("displayed_fighter_position"):
+		pos = node.displayed_fighter_position()
 	# ManifestFighter 的 Node2D y 是 normalized Sprite 的注册点；原版 camera focus 应接近角色脚底/地面点。
 	return Vector2(pos.x, pos.y + ORIGINAL_FIGHTER_FOOT_OFFSET_Y)
 
@@ -1945,6 +1894,7 @@ func world_to_screen(world_pos: Vector2) -> Vector2:
 
 
 func start_round_intro() -> void:
+	for assist in assists: assist.reset()
 	# 原版 GameStartCtrler.start1v1：Round/Fight UI 之前先分别 cameraFocusOne 并播放双方“开场”动作。
 	game_time_left = float(DEMO_GAME_TIME_MAX)
 	time_over_finished = false
@@ -1975,7 +1925,7 @@ func begin_round_start_ui() -> void:
 	# 原版 FightUI.showStart：startKOmc.gotoAndStop("start")；frame54 fight_in，frame57 fight，frame87 complete。
 	round_intro_timer = ROUND_INTRO_TOTAL_TIME
 	fight_input_lock_timer = ROUND_INTRO_FIGHT_TIME
-	round_intro_phase = -1
+	round_intro_phase = 0
 	if fight_hud != null:
 		if fight_hud.has_method("show_round_start"):
 			fight_hud.call("show_round_start", 1)
@@ -2143,6 +2093,9 @@ func update_ko_sequence(delta: float) -> void:
 		ko_anim_phase = 3
 		ko_sequence_timer = WINNER_DELAY_AFTER_TIMEOVER if ko_timeover else WINNER_DELAY_AFTER_KO
 		hide_fight_hud_center_message()
+		if ko_timeover and ko_draw_game and fight_hud != null:
+			fight_hud.show_drawgame()
+			ko_sequence_timer = (308.0 - 266.0) / 30.0
 		return
 
 	if ko_anim_phase == 3:
@@ -2163,6 +2116,8 @@ func update_ko_sequence(delta: float) -> void:
 		ko_anim_phase = 4
 		ko_sequence_timer = ORIGINAL_WINNER_FOCUS_HOLD_TIME
 		hide_fight_hud_center_message()
+		if fight_hud != null:
+			fight_hud.show_winner(ko_winner_id, ko_perfect)
 		return
 
 	if ko_anim_phase == 4:
@@ -2191,6 +2146,7 @@ func start_time_over_sequence() -> void:
 		return
 	time_over_finished = true
 	ko_finished = true
+	for assist in assists: assist.reset()
 	ko_timeover = true
 	ko_anim_phase = 1
 	ko_sequence_timer = 0.0
@@ -2240,8 +2196,8 @@ func refresh_original_camera_target_state() -> void:
 		var focus_target_rect := Rect2(Vector2.ZERO, focus_view_size)
 		focus_target_rect.position.x = focus_center_one.x - focus_view_size.x * 0.5
 		focus_target_rect.position.y = focus_center_one.y - focus_view_size.y * 0.5 - ORIGINAL_CAMERA_OFFSET_Y
-		var focus_min_x := ORIGINAL_MAP_LEFT
-		var focus_max_x := maxf(focus_min_x, ORIGINAL_MAP_RIGHT - focus_view_size.x)
+		var focus_min_x := float(map_data.camera_bounds[0])
+		var focus_max_x := maxf(focus_min_x, ORIGINAL_STAGE_SIZE.x - focus_view_size.x)
 		var focus_min_y := -1000.0 * focus_target_zoom
 		var focus_max_y := maxf(focus_min_y, ORIGINAL_MAP_BOTTOM - focus_view_size.y)
 		focus_target_rect.position.x = clampf(focus_target_rect.position.x, focus_min_x, focus_max_x)
@@ -2270,8 +2226,8 @@ func refresh_original_camera_target_state() -> void:
 	var target_rect := Rect2(Vector2.ZERO, view_size)
 	target_rect.position.x = focus_center.x - view_size.x * 0.5
 	target_rect.position.y = focus_center.y - view_size.y * 0.5 - ORIGINAL_CAMERA_OFFSET_Y
-	var min_x := ORIGINAL_MAP_LEFT
-	var max_x := maxf(min_x, ORIGINAL_MAP_RIGHT - view_size.x)
+	var min_x := float(map_data.camera_bounds[0])
+	var max_x := maxf(min_x, ORIGINAL_STAGE_SIZE.x - view_size.x)
 	var min_y := -1000.0 * target_zoom
 	var max_y := maxf(min_y, ORIGINAL_MAP_BOTTOM - view_size.y)
 	target_rect.position.x = clampf(target_rect.position.x, min_x, max_x)
@@ -2281,8 +2237,17 @@ func refresh_original_camera_target_state() -> void:
 	camera_target_rect = target_rect
 
 
-func clamp_fighters_to_original_map_bounds() -> void:
+func refresh_original_bounds_camera_snapshot() -> void:
+	var tick := Engine.get_process_frames()
+	if bounds_camera_tick == tick: return
 	refresh_original_camera_target_state()
+	bounds_camera_tick = tick
+	bounds_camera_rect = camera_target_rect
+	bounds_camera_logic_zoom = camera_target_logic_zoom
+
+
+func clamp_fighters_to_original_map_bounds() -> void:
+	refresh_original_bounds_camera_snapshot()
 	clamp_fighter_to_original_map_bounds(p1)
 	clamp_fighter_to_original_map_bounds(p2)
 
@@ -2306,7 +2271,7 @@ func get_original_node_vec_x(node: Variant) -> float:
 			var facing_dir: float = 1.0
 			if typeof(facing_value) == TYPE_INT or typeof(facing_value) == TYPE_FLOAT:
 				facing_dir = -1.0 if float(facing_value) < 0.0 else 1.0
-			return move_speed * facing_dir
+			return node.move_speed * facing_dir if node is ManifestFighter else 0.0
 	return 0.0
 
 
@@ -2347,14 +2312,14 @@ func clamp_fighter_to_original_map_bounds(fighter: Variant) -> void:
 		return
 	if not (fighter is Node2D):
 		return
-	refresh_original_camera_target_state()
+	refresh_original_bounds_camera_snapshot()
 	var node := fighter as Node2D
 	var left_limit: float = ORIGINAL_MAP_LEFT + ORIGINAL_MAP_X_SIDE_OFFSET
 	var right_limit: float = ORIGINAL_MAP_RIGHT - ORIGINAL_MAP_X_SIDE_OFFSET
 	var offset_x: float = ORIGINAL_MAP_X_SIDE_OFFSET
 
-	var original_logic_zoom: float = camera_target_logic_zoom
-	var target_rect: Rect2 = camera_target_rect
+	var original_logic_zoom: float = bounds_camera_logic_zoom
+	var target_rect: Rect2 = bounds_camera_rect
 	if target_rect.size.x <= 0.0:
 		target_rect = camera_rect
 	var is_moving_or_air: bool = absf(get_original_node_vec_x(node)) > 0.001 or is_original_node_in_air(node)
@@ -2372,18 +2337,22 @@ func clamp_fighter_to_original_map_bounds(fighter: Variant) -> void:
 	if node.position.x <= left_limit:
 		node.position.x = left_limit
 		is_touch_side = true
-		var vx_left: Variant = node.get("velocity_x")
-		if (typeof(vx_left) == TYPE_INT or typeof(vx_left) == TYPE_FLOAT) and float(vx_left) < 0.0:
-			node.set("velocity_x", 0.0)
-			node.set("damping_x", 0.0)
 	if node.position.x >= right_limit:
 		node.position.x = right_limit
 		is_touch_side = true
-		var vx_right: Variant = node.get("velocity_x")
-		if (typeof(vx_right) == TYPE_INT or typeof(vx_right) == TYPE_FLOAT) and float(vx_right) > 0.0:
-			node.set("velocity_x", 0.0)
-			node.set("damping_x", 0.0)
 	set_original_touch_side(node, is_touch_side)
+
+
+# Preserve short taps that start and end between two battle updates.
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if battle_paused or original_bisha_stage_mode_active or ko_finished or fight_input_lock_timer > 0.0 or hit_stop_timer > 0.0:
+		return
+	var key := event as InputEventKey
+	pending_action_keys[key.keycode] = true
+	if key.physical_keycode in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_6, KEY_KP_6]:
+		pending_action_keys[key.physical_keycode] = true
 
 
 func handle_p1_input(delta: float) -> void:
@@ -2398,12 +2367,12 @@ func handle_p1_input(delta: float) -> void:
 	var p_pressed: bool = Input.is_key_pressed(KEY_P)
 	var t_pressed: bool = ORIGINAL_DEV_KEYS_ENABLED and Input.is_key_pressed(KEY_T)
 
-	var j_just: bool = j_pressed and not prev_j_pressed
-	var k_just: bool = k_pressed and not prev_k_pressed
-	var l_just: bool = l_pressed and not prev_l_pressed
-	var u_just: bool = u_pressed and not prev_u_pressed
-	var i_just: bool = i_pressed and not prev_i_pressed
-	var p_just: bool = p_pressed and not prev_p_pressed
+	var j_just: bool = pending_action_keys.has(KEY_J) or (j_pressed and not prev_j_pressed)
+	var k_just: bool = pending_action_keys.has(KEY_K) or (k_pressed and not prev_k_pressed)
+	var l_just: bool = pending_action_keys.has(KEY_L) or (l_pressed and not prev_l_pressed)
+	var u_just: bool = pending_action_keys.has(KEY_U) or (u_pressed and not prev_u_pressed)
+	var i_just: bool = pending_action_keys.has(KEY_I) or (i_pressed and not prev_i_pressed)
+	var p_just: bool = pending_action_keys.has(KEY_P) or (p_pressed and not prev_p_pressed)
 	var t_just: bool = t_pressed and not prev_t_pressed
 
 	prev_j_pressed = j_pressed
@@ -2415,6 +2384,13 @@ func handle_p1_input(delta: float) -> void:
 	prev_t_pressed = t_pressed
 
 	update_p1_input_buffers(delta, j_just, k_just, l_just, u_just, i_just)
+	# FighterKeyCtrler: attack/jump exclude each other while held.
+	if j_pressed: p1_jump_buffer_timer = 0.0
+	if k_pressed and not Input.is_key_pressed(KEY_W) and not Input.is_key_pressed(KEY_S) and not get_node_in_air_safe(p1):
+		p1_attack_buffer_timer = 0.0
+
+	if j_pressed and k_pressed and not Input.is_key_pressed(KEY_W) and not Input.is_key_pressed(KEY_S):
+		if try_start_original_transformation(p1): return
 
 	if p_just:
 		fill_both_players_qi()
@@ -2425,30 +2401,33 @@ func handle_p1_input(delta: float) -> void:
 	# 原版 FighterMcCtrler.renderFloorAction 的顺序是：bishaSUPER -> bishaUP -> bisha -> skill -> attack -> defense。
 	# 旧版先进入防御，导致玩家先按住 S 再按 I 时，角色已经被锁在 defend/defend_recover，S+I 无法释放。
 	# 这里在防御判定前先处理 I 缓冲；如果当前正在防御，也允许按原版优先级切入必杀。
+	if (p1_attack_buffer_timer > 0.0 or p1_skill_buffer_timer > 0.0) and can_start_catch(p1, p2, Input.is_key_pressed(KEY_A), Input.is_key_pressed(KEY_D)):
+		if p1_attack_buffer_timer > 0.0 and fighter_has_action(p1, "throw1"):
+			p1_attack_buffer_timer = 0.0
+			p1.play_action("throw1")
+			return
+		if p1_skill_buffer_timer > 0.0 and fighter_has_action(p1, "throw2"):
+			p1_skill_buffer_timer = 0.0
+			p1.play_action("throw2")
+			return
 	if p1_bisha_buffer_timer > 0.0 and try_execute_one_p1_buffer("bisha"):
 		p1_bisha_buffer_timer = 0.0
 		return
 
+	if p1_dash_buffer_timer > 0.0 and (Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_W)):
+		p1_dash_buffer_timer = 0.0
+		if try_start_original_ghost_step(p1, 1 if Input.is_key_pressed(KEY_W) else (2 if p1.in_air else 0)):
+			return
+
 	# 原版 FighterKeyCtrler.defense() = down。这里只在 S 单独按住时进入防御，避免影响 S+J / S+U / S+I。
-	var pure_down_defense: bool = Input.is_key_pressed(KEY_S) and not (j_pressed or u_pressed or i_pressed or k_pressed or l_pressed)
-	if get_node_current_action_safe(p1) == "defend" and not pure_down_defense:
-		node_play_action_safe(p1, "defend_recover")
-	elif pure_down_defense and node_can_ground_action_safe(p1):
+	var pure_down_defense: bool = Input.is_key_pressed(KEY_S) and not (j_pressed or u_pressed or i_pressed or k_pressed) and not (j_just or u_just or i_just or k_just)
+	p1.original_defense_input_held = Input.is_key_pressed(KEY_S)
+	if pure_down_defense and get_node_current_action_safe(p1) != "defend" and node_can_ground_action_safe(p1):
 		node_play_action_safe(p1, "defend")
 		return
 
-	# 原版 renderFloorAction：只有按住朝向目标的移动方向，并且 catch1/catch2 输入成立时，才允许 doCatch。
-	# Step22-24：改为吃输入缓冲，提前几帧按下也能在可行动第一帧立即触发。
-	if p1 != null and node_can_ground_action_safe(p1):
-		if p1_attack_buffer_timer > 0.0 and try_original_catch_input("throw1", "catch1"):
-			p1_attack_buffer_timer = 0.0
-			return
-		if p1_skill_buffer_timer > 0.0 and try_original_catch_input("throw2", "catch2"):
-			p1_skill_buffer_timer = 0.0
-			return
-
 	# 先处理一次性动作键，避免按住 A/D 时把技能/攻击覆盖成 walk。
-	# 这里不再只看 just_pressed，而是使用 0.12s buffer，提升连招/技能衔接响应。
+	# 使用原版按键延迟窗口，允许时间轴开放衔接后消费输入。
 	try_execute_p1_buffered_actions()
 
 	# 原版 renderAirAction 末尾允许空中水平移动；不切 walk 动画。
@@ -2458,14 +2437,14 @@ func handle_p1_input(delta: float) -> void:
 
 	# A / D：只在地面空闲时切 walk；攻击/技能/必杀动作中不覆盖当前动画。
 	if node_can_ground_action_safe(p1):
-		if Input.is_key_pressed(KEY_A):
-			p1.position.x -= move_speed * delta
+		if Input.is_key_pressed(KEY_A) and not Input.is_key_pressed(KEY_D):
+			p1.position.x -= p1.move_speed * delta
 			clamp_fighter_to_original_map_bounds(p1)
 			node_set_facing_safe(p1, -1)
 			if get_node_current_action_safe(p1) != "walk":
 				node_play_action_safe(p1, "walk")
-		elif Input.is_key_pressed(KEY_D):
-			p1.position.x += move_speed * delta
+		elif Input.is_key_pressed(KEY_D) and not Input.is_key_pressed(KEY_A):
+			p1.position.x += p1.move_speed * delta
 			clamp_fighter_to_original_map_bounds(p1)
 			node_set_facing_safe(p1, 1)
 			if get_node_current_action_safe(p1) != "walk":
@@ -2524,7 +2503,7 @@ func p2_key_bisha_pressed() -> bool:
 
 func handle_p2_input(delta: float) -> void:
 	# 原版 ConfigVO.as P2 默认键位：↑/↓/←/→ + Num1/Num2/Num3/Num4/Num5/Num6。
-	# Num6/O 是 beckons/assist，当前仍不接支援/换人系统。
+	# Num6/O 是 beckons/assist，由 OriginalAssist 处理助战召唤。
 	if ko_finished:
 		return
 	if p2 == null or not p2.has_method("play_action"):
@@ -2536,11 +2515,11 @@ func handle_p2_input(delta: float) -> void:
 	var skill_pressed: bool = p2_key_skill_pressed()
 	var bisha_pressed: bool = p2_key_bisha_pressed()
 
-	var attack_just: bool = attack_pressed and not prev_p2_attack_pressed
-	var jump_just: bool = jump_pressed and not prev_p2_jump_pressed
-	var dash_just: bool = dash_pressed and not prev_p2_dash_pressed
-	var skill_just: bool = skill_pressed and not prev_p2_skill_pressed
-	var bisha_just: bool = bisha_pressed and not prev_p2_bisha_pressed
+	var attack_just: bool = pending_action_keys.has(KEY_1) or pending_action_keys.has(KEY_KP_1) or (attack_pressed and not prev_p2_attack_pressed)
+	var jump_just: bool = pending_action_keys.has(KEY_2) or pending_action_keys.has(KEY_KP_2) or (jump_pressed and not prev_p2_jump_pressed)
+	var dash_just: bool = pending_action_keys.has(KEY_3) or pending_action_keys.has(KEY_KP_3) or (dash_pressed and not prev_p2_dash_pressed)
+	var skill_just: bool = pending_action_keys.has(KEY_4) or pending_action_keys.has(KEY_KP_4) or (skill_pressed and not prev_p2_skill_pressed)
+	var bisha_just: bool = pending_action_keys.has(KEY_5) or pending_action_keys.has(KEY_KP_5) or (bisha_pressed and not prev_p2_bisha_pressed)
 
 	prev_p2_attack_pressed = attack_pressed
 	prev_p2_jump_pressed = jump_pressed
@@ -2549,16 +2528,35 @@ func handle_p2_input(delta: float) -> void:
 	prev_p2_bisha_pressed = bisha_pressed
 
 	update_p2_input_buffers(delta, attack_just, jump_just, dash_just, skill_just, bisha_just)
+	if attack_pressed: p2_jump_buffer_timer = 0.0
+	if jump_pressed and not p2_key_up_pressed() and not p2_key_down_pressed() and not get_node_in_air_safe(p2):
+		p2_attack_buffer_timer = 0.0
+
+	if attack_pressed and jump_pressed and not p2_key_up_pressed() and not p2_key_down_pressed():
+		if try_start_original_transformation(p2): return
 
 	# 原版 renderFloorAction 优先级：bishaSUPER -> bishaUP -> bisha -> skill -> attack -> defense。
+	if (p2_attack_buffer_timer > 0.0 or p2_skill_buffer_timer > 0.0) and can_start_catch(p2, p1, p2_key_left_pressed(), p2_key_right_pressed()):
+		if p2_attack_buffer_timer > 0.0 and fighter_has_action(p2, "throw1"):
+			p2_attack_buffer_timer = 0.0
+			p2.play_action("throw1")
+			return
+		if p2_skill_buffer_timer > 0.0 and fighter_has_action(p2, "throw2"):
+			p2_skill_buffer_timer = 0.0
+			p2.play_action("throw2")
+			return
 	if p2_bisha_buffer_timer > 0.0 and try_execute_one_p2_buffer("bisha"):
 		p2_bisha_buffer_timer = 0.0
 		return
 
-	var pure_down_defense: bool = p2_key_down_pressed() and not (attack_pressed or skill_pressed or bisha_pressed or jump_pressed or dash_pressed)
-	if get_node_current_action_safe(p2) == "defend" and not pure_down_defense:
-		node_play_action_safe(p2, "defend_recover")
-	elif pure_down_defense and node_can_ground_action_safe(p2):
+	if p2_dash_buffer_timer > 0.0 and (p2_key_down_pressed() or p2_key_up_pressed()):
+		p2_dash_buffer_timer = 0.0
+		if try_start_original_ghost_step(p2, 1 if p2_key_up_pressed() else (2 if p2.in_air else 0)):
+			return
+
+	var pure_down_defense: bool = p2_key_down_pressed() and not (attack_pressed or skill_pressed or bisha_pressed or jump_pressed) and not (attack_just or skill_just or bisha_just or jump_just)
+	p2.original_defense_input_held = p2_key_down_pressed()
+	if pure_down_defense and get_node_current_action_safe(p2) != "defend" and node_can_ground_action_safe(p2):
 		node_play_action_safe(p2, "defend")
 		return
 
@@ -2570,14 +2568,14 @@ func handle_p2_input(delta: float) -> void:
 		return
 
 	if node_can_ground_action_safe(p2):
-		if p2_key_left_pressed():
-			p2.position.x -= move_speed * delta
+		if p2_key_left_pressed() and not p2_key_right_pressed():
+			p2.position.x -= p2.move_speed * delta
 			clamp_fighter_to_original_map_bounds(p2)
 			node_set_facing_safe(p2, -1)
 			if get_node_current_action_safe(p2) != "walk":
 				node_play_action_safe(p2, "walk")
-		elif p2_key_right_pressed():
-			p2.position.x += move_speed * delta
+		elif p2_key_right_pressed() and not p2_key_left_pressed():
+			p2.position.x += p2.move_speed * delta
 			clamp_fighter_to_original_map_bounds(p2)
 			node_set_facing_safe(p2, 1)
 			if get_node_current_action_safe(p2) != "walk":
@@ -2614,6 +2612,7 @@ func try_consume_p1_original_attack_chain(up_pressed: bool, down_pressed: bool) 
 	# 原版 setAttack(label) 打开下一段 J；J 不能和 W/S 同时走普通连段。
 	if not up_pressed and not down_pressed and p1_next_attack_ready and p1_next_attack_action != "":
 		var next_action: String = p1_next_attack_action
+		p1_zhao1_ready = false
 		clear_p1_original_attack_chain_window()
 		if next_action == "atk4_extra":
 			attack_skill2_next_attack_ready = false
@@ -2636,6 +2635,7 @@ func try_consume_p2_original_attack_chain(up_pressed: bool, down_pressed: bool) 
 
 	if not up_pressed and not down_pressed and p2_next_attack_ready and p2_next_attack_action != "":
 		var next_action: String = p2_next_attack_action
+		p2_zhao1_ready = false
 		clear_p2_original_attack_chain_window()
 		if next_action == "atk4_extra":
 			p2_attack_skill2_next_attack_ready = false
@@ -2692,12 +2692,16 @@ func _did_p2_action_change(before_action: String, before_frame: int) -> bool:
 func try_execute_one_p2_buffer(buffer_name: String) -> bool:
 	if p2 == null:
 		return false
+	if try_original_granted_action(p2, buffer_name): return true
 	var before_action: String = str(get_node_current_action_safe(p2))
 	var before_frame: int = int(get_node_frame_index_safe(p2))
 
 	match buffer_name:
 		"jump":
-			handle_p2_jump_input()
+			if p2_key_down_pressed() and not get_node_in_air_safe(p2):
+				if node_can_ground_action_safe(p2): p2.play_action("defend")
+				return p2 is ManifestFighter and p2.start_platform_drop()
+			return p2 is ManifestFighter and p2.start_jump()
 		"dash":
 			handle_p2_dash_input()
 		"attack":
@@ -2752,11 +2756,6 @@ func clear_p2_input_buffers() -> void:
 	sync_p2_input_edge_state()
 
 
-func handle_p2_jump_input() -> void:
-	if p2 != null and p2.has_method("start_jump"):
-		p2.start_jump()
-
-
 func handle_p2_dash_input() -> void:
 	if p2 == null:
 		return
@@ -2803,7 +2802,7 @@ func handle_p2_attack_input() -> void:
 			p2_attack_skill2_next_attack_ready = false
 			return
 
-	if down_pressed and node_can_ground_action_safe(p2):
+	if down_pressed and (node_can_ground_action_safe(p2) or can_original_defense_action(p2)):
 		node_play_action_safe(p2, "attack_skill1")
 		return
 	if up_pressed and node_can_ground_action_safe(p2):
@@ -2813,32 +2812,15 @@ func handle_p2_attack_input() -> void:
 		node_play_action_safe(p2, "attack_skill2")
 		return
 
-	if get_node_current_action_safe(p2) == "atk1" and get_node_frame_index_safe(p2) >= 7 and get_node_frame_index_safe(p2) < 18:
-		node_play_action_safe(p2, "atk2")
-		return
-	if get_node_current_action_safe(p2) == "atk2" and get_node_frame_index_safe(p2) >= 8 and get_node_frame_index_safe(p2) < 16:
-		node_play_action_safe(p2, "atk3")
-		return
-	if get_node_current_action_safe(p2) == "atk3" and get_node_frame_index_safe(p2) >= 11 and get_node_frame_index_safe(p2) < 26:
-		node_play_action_safe(p2, "atk4")
-		return
-	if get_node_current_action_safe(p2) == "atk4_extra" and get_node_frame_index_safe(p2) >= 8 and get_node_frame_index_safe(p2) < 19:
-		play_action_if_available(p2, "atk5", "atk4")
-		return
 	if node_can_ground_action_safe(p2):
 		clear_p2_original_attack_chain_window()
 		node_play_action_safe(p2, "atk1")
 
 
 func can_start_p2_ground_bisha() -> bool:
-	if p2 == null:
-		return false
-	if as_bool(p2.get("in_air")):
-		return false
-	if node_can_ground_action_safe(p2):
-		return true
-	var action_name: String = str(p2.get("current_action"))
-	return action_name == "defend" or action_name == "defend_recover"
+	if p2 == null or get_node_in_air_safe(p2): return false
+	if node_can_ground_action_safe(p2): return true
+	return p2_key_down_pressed() and can_original_defense_action(p2)
 
 
 func handle_p2_skill_input() -> void:
@@ -2847,13 +2829,19 @@ func handle_p2_skill_input() -> void:
 
 	if get_node_in_air_safe(p2):
 		# 原版 skillAIR 不等待 jump/fall 动作结束；airHitTimes 可用即可。
-		if p2.has_method("can_original_air_action") and not as_bool(p2.call("can_original_air_action")):
+		var followup: bool = p2_air_skill_ready and p2.current_action == "jump_attack" and not p2.in_hitstun
+		if not followup and p2.has_method("can_original_air_action") and not as_bool(p2.call("can_original_air_action")):
 			return
 		p2_air_skill_ready = false
 		p2_air_bisha_ready = false
 		if p2.has_method("consume_original_air_action_limits"):
 			p2.consume_original_air_action_limits()
-		node_play_action_safe(p2, "air_skill")
+		var action := "air_skill"
+		if down_pressed and p2.current_action in ["jump","jump_mid","fall"] and p2.has_original_action("air_skill_down"):
+			action = "air_skill_down"
+		if p2.character_id in ["naruto_onetail","naruto_fourtail","sasuke_juin"]:
+			p2.prepare_original_air_action()
+		node_play_action_safe(p2, action)
 		return
 
 	if p2_zhao1_ready:
@@ -2861,7 +2849,7 @@ func handle_p2_skill_input() -> void:
 		node_play_action_safe(p2, "skill1")
 		return
 
-	if not node_can_ground_action_safe(p2):
+	if not node_can_ground_action_safe(p2) and not (down_pressed and can_original_defense_action(p2)):
 		return
 	if down_pressed:
 		node_play_action_safe(p2, "skill2")
@@ -2877,7 +2865,8 @@ func handle_p2_bisha_input() -> void:
 
 	if get_node_in_air_safe(p2):
 		if fighter_has_action(p2, "super_air"):
-			if p2.has_method("can_original_air_action") and not as_bool(p2.call("can_original_air_action")):
+			var followup: bool = p2_air_bisha_ready and p2.current_action == "jump_attack" and not p2.in_hitstun
+			if not followup and p2.has_method("can_original_air_action") and not as_bool(p2.call("can_original_air_action")):
 				return
 			if not try_use_p2_qi(100.0, "P2 空中必杀 / super_air"):
 				return
@@ -2930,12 +2919,16 @@ func _did_p1_action_change(before_action: String, before_frame: int) -> bool:
 func try_execute_one_p1_buffer(buffer_name: String) -> bool:
 	if p1 == null:
 		return false
+	if try_original_granted_action(p1, buffer_name): return true
 	var before_action: String = str(get_node_current_action_safe(p1))
 	var before_frame: int = int(get_node_frame_index_safe(p1))
 
 	match buffer_name:
 		"jump":
-			handle_jump_input()
+			if Input.is_key_pressed(KEY_S) and not get_node_in_air_safe(p1):
+				if node_can_ground_action_safe(p1): p1.play_action("defend")
+				return p1 is ManifestFighter and p1.start_platform_drop()
+			return p1 is ManifestFighter and p1.start_jump()
 		"dash":
 			handle_dash_input()
 		"attack":
@@ -3026,10 +3019,6 @@ func handle_p2_debug_input() -> void:
 	print("P2 test attack: 原版 J/砍1 -> k1atm -> HitVO k1，用于验证 P1 S+J setHurtAction。")
 
 
-func handle_jump_input() -> void:
-	p1.start_jump()
-
-
 func handle_dash_input() -> void:
 	# 原版 renderAirAction 末尾允许空中 dash：doDashAir(瞬步)。
 	# doDashAir 条件：_action.jumpTimes >= 1，消耗 energy=30，并把 jumpTimes 清零。
@@ -3111,7 +3100,7 @@ func handle_attack_input() -> void:
 
 	# 地面 S+J：原版 skill1() = down + attack，对应“砍技1”。
 	# 注意：砍技1本体是反击准备，真正攻击动作是被打时转入“砍技1_HA”。
-	if down_pressed and node_can_ground_action_safe(p1):
+	if down_pressed and (node_can_ground_action_safe(p1) or can_original_defense_action(p1)):
 		node_play_action_safe(p1, "attack_skill1")
 		return
 
@@ -3124,39 +3113,15 @@ func handle_attack_input() -> void:
 		return
 
 	# 地面 J 连段。窗口按蓝染 mc_023 时间轴 setAttack / endAct 校正。
-	if get_node_current_action_safe(p1) == "atk1" and get_node_frame_index_safe(p1) >= 7 and get_node_frame_index_safe(p1) < 18:
-		node_play_action_safe(p1, "atk2")
-		return
-
-	if get_node_current_action_safe(p1) == "atk2" and get_node_frame_index_safe(p1) >= 8 and get_node_frame_index_safe(p1) < 16:
-		node_play_action_safe(p1, "atk3")
-		return
-
-	if get_node_current_action_safe(p1) == "atk3" and get_node_frame_index_safe(p1) >= 11 and get_node_frame_index_safe(p1) < 26:
-		node_play_action_safe(p1, "atk4")
-		return
-
-	if get_node_current_action_safe(p1) == "atk4_extra" and get_node_frame_index_safe(p1) >= 8 and get_node_frame_index_safe(p1) < 19:
-		play_action_if_available(p1, "atk5", "atk4")
-		return
-
 	if node_can_ground_action_safe(p1):
 		clear_p1_original_attack_chain_window()
 		node_play_action_safe(p1, "atk1")
 
 
 func can_start_p1_ground_bisha() -> bool:
-	if p1 == null:
-		return false
-	if as_bool(p1.get("in_air")):
-		return false
-	if node_can_ground_action_safe(p1):
-		return true
-
-	# 对齐原版输入优先级：必杀判定在 defense 之前。
-	# Godot 当前 defend 是 action_locked，如果玩家先按 S 再按 I，必须允许从 defend/defend_recover 切入 S+I。
-	var action_name: String = str(p1.get("current_action"))
-	return action_name == "defend" or action_name == "defend_recover"
+	if p1 == null or get_node_in_air_safe(p1): return false
+	if node_can_ground_action_safe(p1): return true
+	return Input.is_key_pressed(KEY_S) and can_original_defense_action(p1)
 
 
 func handle_skill_input() -> void:
@@ -3167,13 +3132,19 @@ func handle_skill_input() -> void:
 	# 跳砍第 9 帧 setSkillAIR 后，即使 jump_attack 还没播完，也允许接空中 U。
 	if get_node_in_air_safe(p1):
 		# 原版 skillAIR 不等待 jump/fall 动作结束；airHitTimes 可用即可。
-		if p1.has_method("can_original_air_action") and not as_bool(p1.call("can_original_air_action")):
+		var followup: bool = p1_air_skill_ready and p1.current_action == "jump_attack" and not p1.in_hitstun
+		if not followup and p1.has_method("can_original_air_action") and not as_bool(p1.call("can_original_air_action")):
 			return
 		p1_air_skill_ready = false
 		p1_air_bisha_ready = false
 		if p1.has_method("consume_original_air_action_limits"):
 			p1.consume_original_air_action_limits()
-		node_play_action_safe(p1, "air_skill")
+		var action := "air_skill"
+		if down_pressed and p1.current_action in ["jump","jump_mid","fall"] and p1.has_original_action("air_skill_down"):
+			action = "air_skill_down"
+		if p1.character_id in ["naruto_onetail","naruto_fourtail","sasuke_juin"]:
+			p1.prepare_original_air_action()
+		node_play_action_safe(p1, action)
 		return
 
 	# 原版 setZhao1()：时间轴置位后，下一次 U 允许接“招1”。
@@ -3183,7 +3154,7 @@ func handle_skill_input() -> void:
 		node_play_action_safe(p1, "skill1")
 		return
 
-	if not node_can_ground_action_safe(p1):
+	if not node_can_ground_action_safe(p1) and not (down_pressed and can_original_defense_action(p1)):
 		return
 
 	# 原版 FighterKeyCtrler：
@@ -3209,7 +3180,8 @@ func handle_bisha_input() -> void:
 	if get_node_in_air_safe(p1):
 		# 普通 Naruto(mc_0004) 没有“空中必杀”标签，不能像 Aizen 一样强行调用 super_air 或误耗气。
 		if fighter_has_action(p1, "super_air"):
-			if p1.has_method("can_original_air_action") and not as_bool(p1.call("can_original_air_action")):
+			var followup: bool = p1_air_bisha_ready and p1.current_action == "jump_attack" and not p1.in_hitstun
+			if not followup and p1.has_method("can_original_air_action") and not as_bool(p1.call("can_original_air_action")):
 				return
 			if not try_use_p1_qi(100.0, "空中必杀 / super_air"):
 				return
@@ -3245,16 +3217,14 @@ func handle_p1_air_move(delta: float) -> void:
 	# doAirMove() 会在空中按 moveLEFT/moveRIGHT 水平移动，不切 walk 动画。
 	if p1 == null or not as_bool(p1.get("in_air")):
 		return
-	if as_bool(p1.get("in_hitstun")) or ko_finished:
+	if as_bool(p1.get("in_hitstun")) or ko_finished or not p1.original_air_move_enabled:
 		return
 	var moved: bool = false
 	if Input.is_key_pressed(KEY_A) and not Input.is_key_pressed(KEY_D):
-		p1.position.x -= move_speed * delta
-		node_set_facing_safe(p1, -1)
+		p1.position.x -= p1.move_speed * delta
 		moved = true
 	elif Input.is_key_pressed(KEY_D) and not Input.is_key_pressed(KEY_A):
-		p1.position.x += move_speed * delta
-		node_set_facing_safe(p1, 1)
+		p1.position.x += p1.move_speed * delta
 		moved = true
 	if moved:
 		clamp_fighter_to_original_map_bounds(p1)
@@ -3264,16 +3234,14 @@ func handle_p2_air_move(delta: float) -> void:
 	# 同步 P2：原版 P2 输入同样走 FighterKeyCtrler.moveLEFT/moveRIGHT。
 	if p2 == null or not as_bool(p2.get("in_air")):
 		return
-	if as_bool(p2.get("in_hitstun")) or ko_finished:
+	if as_bool(p2.get("in_hitstun")) or ko_finished or not p2.original_air_move_enabled:
 		return
 	var moved: bool = false
 	if p2_key_left_pressed() and not p2_key_right_pressed():
-		p2.position.x -= move_speed * delta
-		node_set_facing_safe(p2, -1)
+		p2.position.x -= p2.move_speed * delta
 		moved = true
 	elif p2_key_right_pressed() and not p2_key_left_pressed():
-		p2.position.x += move_speed * delta
-		node_set_facing_safe(p2, 1)
+		p2.position.x += p2.move_speed * delta
 		moved = true
 	if moved:
 		clamp_fighter_to_original_map_bounds(p2)
@@ -3285,11 +3253,16 @@ func _on_p1_frame_event(action_name: String, event_data: Dictionary) -> void:
 	for call_data in event_data.get("calls", []):
 		var raw_call: Dictionary = call_data
 		var semantic: Dictionary = raw_call.get("semantic", {})
+		record_original_action_grant(p1, raw_call)
+		if handle_original_native_actor_call(p1, raw_call): continue
 
 		# Step126：Naruto 超必杀原版是 fighter_ctrler.moveOnce(0,-150)，不是 setVelocity(0,-150)。
 		# Step125 的解析器把它误归为 movement/move，导致视角被强制拉到空中并长时间无法落地。
 		if str(raw_call.get("object", "")) == "fighter_ctrler" and str(raw_call.get("method", "")) == "moveOnce":
 			move_fighter_once_by_original_args(p1, action_name, relative_frame, raw_call.get("args", []) as Array)
+			continue
+		if raw_call.get("object") == "mc_ctrler" and raw_call.get("method") == "hurtFly":
+			p1._start_original_hurt_fly(float(raw_call.args[0])*p1.facing,float(raw_call.args[1]),false)
 			continue
 
 		if semantic.is_empty():
@@ -3307,11 +3280,16 @@ func _on_p2_frame_event(action_name: String, event_data: Dictionary) -> void:
 	for call_data in event_data.get("calls", []):
 		var raw_call: Dictionary = call_data
 		var semantic: Dictionary = raw_call.get("semantic", {})
+		record_original_action_grant(p2, raw_call)
+		if handle_original_native_actor_call(p2, raw_call): continue
 
 		# Step126：Naruto 超必杀原版是 fighter_ctrler.moveOnce(0,-150)，不是 setVelocity(0,-150)。
 		# P2 同步跳过 Step125 解析出来的错误 movement/move 语义。
 		if str(raw_call.get("object", "")) == "fighter_ctrler" and str(raw_call.get("method", "")) == "moveOnce":
 			move_fighter_once_by_original_args(p2, action_name, relative_frame, raw_call.get("args", []) as Array)
+			continue
+		if raw_call.get("object") == "mc_ctrler" and raw_call.get("method") == "hurtFly":
+			p2._start_original_hurt_fly(float(raw_call.args[0])*p2.facing,float(raw_call.args[1]),false)
 			continue
 
 		if semantic.is_empty():
@@ -3322,6 +3300,7 @@ func _on_p2_frame_event(action_name: String, event_data: Dictionary) -> void:
 
 
 func handle_aizen_p2_raw_call_event(action_name: String, relative_frame: int, raw_call: Dictionary) -> void:
+	if handle_original_transformation_call(p2, raw_call): return
 	var object_name: String = str(raw_call.get("object", ""))
 	var method_name: String = str(raw_call.get("method", ""))
 	var args: Array = raw_call.get("args", []) as Array
@@ -3389,6 +3368,8 @@ func handle_aizen_p2_raw_call_event(action_name: String, relative_frame: int, ra
 		return
 
 	var attacker_name: String = str(args[0])
+	if start_character_attacker_for_fighter(p2, attacker_name, true):
+		return
 	if attacker_name == "bsmc":
 		var args_raw: String = str(raw_call.get("args_raw", ""))
 		var raw_offset: Vector2 = parse_add_attacker_follow_offset(args_raw, BSMC_ORIGINAL_TARGET_OFFSET)
@@ -3417,18 +3398,14 @@ func handle_aizen_p2_semantic_event(action_name: String, relative_frame: int, se
 				# 当前 XG_cbs 在 HUD 层播放，所以先更新镜头，再把原版世界坐标换算到屏幕坐标。
 				if is_super:
 					begin_original_bisha_super_camera_focus(p2)
-				var bisha_caster_origin: Vector2 = get_p2_original_effect_origin()
-				var bisha_target_origin: Vector2 = get_p2_target_original_effect_origin()
-				var bisha_target_screen: Vector2 = world_to_screen(bisha_caster_origin)
-				var bisha_current_target_screen: Vector2 = world_to_screen(bisha_target_origin)
-				var bisha_xg_screen: Vector2 = world_to_screen(bisha_caster_origin + Vector2(0.0, -50.0))
-				begin_original_bisha_stage_mode(is_super)
-				bisha_effect.play_bisha(is_super, original_face_id, bisha_target_screen, get_node_facing(p2), bisha_current_target_screen, bisha_xg_screen, camera_zoom, 2)
+				var bisha_origin: Vector2 = p2.position + Vector2(0, ORIGINAL_FIGHTER_FOOT_OFFSET_Y)
+				begin_original_bisha_stage_mode(is_super, p2)
+				bisha_effect.play_bisha(is_super, original_face_id, p2.position.x > p1.position.x, bisha_origin, camera_zoom)
 
 		"super_effect_end":
 			if bisha_effect != null:
 				bisha_effect.end_bisha()
-			end_original_bisha_stage_mode()
+			end_original_bisha_stage_mode(p2)
 
 		"effect":
 			var effect_method: String = str(semantic.get("effect_method", ""))
@@ -3453,12 +3430,13 @@ func handle_aizen_p2_semantic_event(action_name: String, relative_frame: int, se
 				end_fighter_effect_hold_shake_event(action_name, relative_frame)
 
 		"end_action":
+			p2.original_action_grants.clear()
 			end_p2_shadow()
 			clear_original_move_target_binding("p2 endAct")
-			clear_original_catch_target("p2 endAct")
+			clear_original_catch_target(p2)
 			if p2 != null and p2.has_method("set_steel_body"):
 				p2.set_steel_body(false, false)
-			if action_name == "jump_attack" or action_name == "air_skill" or action_name == "super_air":
+			if action_name == "jump_attack" or action_name.begins_with("air_skill") or action_name == "super_air":
 				p2_air_skill_ready = false
 				p2_air_bisha_ready = false
 				if p2 != null and p2.has_method("unlock_original_action"):
@@ -3467,7 +3445,7 @@ func handle_aizen_p2_semantic_event(action_name: String, relative_frame: int, se
 		"return_idle":
 			end_p2_shadow()
 			clear_original_move_target_binding("p2 idle")
-			clear_original_catch_target("p2 idle")
+			clear_original_catch_target(p2)
 			p2_air_skill_ready = false
 			p2_air_bisha_ready = false
 			p2_attack_skill2_1_ready = false
@@ -3487,6 +3465,7 @@ func handle_aizen_p2_semantic_event(action_name: String, relative_frame: int, se
 			if target_action == "":
 				target_action = target_label
 			if checker_name != "" and target_action != "":
+				p2_pending_hit_target_source_action = action_name
 				p2_pending_hit_target_checker = checker_name
 				p2_pending_hit_target_action = target_action
 				p2_pending_hit_target_enabled = true
@@ -3731,7 +3710,7 @@ func update_original_naruto_bullet_list(bullets: Array, is_p2_actor: bool, delta
 				draw_p2_attack_box(world_rect, "P2 " + str(bullet.get("debug_label", "bullet")))
 			else:
 				draw_original_attack_box(world_rect, str(bullet.get("debug_label", "bullet")))
-		if target == null or not world_rect.intersects(hurt_rect, true):
+		if target == null or not hurt_rect.has_area() or not world_rect.intersects(hurt_rect):
 			continue
 		var tick: int = int(floor(float(bullet.get("frame_accum", 0.0)) / ORIGINAL_NARUTO_PROJECTILE_REHIT_FRAMES))
 		if tick == int(bullet.get("last_hit_tick", -99999)):
@@ -3743,10 +3722,10 @@ func update_original_naruto_bullet_list(bullets: Array, is_p2_actor: bool, delta
 			hit_rect = world_rect
 		var hit_result: Dictionary = {}
 		if target != null and target.has_method("apply_original_hit"):
-			hit_result = target.apply_original_hit(hit_vo, get_node_facing(owner))
+			hit_result = target.apply_original_hit(hit_vo, facing_dir, pos.x)
 		if str(hit_result.get("result", "")) == "knock_fly" and target != null and target.has_method("force_original_hurttype1_knock_fly_if_needed"):
-			target.call("force_original_hurttype1_knock_fly_if_needed", hit_vo, get_node_facing(owner))
-		if str(hit_result.get("result", "")) != "ignored":
+			target.call("force_original_hurttype1_knock_fly_if_needed", hit_vo, facing_dir)
+		if hit_result.get("result", "") not in ["", "dead", "ignored"]:
 			bullet["last_hit_tick"] = tick
 			bullet["hits_left"] = max(0, int(bullet.get("hits_left", 1)) - 1)
 			bullet["speed_x"] = float(bullet.get("hit_speed_x", bullet.get("speed_x", 0.0)))
@@ -3757,17 +3736,25 @@ func update_original_naruto_bullet_list(bullets: Array, is_p2_actor: bool, delta
 				p1_last_hit_vo_id = hit_id
 				p1_last_hit_action = str(owner.get("current_action")) if owner != null else ""
 			bullets[i] = bullet
-			after_original_bullet_hit(owner, target, hit_vo, hit_result, hit_rect, is_p2_actor)
+			settle_combat_hit(owner, target, hit_vo, hit_result, hit_rect, is_p2_actor, "bullet", facing_dir)
 			if int(bullet.get("hits_left", 0)) <= 0:
 				bullets.remove_at(i)
 
 
-func after_original_bullet_hit(owner: Variant, target: Variant, hit_vo: Dictionary, hit_result: Dictionary, hit_rect: Rect2, is_p2_actor: bool) -> void:
+func settle_combat_hit(owner: Variant, target: Variant, hit_vo: Dictionary, hit_result: Dictionary, hit_rect: Rect2, is_p2_actor: bool, source: String, facing: int) -> void:
 	var result: String = str(hit_result.get("result", ""))
-	play_original_hit_feedback(hit_vo, hit_rect, result, get_node_facing(owner), target)
-	if result != "ignored":
-		add_qi_on_hit(owner, target, hit_vo, "bullet")
-	if result == "dead" or result == "counter" or result == "defense" or result == "steel" or result == "ignored" or result == "catch":
+	if result in ["", "dead", "ignored"]:
+		return
+	# FighterMcCtrler.beHit pushes the attacking BaseGameSprite back at a wall.
+	# Bullet owners and detached attackers are not the player's main sprite.
+	if source == "main_attack" and result != "counter" and get_original_touch_side(target) and absf(owner.position.x-target.position.x) < 100.0:
+		var target_on_left: bool = target.position.x < owner.position.x
+		var direction := 1 if target_on_left else -1
+		if (target_on_left and owner.facing == 1) or (not target_on_left and owner.facing == -1): direction = 0
+		owner.original_wall_velocity = clampf(float(hit_vo.get("hitx",0))*direction*1.4,-20.0,20.0)*ORIGINAL_FPS
+	play_original_hit_feedback(hit_vo, hit_rect, result, facing, target)
+	add_qi_on_hit(owner, target, hit_vo, source)
+	if result in ["counter", "defense", "steel", "catch"]:
 		return
 	if is_p2_actor:
 		p2_combo_count += 1
@@ -3863,6 +3850,7 @@ func parse_axis_offset_from_add_attacker_args(args_raw: String, axis: String, fa
 
 
 func handle_aizen_raw_call_event(action_name: String, relative_frame: int, raw_call: Dictionary) -> void:
+	if handle_original_transformation_call(p1, raw_call): return
 	# 原版 XFL 时间轴里部分 effect_ctrler 事件目前没有 semantic 字段，必须直接处理 raw call。
 	# 这里处理：
 	# - mc_ctrler.addAttacker("bsmc" / "zh3mc")
@@ -3973,27 +3961,18 @@ func handle_aizen_semantic_event(action_name: String, relative_frame: int, seman
 			print("Bisha start:", original_face_id, " is_super=", is_super, " action=", action_name, " frame=", relative_frame)
 
 			if bisha_effect != null:
-				# 原版 EffectCtrler.bisha(target) 的通用光效位置是 target.x, target.y - 50。
-				# 当前 BishaEffectPlayer 是 HUD/屏幕层节点，所以必须先在世界坐标中加 -50，再转换到屏幕坐标；
-				# 不能在屏幕层直接减 50，否则 camera zoom != 1 时高度会与原版不一致。
-				# Step80：原版 S+I / bisha_super 会先 cameraFocusOne(target.getDisplay())，再 doEffectById("bisha_super", target.x, target.y - 50)。
-				# 当前 XG_cbs 在屏幕层播放，因此先让镜头进入单人特写，再换算 XG_cbs 和脸图位置。
 				if is_super:
 					begin_original_bisha_super_camera_focus(p1)
-				var bisha_caster_origin: Vector2 = get_p1_original_effect_origin()
-				var bisha_target_origin: Vector2 = get_p1_target_original_effect_origin()
-				var bisha_target_screen: Vector2 = world_to_screen(bisha_caster_origin)
-				var bisha_current_target_screen: Vector2 = world_to_screen(bisha_target_origin)
-				var bisha_xg_screen: Vector2 = world_to_screen(bisha_caster_origin + Vector2(0.0, -50.0))
-				begin_original_bisha_stage_mode(is_super)
-				bisha_effect.play_bisha(is_super, original_face_id, bisha_target_screen, get_node_facing(p1), bisha_current_target_screen, bisha_xg_screen, camera_zoom, 1)
+				var bisha_origin: Vector2 = p1.position + Vector2(0, ORIGINAL_FIGHTER_FOOT_OFFSET_Y)
+				begin_original_bisha_stage_mode(is_super, p1)
+				bisha_effect.play_bisha(is_super, original_face_id, p1.position.x > p2.position.x, bisha_origin, camera_zoom)
 
 		"super_effect_end":
 			print("Bisha end action=", action_name, " frame=", relative_frame)
 
 			if bisha_effect != null:
 				bisha_effect.end_bisha()
-			end_original_bisha_stage_mode()
+			end_original_bisha_stage_mode(p1)
 
 		"effect":
 			var effect_method: String = str(semantic.get("effect_method", ""))
@@ -4029,6 +4008,7 @@ func handle_aizen_semantic_event(action_name: String, relative_frame: int, seman
 				print("原版 effect 事件暂未接入 action=", action_name, " frame=", relative_frame, " method=", effect_method)
 
 		"end_action":
+			p1.original_action_grants.clear()
 			# 原版 endAct()：_action.clearAction(); actionState=FREEZE; setSteelBody(false)。
 			# FighterMcCtrler.doAction/idle/doHurt 都会调用 effectCtrler.endShadow()。
 			print("原版 endAct 触发 action=", action_name, " frame=", relative_frame)
@@ -4036,8 +4016,8 @@ func handle_aizen_semantic_event(action_name: String, relative_frame: int, seman
 			if p1 != null and p1.has_method("set_steel_body"):
 				p1.set_steel_body(false, false)
 			clear_original_move_target_binding("endAct")
-			clear_original_catch_target("endAct")
-			if action_name == "jump_attack" or action_name == "air_skill" or action_name == "super_air":
+			clear_original_catch_target(p1)
+			if action_name == "jump_attack" or action_name.begins_with("air_skill") or action_name == "super_air":
 				if p1 != null and p1.has_method("unlock_original_action"):
 					p1.unlock_original_action()
 
@@ -4050,7 +4030,7 @@ func handle_aizen_semantic_event(action_name: String, relative_frame: int, seman
 			attack_skill2_next_attack_ready = false
 			clear_p1_original_attack_chain_window()
 			clear_original_move_target_binding("idle")
-			clear_original_catch_target("idle")
+			clear_original_catch_target(p1)
 			if p1 != null and p1.has_method("clear_original_timeline_states"):
 				p1.clear_original_timeline_states()
 			if p1 != null and p1.has_method("return_to_neutral_from_timeline"):
@@ -4070,6 +4050,7 @@ func handle_aizen_semantic_event(action_name: String, relative_frame: int, seman
 
 			print("原版 setHitTarget 触发 action=", action_name, " frame=", relative_frame, " checker=", checker_name, " target=", target_label, " -> ", target_action)
 			if checker_name != "" and target_action != "":
+				pending_hit_target_source_action = action_name
 				pending_hit_target_checker = checker_name
 				pending_hit_target_action = target_action
 				pending_hit_target_enabled = true
@@ -4162,10 +4143,6 @@ func handle_aizen_semantic_event(action_name: String, relative_frame: int, seman
 		"move_target":
 			handle_original_move_target_event(action_name, relative_frame, semantic)
 
-		"loop_action":
-			# 当前动作循环由 manifest loop 字段处理；这里仅记录原版 loop(label)。
-			print("原版 loop 事件记录 action=", action_name, " frame=", relative_frame, " target=", semantic.get("target_label", ""))
-
 		"enable_super":
 			var enable_method_super: String = str(semantic.get("method", ""))
 			if enable_method_super == "setBishaAIR":
@@ -4185,10 +4162,10 @@ func handle_aizen_semantic_event(action_name: String, relative_frame: int, seman
 			print("原版 isApplyG 触发 action=", action_name, " frame=", relative_frame, " enabled=", apply_g)
 
 		"movement":
-			handle_original_movement_event(action_name, relative_frame, semantic)
+			handle_original_movement_event_for_fighter(p1, action_name, relative_frame, semantic)
 
 		"dash_or_stop":
-			handle_original_dash_or_stop_event(action_name, relative_frame, semantic)
+			handle_original_dash_or_stop_event_for_fighter(p1, action_name, relative_frame, semantic)
 
 		"add_attacker":
 			var attacker_name: String = str(semantic.get("attacker", ""))
@@ -4251,8 +4228,8 @@ func map_original_label_to_action(label_name: String) -> String:
 		"跳砍": "jump_attack",
 		"跳招": "air_skill",
 		"跳招_L": "air_skill_l",
-		"跳招_TF": "air_skill_tf",
 		"跳招-下": "air_skill_down",
+		"跳招_TF": "air_skill_tf",
 		"砍1": "atk1",
 		"砍2": "atk2",
 		"砍3": "atk3",
@@ -4287,6 +4264,8 @@ func map_original_label_to_action(label_name: String) -> String:
 		"空中必杀_L": "super_air_l",
 		"空中必杀_TF": "super_air_tf",
 		"超必杀": "super_special",
+		"超必杀_HIT": "super_special_hit",
+		"砍1_SP": "atk1_start",
 		"超必杀_L": "super_special_l",
 		"超必杀_TF": "super_special_tf",
 		"防御": "defend",
@@ -4478,6 +4457,9 @@ func update_target_hurt_box() -> void:
 		return
 
 	var rect := get_target_hurt_rect()
+	if not rect.has_area():
+		clear_target_hurt_box()
+		return
 	target_hurt_debug_box.visible = true
 	target_hurt_debug_box.position = rect.position
 	target_hurt_debug_box.size = rect.size
@@ -4499,6 +4481,9 @@ func update_p1_hurt_box() -> void:
 		return
 
 	var rect: Rect2 = get_p1_hurt_rect()
+	if not rect.has_area():
+		clear_p1_hurt_box()
+		return
 	p1_hurt_debug_box.visible = true
 	p1_hurt_debug_box.position = rect.position
 	p1_hurt_debug_box.size = rect.size
@@ -4514,8 +4499,6 @@ func get_character_attacker_manifest_for_fighter(fighter: Variant) -> Dictionary
 	if fighter == null:
 		return {}
 	var id: String = get_fighter_character_id(fighter, "aizen")
-	if id == "aizen":
-		return {}
 	if not character_attacker_manifests.has(id):
 		load_character_attacker_manifest(id)
 	return character_attacker_manifests.get(id, {}) as Dictionary
@@ -4527,23 +4510,18 @@ func get_character_attacker_data(fighter: Variant, attacker_name: String) -> Dic
 	return attackers.get(attacker_name, {}) as Dictionary
 
 
-func get_active_attacker_runtime_frame(is_p2_actor: bool) -> int:
-	var start_ms: int = p2_active_attacker_start_ms if is_p2_actor else active_attacker_start_ms
-	if start_ms <= 0:
-		return 0
-	var elapsed_ms: int = maxi(0, Time.get_ticks_msec() - start_ms)
-	return int(floor(float(elapsed_ms) / (1000.0 / ORIGINAL_FPS)))
-
-
-func get_character_attacker_duration(fighter: Variant, attacker_name: String) -> int:
-	var data: Dictionary = get_character_attacker_data(fighter, attacker_name)
-	return int(data.get("duration", 0))
-
-
-func get_character_attacker_hit_window(fighter: Variant, attacker_name: String, frame: int) -> Dictionary:
+func get_character_attacker_hit_window(fighter: Variant, attacker_name: String, frame: int, direction: int = 0) -> Dictionary:
 	var data: Dictionary = get_character_attacker_data(fighter, attacker_name)
 	if data.is_empty():
 		return {}
+	if data.has("flash_hits"):
+		var measured: Dictionary = data.flash_hits
+		if (direction < 0 or (direction == 0 and fighter.facing < 0)) and data.get("flash_hits_left",{}).has(str(frame)):
+			measured = data.flash_hits_left
+		var h: Array = measured.get(str(frame), [])
+		if h.is_empty():
+			return {}
+		return {"rect":Rect2(h[1],h[2],h[3],h[4]), "hit":h[0],"label":attacker_name+" / "+str(h[0]),"key":attacker_name+":"+str(h[0])}
 	var child_hits: Array = data.get("child_hits", []) as Array
 	for item_v in child_hits:
 		if typeof(item_v) != TYPE_DICTIONARY:
@@ -4566,235 +4544,106 @@ func get_character_attacker_hit_window(fighter: Variant, attacker_name: String, 
 
 
 func start_character_attacker_for_fighter(fighter: Variant, attacker_name: String, is_p2_actor: bool) -> bool:
-	if fighter == null or attacker_name == "":
-		return false
-	var id: String = get_fighter_character_id(fighter, "aizen")
-	if id == "aizen":
-		return false
-	var data: Dictionary = get_character_attacker_data(fighter, attacker_name)
+	var data := get_character_attacker_data(fighter, attacker_name)
 	if data.is_empty():
 		return false
-	var matrix: Dictionary = data.get("instance_matrix", {}) as Dictionary
-	var offset := Vector2(float(matrix.get("tx", 0.0)), float(matrix.get("ty", 0.0)))
-	var facing_dir: int = int(fighter.get("facing"))
-	var origin := Vector2.ZERO
-	if fighter is Node2D:
-		origin = (fighter as Node2D).position + Vector2(offset.x * float(facing_dir), offset.y)
-		# Naruto W+I 原版 addAttacker("sbsmc",{x:{moveToTarget:true,offset:0},y:{moveToTarget:false,offset:0},applyG:true})。
-		# FighterAttacker.init() 会把 X 直接放到目标 x，Y 留在施法者 y，而不是使用 sbsmc 的静态 Matrix tx=56.55/ty=-6.3。
-		if get_fighter_character_id(fighter, "") == "naruto" and attacker_name == "sbsmc":
-			var target_node: Variant = p1 if is_p2_actor else p2
-			if target_node != null and target_node is Node2D:
-				origin.x = (target_node as Node2D).position.x
-				origin.y = (fighter as Node2D).position.y
-	if is_p2_actor:
-		p2_active_original_hitbox = attacker_name
-		p2_active_attacker_effect_name = attacker_name
-		p2_active_attacker_original_origin = origin
-		p2_active_attacker_facing = facing_dir
-		p2_active_attacker_start_ms = Time.get_ticks_msec()
-		p2_test_attack_has_hit = false
-		p2_test_attack_key = ""
-	else:
-		active_original_hitbox = attacker_name
-		active_attacker_effect_name = attacker_name
-		active_attacker_original_origin = origin
-		active_attacker_facing = facing_dir
-		active_attacker_start_ms = Time.get_ticks_msec()
-		active_attacker_has_hit = false
-		active_attack_key = ""
-
-	var effect_player = p2_effect if is_p2_actor else p1_effect
-	if effect_player != null and effect_player.has_method("play_effect"):
-		# Step119：现在 naruto_effect_manifest 已有正确 sbsmc/cbsmc/kj2mc/kj2mc2 帧，
-		# 可见特效也按原版 addAttacker instance matrix 的 origin 播放。
-		effect_player.call("play_effect", attacker_name, origin, facing_dir, 1.0, false)
-	print("Naruto addAttacker 启动: ", attacker_name, " char=", id, " origin=", origin, " owner=", data.get("owner_action", ""))
+	var matrix: Dictionary = data.instance_matrix
+	var facing: int = fighter.facing
+	var registration: Array = fighter.manifest.get("clip_offset",[-0.65,-23.7 if fighter.character_id == "aizen" else -23.9])
+	var origin: Vector2 = fighter.position + Vector2(float(matrix.tx) * facing + float(registration[0]), float(matrix.ty) + float(registration[1]))
+	var target = p1 if is_p2_actor else p2
+	if attacker_name == "sbsmc":
+		origin.x = target.position.x
+	elif attacker_name == "bsmc":
+		origin = target.position + Vector2(0,-25)
+	var summon := SummonedAttacker.new()
+	summon.target = target
+	summon.z_index = 20
+	game_layer.add_child(summon)
+	summon.spawn(p2_effect if is_p2_actor else p1_effect, fighter, attacker_name, origin, facing, GROUND_Y, ORIGINAL_FIGHTER_FOOT_OFFSET_Y)
+	summons.append(summon)
+	summon.check_contact.connect(check_summon_contact.bind(summon, is_p2_actor))
+	summon.swing.connect(func(sound_id: String):
+		play_original_timeline_asset_sound(sound_id, attacker_name, summon.frame_index))
 	return true
 
 
-func get_character_attack_hit_window(char_id: String, action_name: String, frame: int) -> Dictionary:
-	var id: String = char_id.to_lower()
-	if id != "aizen":
-		# Naruto 招1/招2 原版由 mc_ctrler.fire() 生成 Bullet；不能再把同一个 zh1atm/zh2atm 当主时间轴攻击面重复命中。
-		if id == "naruto" and (action_name == "skill1" or action_name == "skill2"):
-			return {}
-		if not character_attack_manifests.has(id):
-			load_character_attack_manifest(id)
-		var manifest: Dictionary = character_attack_manifests.get(id, {}) as Dictionary
-		var actions: Dictionary = manifest.get("actions", {}) as Dictionary
-		var entries: Array = actions.get(action_name, []) as Array
-		for item_v in entries:
-			if typeof(item_v) != TYPE_DICTIONARY:
-				continue
-			var item: Dictionary = item_v as Dictionary
-			var frame_start: int = int(item.get("frame_start", -99999))
-			var frame_end: int = int(item.get("frame_end", -99999))
-			if frame < frame_start or frame > frame_end:
-				continue
-			var r: Array = item.get("rect", []) as Array
-			if r.size() < 4:
-				continue
-			var rect := Rect2(Vector2(float(r[0]), float(r[1])), Vector2(float(r[2]), float(r[3])))
-			if id == "naruto" and action_name == "jump_attack":
-				# 原版 tkatm 是随跳砍身体注册点走的攻击面；当前 normalized PNG 的 Node2D 注册点偏到画布中心，
-				# 直接使用未补偿 rect 会表现为 K+J 判定距离过短。这里只做注册点级扩展，不改 HitVO 伤害。
-				rect.position.x -= ORIGINAL_NARUTO_JUMP_ATTACK_REACH_PAD_X
-				rect.size.x += ORIGINAL_NARUTO_JUMP_ATTACK_REACH_PAD_X * 2.0
-				rect.position.y -= ORIGINAL_NARUTO_JUMP_ATTACK_REACH_PAD_Y
-				rect.size.y += ORIGINAL_NARUTO_JUMP_ATTACK_REACH_PAD_Y * 2.0
-			var hit_id: String = str(item.get("hit", ""))
-			var label_text: String = str(item.get("label", action_name + " / " + hit_id))
-			var key: String = str(item.get("key", id + ":" + action_name + ":" + hit_id + ":" + str(frame_start) + "-" + str(frame_end)))
-			return {"rect": rect, "label": label_text, "hit": hit_id, "key": key}
-	# Aizen fallback：保留原已校准硬编码窗口。
-	return get_main_attack_hit_window(action_name, frame)
+func update_summons(delta: float) -> void:
+	var i := 0
+	var removed_previous := false
+	while i < summons.size():
+		var summon := summons[i]
+		summon.advance(delta,removed_previous)
+		removed_previous = not summon.playing
+		if not summon.playing:
+			summons.remove_at(i)
+			summon.queue_free()
+		else:
+			i += 1
+
+func resolve_frame_contacts(delta: float) -> void:
+	if not contacts_pending or battle_paused or ko_finished:
+		return
+	if original_bisha_stage_mode_active:
+		# Starting a cut-in inside a fighter's animation does not cancel the
+		# rest of the original live sprite pass. Existing bullets still step once.
+		if cinematic_begin_tick == Engine.get_process_frames():
+			update_original_projectiles(delta * get_original_slow_time_scale())
+		return
+	if fight_input_lock_timer <= 0:
+		resolve_original_cross_collision()
+		for fighter in [p1,p2]:
+			if fighter != null and fighter.has_method("sync_flash_display"):
+				fighter.sync_flash_display()
+	update_original_attack_box()
+	update_target_hurt_box()
+	update_p1_hurt_box()
+	update_pending_hit_target_check()
+	update_p2_pending_hit_target_check()
+	check_active_hit_target()
+	update_p2_test_attack_box()
+	update_summons(delta * get_original_slow_time_scale())
+	update_original_projectiles(delta * get_original_slow_time_scale())
+	# Original game renders both fighters, then assistants, then checks their hits.
+	for i in assists.size():
+		assists[i].step(delta * get_original_slow_time_scale(),false,p1 if i==0 else p2,p2 if i==0 else p1,self,i==1)
 
 
-func get_main_attack_hit_window(action_name: String, frame: int) -> Dictionary:
-	# 全局帧到相对帧换算：
-	# 砍1 start=165, k1atm=167-168 -> relative 2-3。
-	# 砍2 start=186, k2atm=188-189 -> relative 2-3。
-	# 砍3 start=204, k3atm=210-212 -> relative 6-8。
-	# 砍4_QK start=240, k4atm=241-243 -> relative 1-3。
-	# 砍5 start=264, k5atm=269-273, k52atm=276-278 -> relative 5-9, 12-14。
-	if action_name == "atk1" and frame >= 2 and frame <= 3:
-		return {"rect": K1ATM_RECT, "label": "atk1 / k1atm", "hit": "k1", "key": "atk1:k1"}
-
-	if action_name == "atk2" and frame >= 2 and frame <= 3:
-		return {"rect": K2ATM_RECT, "label": "atk2 / k2atm", "hit": "k2", "key": "atk2:k2"}
-
-	if action_name == "atk3" and frame >= 6 and frame <= 8:
-		return {"rect": K3ATM_RECT, "label": "atk3 / k3atm", "hit": "k3", "key": "atk3:k3"}
-
-	if action_name == "atk4_extra":
-		if frame >= 1 and frame <= 2:
-			return {"rect": K4ATM_RECT_A, "label": "atk4_extra / k4atm", "hit": "k4", "key": "atk4_extra:k4"}
-		if frame == 3:
-			return {"rect": K4ATM_RECT_B, "label": "atk4_extra / k4atm", "hit": "k4", "key": "atk4_extra:k4"}
-
-	if action_name == "atk5":
-		if frame >= 5 and frame <= 7:
-			return {"rect": K5ATM_RECT_A, "label": "atk5 / k5atm", "hit": "k5", "key": "atk5:k5"}
-		if frame >= 8 and frame <= 9:
-			return {"rect": K5ATM_RECT_B, "label": "atk5 / k5atm", "hit": "k5", "key": "atk5:k5"}
-		if frame >= 12 and frame <= 14:
-			return {"rect": K52ATM_RECT, "label": "atk5 / k52atm", "hit": "k52", "key": "atk5:k52"}
-
-	# 空中 J / 跳砍 start=78，tkatm global=81-84 -> relative 3-6。
-	if action_name == "jump_attack":
-		if frame >= 3 and frame <= 4:
-			return {"rect": TKATM_RECT_A, "label": "jump_attack / tkatm", "hit": "tk", "key": "jump_attack:tk"}
-		if frame >= 5 and frame <= 6:
-			return {"rect": TKATM_RECT_B, "label": "jump_attack / tkatm", "hit": "tk", "key": "jump_attack:tk"}
-
-	# 空中 U / 跳招 start=103，tzatm global=118-127 -> relative 15-24。
-	if action_name == "air_skill":
-		if frame >= 15 and frame <= 16:
-			return {"rect": TZATM_RECT_A, "label": "air_skill / tzatm", "hit": "tz", "key": "air_skill:tz"}
-		if frame >= 17 and frame <= 18:
-			return {"rect": TZATM_RECT_B, "label": "air_skill / tzatm", "hit": "tz", "key": "air_skill:tz"}
-		if frame >= 19 and frame <= 24:
-			return {"rect": TZATM_RECT_C, "label": "air_skill / tzatm", "hit": "tz", "key": "air_skill:tz"}
-
-	# 空中 I / 空中必杀 start=1126，kbsatm global=1148-1150 -> relative 22-24。
-	if action_name == "super_air" and frame >= 22 and frame <= 24:
-		return {"rect": KBSATM_RECT, "label": "super_air / kbsatm", "hit": "kbs", "key": "super_air:kbs"}
-
-	# W+I / 上必杀 start=877：sbs1atm global=921-923 -> relative 44-46。
-	# 第 48 帧 justHitToPlay("sbs1", "上必杀_HIT") 会根据这个命中跳入 super_up_hit。
-	if action_name == "super_up" and frame >= 44 and frame <= 46:
-		return {"rect": SBS1ATM_RECT_A, "label": "super_up / sbs1atm", "hit": "sbs1", "key": "super_up:sbs1"}
-
-	# 上必杀_HIT start=946，多段瞬移斩。
-	if action_name == "super_up_hit":
-		if frame >= 4 and frame <= 6:
-			return {"rect": SBS1ATM_RECT_B, "label": "super_up_hit / sbs1atm", "hit": "sbs1", "key": "super_up_hit:sbs1a"}
-		if frame >= 16 and frame <= 18:
-			return {"rect": SBS1ATM_RECT_C, "label": "super_up_hit / sbs1atm", "hit": "sbs1", "key": "super_up_hit:sbs1b"}
-		if frame >= 29 and frame <= 31:
-			return {"rect": SBS2ATM_RECT, "label": "super_up_hit / sbs2atm", "hit": "sbs2", "key": "super_up_hit:sbs2"}
-		if frame >= 46 and frame <= 48:
-			return {"rect": SBS3ATM_RECT, "label": "super_up_hit / sbs3atm", "hit": "sbs3", "key": "super_up_hit:sbs3"}
-		if frame >= 58 and frame <= 60:
-			return {"rect": SBS1ATM_RECT_D, "label": "super_up_hit / sbs1atm", "hit": "sbs1", "key": "super_up_hit:sbs1c"}
-		if frame >= 76 and frame <= 78:
-			return {"rect": SBS4ATM_RECT_A, "label": "super_up_hit / sbs4atm", "hit": "sbs4", "key": "super_up_hit:sbs4a"}
-		if frame >= 95 and frame <= 97:
-			return {"rect": SBS4ATM_RECT_B, "label": "super_up_hit / sbs4atm", "hit": "sbs4", "key": "super_up_hit:sbs4b"}
-		if frame == 120:
-			return {"rect": SBSATM_RECT_A, "label": "super_up_hit / sbsatm", "hit": "sbs", "key": "super_up_hit:sbs_a"}
-		if frame == 121:
-			return {"rect": SBSATM_RECT_B, "label": "super_up_hit / sbsatm", "hit": "sbs", "key": "super_up_hit:sbs_b"}
-		if frame == 122:
-			return {"rect": SBSATM_RECT_C, "label": "super_up_hit / sbsatm", "hit": "sbs", "key": "super_up_hit:sbs_c"}
-
-	# S+I / 超必杀 start=1197：cbs2atm global=1247-1375, cbsatm global=1376-1379。
-	# cbs2 是长时间持续攻击面；原版按 HURT_GAP_FRAME=4 的受击间隔允许多段命中。
-	if action_name == "super_special":
-		if frame >= 50 and frame <= 178:
-			var cbs2_tick: int = int(floor(float(frame - 50) / ORIGINAL_REHIT_GAP_FRAMES))
-			return {"rect": CBS2ATM_RECT, "label": "super_special / cbs2atm", "hit": "cbs2", "key": "super_special:cbs2:" + str(cbs2_tick)}
-		if frame >= 179 and frame <= 182:
-			return {"rect": CBSATM_RECT, "label": "super_special / cbsatm", "hit": "cbs", "key": "super_special:cbs"}
-
-	# 投技：throw1/throw2。
-	# throw1 start≈708: sh1atm relative 1-3；sh12atm relative 7-9。
-	if action_name == "throw1":
-		if frame >= 1 and frame <= 3:
-			return {"rect": SH1ATM_THROW1_RECT, "label": "throw1 / sh1atm", "hit": "sh1", "key": "throw1:sh1"}
-		if frame >= 7 and frame <= 9:
-			return {"rect": SH12ATM_RECT, "label": "throw1 / sh12atm", "hit": "sh12", "key": "throw1:sh12"}
-
-	# throw2 start≈729: sh1atm relative 1-3 -> HitVO sh2；sh22atm relative 17-19。
-	if action_name == "throw2":
-		if frame >= 1 and frame <= 3:
-			return {"rect": SH1ATM_THROW2_RECT, "label": "throw2 / sh1atm", "hit": "sh2", "key": "throw2:sh2"}
-		if frame >= 17 and frame <= 19:
-			return {"rect": SH22ATM_RECT, "label": "throw2 / sh22atm", "hit": "sh22", "key": "throw2:sh22"}
-
-	# Step36：招1 / U 的视觉闪电距离与命中判定对齐。
-	# 原版 SWF 的解决方式不是按“雷电图片”另写一套范围，而是在同一个 FighterMain 时间轴里放 zh1atm：
-	#   global 511/513/515/517 四组 zh1atm Matrix 逐段变长，和可见雷电同用 FighterMain 注册点/facing。
-	# 当前 Godot actions_game/skill1 导出帧中，真正可见的雷电从 frame 17 左右开始；
-	# 旧逻辑仍用 relative 5-12，导致“判定距离”和“看到的雷电距离”错位。
-	# 这里保留原版 ZH1ATM_RECT_A/B/C/D 的距离矩阵，只把激活帧映射到当前导出帧里的可见雷电阶段。
-	if action_name == "skill1":
-		if frame >= 17 and frame <= 18:
-			return {"rect": ZH1ATM_RECT_A, "label": "skill1 / zh1atm visual-phase A", "hit": "zh1", "key": "skill1:zh1"}
-		if frame >= 19 and frame <= 20:
-			return {"rect": ZH1ATM_RECT_B, "label": "skill1 / zh1atm visual-phase B", "hit": "zh1", "key": "skill1:zh1"}
-		if frame >= 21 and frame <= 24:
-			return {"rect": ZH1ATM_RECT_C, "label": "skill1 / zh1atm visual-phase C", "hit": "zh1", "key": "skill1:zh1"}
-		if frame >= 25 and frame <= 28:
-			return {"rect": ZH1ATM_RECT_D, "label": "skill1 / zh1atm visual-phase D", "hit": "zh1", "key": "skill1:zh1"}
-		if frame >= 29 and frame <= 30:
-			return {"rect": ZH1ATM_RECT_B, "label": "skill1 / zh1atm visual-phase shrink", "hit": "zh1", "key": "skill1:zh1"}
-
-	# 招2_CHK start=362，zh2atm global=362-367 -> relative 0-5。
-	if action_name == "skill2_check" and frame >= 0 and frame <= 5:
-		return {"rect": ZH2ATM_RECT, "label": "skill2_check / zh2atm", "hit": "zh2", "key": "skill2_check:zh2"}
-
-	# 砍技1_HA start=448，kj1atm global=458-460 -> relative 10-12。
-	if action_name == "attack_skill1_extra" and frame >= 10 and frame <= 12:
-		return {"rect": KJ1ATM_RECT, "label": "attack_skill1_extra / kj1atm", "hit": "kj1", "key": "attack_skill1_extra:kj1"}
-
-	# 砍技2_CHK start=597，kj21atm global=599-601 -> relative 2-4。
-	if action_name == "attack_skill2_check" and frame >= 2 and frame <= 4:
-		return {"rect": KJ21ATM_RECT, "label": "attack_skill2_check / kj21atm", "hit": "kj21", "key": "attack_skill2_check:kj21"}
-
-	# 砍技2_1 start=626，kj2atm global=636-638 -> relative 10-12。
-	if action_name == "attack_skill2_1" and frame >= 10 and frame <= 12:
-		return {"rect": KJ2ATM_RECT, "label": "attack_skill2_1 / kj2atm", "hit": "kj2", "key": "attack_skill2_1:kj2"}
-
-	return {}
+func check_summon_contact(summon: SummonedAttacker, is_p2_actor: bool) -> void:
+	if not summon.original_attacking: return
+	# GameMainLogicCtrler.checkHit runs on the 30 Hz animation pass only.
+	# Attackers are inserted on that pass, so their even ticks retain its phase.
+	if summon.spawn_tick != Engine.get_process_frames() and summon.ticks % 2 != 0:
+		return
+	var hit := get_character_attacker_hit_window(summon.fighter, summon.current_effect, summon.frame_index,summon.facing)
+	if hit.is_empty():
+		return
+	var rect := make_directed_rect(summon.position, hit.rect, summon.facing)
+	var body := get_p1_hurt_rect() if is_p2_actor else get_target_hurt_rect()
+	if not body.has_area() or not rect.intersects(body):
+		return
+	var target = p1 if is_p2_actor else p2
+	var hit_vo := get_hit_vo_for_attacker(summon.fighter, hit.hit)
+	var result: Dictionary = target.apply_original_hit(hit_vo, summon.facing, summon.position.x)
+	if result.get("result", "") in ["", "dead", "ignored"]:
+		return
+	if result.get("result") == "knock_fly":
+		target.force_original_hurttype1_knock_fly_if_needed(hit_vo, summon.facing)
+	summon.last_hit_key = hit.key
+	if is_p2_actor:
+		p2_last_hit_vo_id = hit.hit
+		p2_last_hit_action = summon.action
+	else:
+		p1_last_hit_vo_id = hit.hit
+		p1_last_hit_action = summon.action
+	settle_combat_hit(summon.fighter, target, hit_vo, result, body.intersection(rect), is_p2_actor, "attacker", summon.facing)
 
 
 func update_main_attack_box() -> bool:
 	if p1 == null:
 		return false
 
-	var data: Dictionary = get_character_attack_hit_window(get_fighter_character_id(p1, "aizen"), get_node_current_action_safe(p1), get_node_frame_index_safe(p1))
+	var data: Dictionary = p1.get_main_hit_window(get_node_current_action_safe(p1), get_node_frame_index_safe(p1))
 	if data.is_empty():
 		return false
 
@@ -4808,53 +4657,11 @@ func update_main_attack_box() -> bool:
 	return true
 
 
-func get_character_checker_rect_for_fighter(fighter: Variant, checker_name: String) -> Rect2:
-	if fighter == null:
-		return Rect2()
-	var id: String = get_fighter_character_id(fighter, "aizen")
-	if id == "aizen":
-		return Rect2()
-	if not character_attack_manifests.has(id):
-		load_character_attack_manifest(id)
-	var manifest: Dictionary = character_attack_manifests.get(id, {}) as Dictionary
-	var checkers: Dictionary = manifest.get("checkers", {}) as Dictionary
-	if not checkers.has(checker_name):
-		return Rect2()
-	var item: Dictionary = checkers.get(checker_name, {}) as Dictionary
-	var r: Array = item.get("rect", []) as Array
-	if r.size() < 4:
-		return Rect2()
-	return make_directed_rect(
-		(fighter as Node2D).position,
-		Rect2(Vector2(float(r[0]), float(r[1])), Vector2(float(r[2]), float(r[3]))),
-		int(fighter.get("facing"))
-	)
-
-
-func get_character_checker_owner_action(fighter: Variant, checker_name: String) -> String:
-	if fighter == null:
-		return ""
-	var id: String = get_fighter_character_id(fighter, "aizen")
-	if id == "aizen":
-		return ""
-	if not character_attack_manifests.has(id):
-		load_character_attack_manifest(id)
-	var manifest: Dictionary = character_attack_manifests.get(id, {}) as Dictionary
-	var checkers: Dictionary = manifest.get("checkers", {}) as Dictionary
-	if not checkers.has(checker_name):
-		return ""
-	var item: Dictionary = checkers.get(checker_name, {}) as Dictionary
-	return str(item.get("owner_action", ""))
-
-
-func get_hit_target_checker_rect(checker_name: String) -> Rect2:
-	var generic_rect: Rect2 = get_character_checker_rect_for_fighter(p1, checker_name)
-	if generic_rect.size != Vector2.ZERO:
-		return generic_rect
-	if checker_name == "kj2_chkm":
-		return make_directed_rect(get_node_ground_pos(p1, P1_START_POS), KJ2_CHKM_RECT, get_node_facing(p1))
-	if checker_name == "zh2_chkm":
-		return make_directed_rect(get_node_ground_pos(p1, P1_START_POS), ZH2_CHKM_RECT, get_node_facing(p1))
+func get_character_checker_rect_for_fighter(fighter: Variant, checker: String) -> Rect2:
+	var action: Dictionary = fighter.manifest.actions.get(fighter.current_action, {})
+	for span: Array in action.get("checker_frames", []):
+		if checker == span[2] and fighter.frame_index >= int(span[0]) and fighter.frame_index < int(span[1]):
+			return make_directed_rect(fighter.position, fighter.fighter_clip_rect(Rect2(span[3],span[4],span[5],span[6])), fighter.facing)
 	return Rect2()
 
 
@@ -4865,20 +4672,13 @@ func update_pending_hit_target_check() -> void:
 		return
 
 	# setHitTarget 只在对应原动作持续期间生效。
-	var expected_action: String = get_character_checker_owner_action(p1, pending_hit_target_checker)
-	if expected_action == "":
-		if pending_hit_target_checker == "kj2_chkm":
-			expected_action = "attack_skill2"
-		elif pending_hit_target_checker == "zh2_chkm":
-			expected_action = "skill2"
-
-	if expected_action != "" and get_node_current_action_safe(p1) != expected_action:
+	if p1.current_action != pending_hit_target_source_action:
 		pending_hit_target_enabled = false
 		pending_hit_target_checker = ""
 		pending_hit_target_action = ""
 		return
 
-	var checker_rect: Rect2 = get_hit_target_checker_rect(pending_hit_target_checker)
+	var checker_rect: Rect2 = get_character_checker_rect_for_fighter(p1, pending_hit_target_checker)
 	if checker_rect.size == Vector2.ZERO:
 		return
 
@@ -4886,7 +4686,7 @@ func update_pending_hit_target_check() -> void:
 		draw_original_attack_box(checker_rect, "CHECK " + pending_hit_target_checker + " -> " + pending_hit_target_action)
 
 	var hurt_rect: Rect2 = get_target_hurt_rect()
-	if not checker_rect.intersects(hurt_rect, true):
+	if not hurt_rect.has_area() or not checker_rect.intersects(hurt_rect):
 		return
 
 	print("原版 setHitTarget 命中：", pending_hit_target_checker, " -> ", pending_hit_target_action)
@@ -4894,6 +4694,9 @@ func update_pending_hit_target_check() -> void:
 	pending_hit_target_checker = ""
 	var next_action: String = pending_hit_target_action
 	pending_hit_target_action = ""
+	# FighterMcCtrler.renderHitTarget calls doAction, which clears velocity.
+	p1.velocity_x = 0.0
+	p1.velocity_y = 0.0
 	node_play_action_safe(p1, next_action)
 
 
@@ -4907,22 +4710,6 @@ func update_original_attack_box() -> void:
 
 	if active_original_hitbox == "main_attack":
 		clear_original_attack_box()
-		return
-
-	if active_original_hitbox != "bsmc" and active_original_hitbox != "zh3mc":
-		var attacker_frame: int = get_active_attacker_runtime_frame(false)
-		var data: Dictionary = get_character_attacker_hit_window(p1, active_original_hitbox, attacker_frame)
-		if data.is_empty():
-			var dur: int = get_character_attacker_duration(p1, active_original_hitbox)
-			if dur > 0 and attacker_frame > dur + 2:
-				active_original_hitbox = ""
-				clear_original_attack_box()
-			else:
-				hide_current_attack_box_for_empty_frame()
-			return
-		var local_rect: Rect2 = data.get("rect", Rect2())
-		var world_rect := make_directed_rect(active_attacker_original_origin, local_rect, active_attacker_facing)
-		set_current_attack_box(world_rect, str(data.get("label", active_original_hitbox)), str(data.get("hit", "")), str(data.get("key", active_original_hitbox)))
 		return
 
 	if p1_effect == null or not p1_effect.playing:
@@ -5069,12 +4856,18 @@ func get_node_in_air_safe(node) -> bool:
 	return false
 
 
+func can_original_defense_action(actor: Variant) -> bool:
+	return actor is ManifestFighter and actor.current_action == "defend" and not actor.original_defense_hitting and not actor.in_hitstun
+
+
 func node_can_ground_action_safe(node) -> bool:
 	return node != null and is_instance_valid(node) and node.has_method("can_ground_action") and as_bool(node.call("can_ground_action"))
 
 
 func node_play_action_safe(node, action_name: String) -> void:
 	if node != null and is_instance_valid(node) and node.has_method("play_action"):
+		if node.character_id in ["naruto_onetail","naruto_fourtail","sasuke_juin"] and action_name not in ["idle","walk","defend","land"]:
+			node.prepare_original_air_action()
 		node.call("play_action", action_name)
 
 
@@ -5093,15 +4886,11 @@ func get_node_ground_pos(node, fallback_pos: Vector2) -> Vector2:
 
 
 func get_p1_hurt_rect() -> Rect2:
-	var target_pos: Vector2 = get_node_ground_pos(p1, P1_START_POS)
-	var target_direct: int = get_node_facing(p1)
-	return make_directed_rect(target_pos, BDMN_DEFAULT_HURT_RECT, target_direct)
+	return get_original_fighter_body_rect(p1)
 
 
 func get_target_hurt_rect() -> Rect2:
-	var target_pos: Vector2 = get_node_ground_pos(p2, P2_START_POS)
-	var target_direct: int = get_node_facing(p2)
-	return make_directed_rect(target_pos, BDMN_DEFAULT_HURT_RECT, target_direct)
+	return get_original_fighter_body_rect(p2)
 
 
 func draw_p2_attack_box(rect: Rect2, label_text: String) -> void:
@@ -5120,44 +4909,26 @@ func draw_p2_attack_box(rect: Rect2, label_text: String) -> void:
 		p2_attack_debug_label.position = rect.position + Vector2(0, -20)
 
 
-func get_p2_hit_target_checker_rect(checker_name: String) -> Rect2:
-	var generic_rect: Rect2 = get_character_checker_rect_for_fighter(p2, checker_name)
-	if generic_rect.size != Vector2.ZERO:
-		return generic_rect
-	if checker_name == "kj2_chkm":
-		return make_directed_rect(get_node_ground_pos(p2, P2_START_POS), KJ2_CHKM_RECT, get_node_facing(p2))
-	if checker_name == "zh2_chkm":
-		return make_directed_rect(get_node_ground_pos(p2, P2_START_POS), ZH2_CHKM_RECT, get_node_facing(p2))
-	return Rect2()
-
-
 func update_p2_pending_hit_target_check() -> void:
 	if not p2_pending_hit_target_enabled:
 		return
 	if p1 == null or p2 == null:
 		return
 
-	var expected_action: String = get_character_checker_owner_action(p2, p2_pending_hit_target_checker)
-	if expected_action == "":
-		if p2_pending_hit_target_checker == "kj2_chkm":
-			expected_action = "attack_skill2"
-		elif p2_pending_hit_target_checker == "zh2_chkm":
-			expected_action = "skill2"
-
-	if expected_action != "" and get_node_current_action_safe(p2) != expected_action:
+	if p2.current_action != p2_pending_hit_target_source_action:
 		p2_pending_hit_target_enabled = false
 		p2_pending_hit_target_checker = ""
 		p2_pending_hit_target_action = ""
 		return
 
-	var checker_rect: Rect2 = get_p2_hit_target_checker_rect(p2_pending_hit_target_checker)
+	var checker_rect: Rect2 = get_character_checker_rect_for_fighter(p2, p2_pending_hit_target_checker)
 	if checker_rect.size == Vector2.ZERO:
 		return
 	if attack_debug_enabled:
 		draw_p2_attack_box(checker_rect, "P2 CHECK " + p2_pending_hit_target_checker + " -> " + p2_pending_hit_target_action)
 
 	var hurt_rect: Rect2 = get_p1_hurt_rect()
-	if not checker_rect.intersects(hurt_rect, true):
+	if not hurt_rect.has_area() or not checker_rect.intersects(hurt_rect):
 		return
 
 	print("原版 P2 setHitTarget 命中：", p2_pending_hit_target_checker, " -> ", p2_pending_hit_target_action)
@@ -5165,6 +4936,9 @@ func update_p2_pending_hit_target_check() -> void:
 	p2_pending_hit_target_checker = ""
 	var next_action: String = p2_pending_hit_target_action
 	p2_pending_hit_target_action = ""
+	# FighterMcCtrler.renderHitTarget calls doAction, which clears velocity.
+	p2.velocity_x = 0.0
+	p2.velocity_y = 0.0
 	node_play_action_safe(p2, next_action)
 
 
@@ -5176,14 +4950,13 @@ func set_p2_current_attack_key(key: String) -> void:
 
 func update_p2_test_attack_box() -> void:
 	# Step60：从原来“P2 debug atk1”升级为正式 P2 攻击检测。
-	# 判定矩形继续使用 Step43~57 已按 aizen mc_023.xml 校准的 get_main_attack_hit_window()。
 	if p2 == null or p1 == null or not p2.has_method("play_action"):
 		clear_p2_attack_box()
 		return
 
 	var action_name: String = str(p2.get("current_action"))
 	var frame: int = int(p2.get("frame_index"))
-	var data: Dictionary = get_character_attack_hit_window(get_fighter_character_id(p2, "aizen"), action_name, frame)
+	var data: Dictionary = p2.get_main_hit_window(action_name, frame)
 	var attack_rect: Rect2 = Rect2()
 	var label_text: String = ""
 	var hit_vo_id: String = ""
@@ -5215,20 +4988,7 @@ func update_p2_test_attack_box() -> void:
 		label_text = "P2 zh3mc / zh3atm"
 		hit_vo_id = "zh3"
 		attack_key = "p2:zh3mc:zh3"
-	elif p2_active_original_hitbox != "" and p2_active_original_hitbox != "main_attack" and p2_active_original_hitbox != "bsmc" and p2_active_original_hitbox != "zh3mc":
-		var attacker_frame: int = get_active_attacker_runtime_frame(true)
-		var attacker_data: Dictionary = get_character_attacker_hit_window(p2, p2_active_original_hitbox, attacker_frame)
-		if attacker_data.is_empty():
-			var dur: int = get_character_attacker_duration(p2, p2_active_original_hitbox)
-			if dur > 0 and attacker_frame > dur + 2:
-				p2_active_original_hitbox = ""
-				clear_p2_attack_box()
-			return
-		var local_rect: Rect2 = attacker_data.get("rect", Rect2())
-		attack_rect = make_directed_rect(p2_active_attacker_original_origin, local_rect, p2_active_attacker_facing)
-		label_text = "P2 " + str(attacker_data.get("label", p2_active_original_hitbox))
-		hit_vo_id = str(attacker_data.get("hit", ""))
-		attack_key = "p2:" + str(attacker_data.get("key", p2_active_original_hitbox))
+
 	else:
 		if p2_active_original_hitbox == "main_attack":
 			p2_active_original_hitbox = ""
@@ -5240,11 +5000,11 @@ func update_p2_test_attack_box() -> void:
 
 	set_p2_current_attack_key(attack_key)
 	draw_p2_attack_box(attack_rect, label_text + " -> HitVO:" + hit_vo_id)
-	if p2_test_attack_has_hit:
+	if not p1.is_allow_be_hit or (p2_active_original_hitbox != "main_attack" and p2_test_attack_has_hit):
 		return
 
 	var p1_hurt_rect: Rect2 = get_p1_hurt_rect()
-	if not attack_rect.intersects(p1_hurt_rect, true):
+	if not p1_hurt_rect.has_area() or not attack_rect.intersects(p1_hurt_rect):
 		return
 
 	var p2_hit_intersection: Rect2 = attack_rect.intersection(p1_hurt_rect)
@@ -5252,34 +5012,41 @@ func update_p2_test_attack_box() -> void:
 		p2_hit_intersection = attack_rect
 
 	var hit_vo: Dictionary = get_hit_vo_for_attacker(p2, hit_vo_id)
-	var hit_result: Dictionary = {}
-	if p1 != null and p1.has_method("apply_original_hit"):
-		hit_result = p1.apply_original_hit(hit_vo, get_node_facing(p2))
+	if p1 == null or not p1.has_method("apply_original_hit"):
+		return
+	var detached: bool = p2_active_original_hitbox in ["bsmc", "zh3mc"]
+	var source_x: float = p2_active_attacker_original_origin.x if detached else p2.position.x
+	var direction: int = p2_active_attacker_facing if detached else get_node_facing(p2)
+	if p2_active_original_hitbox == "main_attack" and not original_contact_tick(p2): return
+	var hit_result: Dictionary = p1.apply_original_hit(hit_vo, direction, source_x)
+	if hit_result.get("result", "") in ["", "dead", "ignored"]:
+		return
 	if str(hit_result.get("result", "")) == "knock_fly" and p1 != null and p1.has_method("force_original_hurttype1_knock_fly_if_needed"):
-		p1.call("force_original_hurttype1_knock_fly_if_needed", hit_vo, get_node_facing(p2))
-	if str(hit_result.get("result", "")) != "ignored":
-		p2_last_hit_vo_id = hit_vo_id
-		p2_last_hit_action = action_name
-		p2_test_attack_has_hit = true
+		p1.call("force_original_hurttype1_knock_fly_if_needed", hit_vo, direction)
+	p2_last_hit_vo_id = hit_vo_id
+	p2_last_hit_action = action_name
+	p2_test_attack_has_hit = true
 	if str(hit_result.get("result", "")) == "catch":
-		original_catch_target = p1
+		caught_targets[p2] = p1
 		if p1 != null and p1.has_method("set_original_caught_by_throw"):
 			p1.set_original_caught_by_throw(true)
-	after_p2_hit_target(hit_vo, hit_result, p2_hit_intersection)
+	var source: String = p2_active_original_hitbox if p2_active_original_hitbox != "" else "main_attack"
+	settle_combat_hit(p2, p1, hit_vo, hit_result, p2_hit_intersection, true, source, direction)
 
 
 func check_active_hit_target() -> void:
+	if active_original_hitbox == "main_attack" and not original_contact_tick(p1): return
 	if active_original_hitbox == "":
 		return
-	if active_attacker_has_hit:
+	if active_original_hitbox != "main_attack" and active_attacker_has_hit:
 		return
 	if current_attack_world_rect.size == Vector2.ZERO:
 		return
-	if p2 == null:
+	if p2 == null or not p2.is_allow_be_hit:
 		return
 
 	var hurt_rect := get_target_hurt_rect()
-	if not current_attack_world_rect.intersects(hurt_rect, true):
+	if not hurt_rect.has_area() or not current_attack_world_rect.intersects(hurt_rect):
 		return
 
 	# 原版 GameMainLogicCtrler.getHitObj():
@@ -5296,20 +5063,25 @@ func check_active_hit_target() -> void:
 
 	# 对应原版流程：body 可被打时才返回碰撞；如果 target 仍在 beHitGap 内，本帧应等同 body=null，
 	# 不锁死 active_attacker_has_hit，让持续攻击面下一帧继续检测。
-	var hit_result: Dictionary = {}
-	if p2 != null and p2.has_method("apply_original_hit"):
-		hit_result = p2.apply_original_hit(hit_vo, get_node_facing(p1))
+	if p2 == null or not p2.has_method("apply_original_hit"):
+		return
+	var detached: bool = active_original_hitbox in ["bsmc", "zh3mc"]
+	var source_x: float = active_attacker_original_origin.x if detached else p1.position.x
+	var direction: int = active_attacker_facing if detached else get_node_facing(p1)
+	var hit_result: Dictionary = p2.apply_original_hit(hit_vo, direction, source_x)
+	if hit_result.get("result", "") in ["", "dead", "ignored"]:
+		return
 	if str(hit_result.get("result", "")) == "knock_fly" and p2 != null and p2.has_method("force_original_hurttype1_knock_fly_if_needed"):
-		p2.call("force_original_hurttype1_knock_fly_if_needed", hit_vo, get_node_facing(p1))
-	if str(hit_result.get("result", "")) != "ignored":
-		p1_last_hit_vo_id = current_hit_vo_id
-		p1_last_hit_action = str(p1.get("current_action")) if p1 != null else ""
-		active_attacker_has_hit = true
+		p2.call("force_original_hurttype1_knock_fly_if_needed", hit_vo, direction)
+	p1_last_hit_vo_id = current_hit_vo_id
+	p1_last_hit_action = str(p1.get("current_action")) if p1 != null else ""
+	active_attacker_has_hit = true
 	if str(hit_result.get("result", "")) == "catch":
-		original_catch_target = p2
+		caught_targets[p1] = p2
 		if p2 != null and p2.has_method("set_original_caught_by_throw"):
 			p2.set_original_caught_by_throw(true)
-	after_p1_hit_target(hit_vo, hit_result, p1_hit_intersection)
+	var source: String = active_original_hitbox if active_original_hitbox != "" else "main_attack"
+	settle_combat_hit(p1, p2, hit_vo, hit_result, p1_hit_intersection, false, source, direction)
 
 
 func get_node_float_property(node, property_name: String, fallback: float) -> float:
@@ -5393,7 +5165,7 @@ func debug_fill_qi_energy() -> void:
 
 func is_bisha_hitvo(hit_vo: Dictionary) -> bool:
 	var hit_id: String = str(hit_vo.get("id", ""))
-	return hit_id in ["bs", "bs1", "sbs", "sbs1", "sbs2", "sbs3", "sbs4", "cbs", "cbs2", "kbs"]
+	return hit_id.contains("bs")
 
 
 func play_original_hit_sound_only(hit_vo: Dictionary) -> void:
@@ -5404,12 +5176,27 @@ func play_original_hit_sound_only(hit_vo: Dictionary) -> void:
 	if sound_id != "" and AudioManager != null and AudioManager.has_method("play_effect_sfx"):
 		AudioManager.call("play_effect_sfx", sound_id)
 
+func set_hit_stop_nodes(frozen: bool) -> void:
+	for node in [p1, p2, p1_effect, p2_effect]:
+		if node != null:
+			node.combat_frozen = frozen
+
+
+func begin_hit_stop(seconds: float) -> void:
+	if ko_finished or original_round_end_actions_applied:
+		return
+	var ticks := floori(seconds * ORIGINAL_GAME_RENDER_FPS)
+	if ticks > 1:
+		hit_stop_timer = ticks / ORIGINAL_GAME_RENDER_FPS
+		set_hit_stop_nodes(true)
+
+
 func apply_original_effect_vo_feedback(meta: Dictionary, _hit_vo: Dictionary = {}) -> void:
 	# 对照原版 EffectCtrl.doEffectVO：播放 EffectView 后统一处理 freeze / shake / shine。
 	# shake.pow 在 doHitEffect / doDefenseEffect 中转换为 y 轴震动；break_def 使用显式 x 轴震动。
 	var freeze_time: float = float(meta.get("freeze", 0.0))
 	if freeze_time > 0.0:
-		hit_stop_timer = maxf(hit_stop_timer, freeze_time)
+		begin_hit_stop(freeze_time)
 
 	var shake_time: float = float(meta.get("shake_time", 0.0))
 	var shake_x: float = float(meta.get("shake_x", 0.0))
@@ -5436,7 +5223,9 @@ func should_skip_common_hit_sprite_for_bisha(_hit_vo: Dictionary) -> bool:
 
 func get_original_attacker_qi_gain(hit_vo: Dictionary, hit_source: String) -> float:
 	var power: float = float(hit_vo.get("power", 0.0))
-	if hit_source == "bsmc" or hit_source == "zh3mc":
+	if is_bisha_hitvo(hit_vo) and hit_source != "assister":
+		return 0.0
+	if hit_source in ["attacker", "bsmc", "zh3mc"]:
 		# 原版 FighterAttacker.hit：owner.addQi(hitvo.power * QI_ADD_HIT_ATTACKER_RATE)，不走 15 点上限。
 		return power * QI_ADD_HIT_ATTACKER_RATE
 	if hit_source == "bullet":
@@ -5482,46 +5271,6 @@ func add_score_by_hit(hit_vo: Dictionary, current_hits: int) -> int:
 	return score
 
 
-func after_p1_hit_target(hit_vo: Dictionary, hit_result: Dictionary, original_hit_rect: Rect2 = Rect2()) -> void:
-	var result: String = str(hit_result.get("result", ""))
-	var hit_source: String = active_original_hitbox if active_original_hitbox != "" else "main_attack"
-	var feedback_rect: Rect2 = original_hit_rect
-	if feedback_rect.size == Vector2.ZERO:
-		feedback_rect = current_attack_world_rect
-	play_original_hit_feedback(hit_vo, feedback_rect, result, get_node_facing(p1), p2)
-	# 原版 GameMainLogicCtrler.checkHit：只要碰撞命中且目标 body 可被打，就先 target.beHit，再 attacker.hit。
-	# 因此防御/钢体/反击动作也会按 FighterMain.hit / FighterAttacker.hit / FighterMain.beHit 累计怒气；
-	# isAllowBeHit=false 时 body=null，不发生命中，所以 ignored 不加。
-	if result != "ignored":
-		add_qi_on_hit(p1, p2, hit_vo, hit_source)
-	if result == "dead" or result == "counter" or result == "defense" or result == "steel" or result == "ignored" or result == "catch":
-		return
-	p1_combo_count += 1
-	p1_combo_timer = COMBO_RESET_TIME
-	p2_combo_count = 0
-	p2_combo_timer = 0.0
-	p1_score += add_score_by_hit(hit_vo, p1_combo_count)
-
-
-func after_p2_hit_target(hit_vo: Dictionary, hit_result: Dictionary, original_hit_rect: Rect2 = Rect2()) -> void:
-	var result: String = str(hit_result.get("result", ""))
-	var p2_face: int = int(p2.get("facing")) if p2 != null else -1
-	var feedback_rect: Rect2 = original_hit_rect
-	if feedback_rect.size == Vector2.ZERO:
-		feedback_rect = current_attack_world_rect
-	play_original_hit_feedback(hit_vo, feedback_rect, result, p2_face, p1)
-	var hit_source: String = p2_active_original_hitbox if p2_active_original_hitbox != "" else "main_attack"
-	if result != "ignored":
-		add_qi_on_hit(p2, p1, hit_vo, hit_source)
-	if result == "dead" or result == "counter" or result == "defense" or result == "steel" or result == "ignored":
-		return
-	p2_combo_count += 1
-	p2_combo_timer = COMBO_RESET_TIME
-	p1_combo_count = 0
-	p1_combo_timer = 0.0
-	p2_score += add_score_by_hit(hit_vo, p2_combo_count)
-
-
 func play_original_hit_feedback(hit_vo: Dictionary, hit_rect: Rect2, result: String, facing: int, target_fighter = null) -> void:
 	if hit_rect.size == Vector2.ZERO:
 		hit_rect = Rect2(get_p2_original_effect_origin() - Vector2(20, 60), Vector2(40, 80))
@@ -5529,15 +5278,22 @@ func play_original_hit_feedback(hit_vo: Dictionary, hit_rect: Rect2, result: Str
 	var effect_hit_rect: Rect2 = get_original_swf_effect_hit_rect(hit_rect, hit_vo)
 	var hit_type: int = int(hit_vo.get("hitType", 0))
 
-	if result == "defense":
+	if result == "ignored":
+		return
+
+	if result in ["defense", "break_defense"]:
+		if target_fighter != null and int(target_fighter.manifest.get("defense_type", 0)) == 1:
+			if hit_type == 1: hit_type = 2
+			elif hit_type == 6: hit_type = 3
 		# 原版 doDefenseEffect -> EffectModel.getDefenseEffect(hitType, defenseType) -> doEffectVO。
 		# 这里按 EffectModel.as 的 defense_* freeze/shine/shake 完整补齐。
 		if common_effects != null:
-			common_effects.play_defense_effect(hit_vo, effect_hit_rect, facing)
+			common_effects.play_defense_effect(hit_type, effect_hit_rect, facing)
 		var def_meta: Dictionary = ORIGINAL_DEFENSE_EFFECT_META.get(hit_type, ORIGINAL_DEFENSE_EFFECT_META.get(5, {})) as Dictionary
 		apply_original_effect_vo_feedback(def_meta, hit_vo)
 		print("原版 doDefenseEffect: hitType=", hit_type, " rect=", hit_rect, " meta=", def_meta)
-		return
+		if result == "defense":
+			return
 
 	if result == "steel":
 		# 原版 doSteelHitEffect 使用 steel_hit_kan / steel_hit_qdj / steel_hit_mfdj，freeze=400，shine alpha=0.2，sound=snd_hit11。
@@ -5916,13 +5672,22 @@ func get_round_end_result_text() -> String:
 	return "Winner：P2"
 
 
+func play_result_music() -> void:
+	AudioManager.play_result_music()
+	await get_tree().create_timer(6.5).timeout
+	if round_end_menu_shown and AudioManager.current_music == "res://assets/bgm/win.mp3":
+		AudioManager.play_music("res://assets/bgm/winloop.mp3")
+
 func show_round_end_menu() -> void:
+	if round_end_menu_shown: return
 	if round_end_menu == null:
 		create_round_end_menu()
 	if round_end_menu == null:
 		return
 
 	round_end_menu_shown = true
+	if ko_winner_id != 0 and not ko_draw_game:
+		play_result_music()
 	hide_fight_hud_center_message()
 	if fight_hud != null:
 		fight_hud.visible = false
@@ -5965,7 +5730,7 @@ func hide_fight_hud_center_message() -> void:
 
 
 func force_hide_fight_hud_round_end_layers(node: Node) -> void:
-	if node == null:
+	if node == null or node.has_meta("keep_round_end_ui"):
 		return
 	var lower_name: String = node.name.to_lower()
 	var is_round_end_layer: bool = lower_name.find("winner") >= 0 or lower_name.find("ko") >= 0 or lower_name.find("draw") >= 0 or lower_name.find("timeover") >= 0 or lower_name.find("startko") >= 0 or lower_name.find("start_ko") >= 0 or lower_name.find("sequence") >= 0
@@ -6010,18 +5775,269 @@ func ensure_original_bisha_black_backfill() -> void:
 
 
 func begin_original_bisha_super_camera_focus(caster: Variant) -> void:
-	# 原版 EffectCtrl.bisha(isSuper=true)：GameStage.cameraFocusOne(target.getDisplay())。
-	# 这里 immediate=true 是为了在 HUD 层播放 XG_cbs 前完成 world_to_screen 换算；
-	# 否则 XG_cbs 会按旧双人镜头坐标生成，和原版特写位置不一致。
+	# The flare lives on the fighter layer and follows the native camera tween.
 	if caster == null:
 		return
 	if not is_instance_valid(caster):
 		return
-	original_camera_focus_one(caster, true)
 	original_bisha_super_camera_focus_active = true
+	original_camera_focus_one(caster)
 
 
-func begin_original_bisha_stage_mode(is_super: bool) -> void:
+const OriginalProjectile = preload("res://scripts/character/OriginalProjectile.gd")
+var original_projectiles: Array[Node2D] = []
+
+func handle_original_native_actor_call(fighter: Node2D, raw: Dictionary) -> bool:
+	if not raw.has("native_params"): return false
+	var method: String = raw.get("method", "")
+	if method not in ["fire","addAttacker"]: return false
+	var key: String = raw.args[0]
+	var data := get_character_attacker_data(fighter,key)
+	if data.is_empty(): return false
+	var template: Node2D = p1_effect if fighter == p1 else p2_effect
+	if method == "fire":
+		var projectile := OriginalProjectile.new()
+		game_layer.add_child(projectile)
+		projectile.spawn(self,fighter,template,key,raw.native_params,data)
+		original_projectiles.append(projectile)
+		return true
+	var summon := SummonedAttacker.new()
+	var target: Node2D = fighter.opponent
+	var params: Dictionary = raw.native_params
+	var matrix: Dictionary = data.instance_matrix
+	var registration: Array = fighter.manifest.clip_offset
+	var origin: Vector2 = fighter.position + Vector2(float(matrix.tx)*fighter.facing+float(registration[0]),float(matrix.ty)+float(registration[1]))
+	for axis in ["x","y"]:
+		var value: Variant = params.get(axis,{})
+		if value is Dictionary:
+			var index := 0 if axis == "x" else 1
+			if value.get("moveToTarget",false):
+				var offset: float = float(value.get("offset",0))*(fighter.facing if index==0 else 1)
+				var destination: float = target.position[index]+offset
+				var limits: Array = value.get("range",[])
+				if limits.size()==2: destination = clampf(destination, fighter.position[index]+float(limits[0]), fighter.position[index]+float(limits[1]))
+				origin[index] = destination
+	summon.target = target
+	summon.native_params = params
+	summon.native_scale_y = float(matrix.get("d",1.0))
+	summon.z_index = 20
+	game_layer.add_child(summon)
+	summon.spawn(template,fighter,key,origin,fighter.facing,GROUND_Y,ORIGINAL_FIGHTER_FOOT_OFFSET_Y)
+	summons.append(summon)
+	summon.check_contact.connect(check_summon_contact.bind(summon,fighter==p2))
+	summon.swing.connect(func(sound_id: String): play_original_timeline_asset_sound(sound_id,key,summon.frame_index))
+	summon.native_shine.connect(func(color: int): flash_shine(Color.hex(color*256+255),0.2))
+	return true
+
+func update_original_projectiles(delta: float) -> void:
+	for projectile in original_projectiles.duplicate():
+		projectile.advance(delta)
+		if not projectile.playing:
+			original_projectiles.erase(projectile)
+			projectile.queue_free()
+
+func check_original_projectile_contact(projectile: Node2D) -> void:
+	if not projectile.hit_enabled or not projectile.playing: return
+	var target: Node2D = projectile.target
+	var area: Rect2 = projectile.area()
+	var body := get_original_fighter_body_rect(target)
+	if target.is_allow_be_hit and area.intersects(body):
+		var vo := get_hit_vo_for_attacker(projectile.fighter,projectile.hit_id)
+		var result: Dictionary = target.apply_original_hit(vo,projectile.facing,projectile.position.x)
+		if result.get("result", "") not in ["", "dead", "ignored"]:
+			projectile.register_hit(target)
+			settle_combat_hit(projectile.fighter,target,vo,result,area.intersection(body),projectile.fighter==p2,"bullet",projectile.facing)
+	# A projectile remains a hittable game sprite. Keep clashes symmetric.
+	for other in original_projectiles:
+		if other == projectile or other.fighter == projectile.fighter or not other.hit_enabled: continue
+		if area.intersects(other.area()):
+			projectile.hit_points -= other.hit_points_max
+			other.hit_points -= projectile.hit_points_max
+			if projectile.hit_points <= 0: projectile.finish_hit()
+			if other.hit_points <= 0: other.finish_hit()
+	var hit: Dictionary = target.get_main_hit_window(target.current_action,target.frame_index)
+	if not hit.is_empty() and area.intersects(make_directed_rect(target.position,hit.rect,target.facing)):
+		projectile.hit_points -= float(get_hit_vo_for_attacker(target,hit.hit).get("power",0))
+		if projectile.hit_points <= 0: projectile.finish_hit()
+
+const ORIGINAL_GRANT_DEFAULTS := {"setSkill1":"砍技1","setDash":"瞬步","setJump":"跳","setZhao2":"招2","setZhao3":"招3","setBisha":"必杀","setBishaUP":"上必杀","setBishaSUPER":"超必杀"}
+func record_original_action_grant(fighter: Node2D, raw: Dictionary) -> void:
+	var method: String = raw.get("method", "")
+	if raw.get("object") != "mc_ctrler" or not ORIGINAL_GRANT_DEFAULTS.has(method): return
+	var args: Array = raw.get("args",[])
+	# Preserve native checkFrame(null) rejection; null does not clear an existing grant.
+	var action := map_original_label_to_action(str(args[0]) if not args.is_empty() else ORIGINAL_GRANT_DEFAULTS[method])
+	if not fighter.has_original_action(action): return
+	fighter.original_action_grants[method] = {"action":action,"qi":float(args[1]) if args.size()>1 else (300.0 if method=="setBishaSUPER" else 100.0)}
+
+func try_original_granted_action(fighter: Node2D, buffer: String) -> bool:
+	if fighter.in_hitstun or fighter.original_transforming: return false
+	if fighter.current_action in ["idle","walk","defend","jump","jump_mid","fall"]: return false
+	var second: bool = fighter == p2
+	var up: bool = p2_key_up_pressed() if second else Input.is_key_pressed(KEY_W)
+	var down: bool = p2_key_down_pressed() if second else Input.is_key_pressed(KEY_S)
+	var method := ""
+	match buffer:
+		"bisha": method = "setBishaSUPER" if down else ("setBishaUP" if up else "setBisha")
+		"skill": method = "setZhao2" if down else ("setZhao3" if up else "")
+		"attack": method = "setSkill1" if down else ""
+		"jump": method = "setJump" if not down else ""
+		"dash": method = "setDash"
+	if not fighter.original_action_grants.has(method): return false
+	var grant: Dictionary = fighter.original_action_grants[method]
+	if buffer == "bisha":
+		if fighter.qi < float(grant.qi): return false
+		fighter.qi -= float(grant.qi)
+	elif buffer == "dash":
+		var cost := 30.0 if fighter.in_air else 20.0
+		if not fighter.has_energy(cost,true): return false
+		fighter.use_energy(cost)
+	elif buffer == "jump":
+		fighter.action_locked = false
+		return fighter.start_jump()
+	if fighter.character_id in ["naruto_onetail","naruto_fourtail","sasuke_juin"]:
+		fighter.prepare_original_air_action()
+	fighter.velocity_x = 0.0
+	fighter.velocity_y = 0.0
+	fighter.damping_x = 0.0
+	fighter.play_action(grant.action)
+	return true
+
+func try_start_original_transformation(fighter: Node2D) -> bool:
+	if fighter.original_transforming or not fighter.is_alive or fighter.in_hitstun:
+		return false
+	if not fighter.has_original_action("transform") or not fighter.manifest.has("transform_target"):
+		return false
+	# Native setWankai is open in idle/air idle, defence, and the first attack's first two ticks.
+	var available: bool = fighter.current_action in ["idle","walk","jump","jump_mid","fall","defend"] or (fighter.current_action == "atk1" and fighter.frame_index < 2)
+	if not available or fighter.qi < 300.0: return false
+	fighter.qi -= 300.0
+	fighter.original_transforming = true
+	fighter.clear_original_timeline_states()
+	fighter.velocity_x = 0.0
+	fighter.velocity_y = 0.0
+	fighter.damping_x = 0.0
+	fighter.play_action("transform")
+	fighter.is_allow_be_hit = false
+	clear_p1_input_buffers() if fighter == p1 else clear_p2_input_buffers()
+	return true
+
+func handle_original_transformation_call(fighter: Node2D, raw: Dictionary) -> bool:
+	var method: String = str(raw.get("method", ""))
+	var args: Array = raw.get("args", [])
+	match method:
+		"startWanKai":
+			begin_original_bisha_super_camera_focus(fighter)
+			begin_original_bisha_stage_mode(true, fighter)
+			var target: Node2D = p2 if fighter == p1 else p1
+			bisha_effect.play_bisha(true, str(args[0]) if not args.is_empty() else "", fighter.position.x > target.position.x, fighter.position + Vector2(0, ORIGINAL_FIGHTER_FOOT_OFFSET_Y), camera_zoom)
+			return true
+		"addHpLosePercent":
+			fighter.hp = minf(fighter.hp_max, fighter.hp + (fighter.hp_max-fighter.hp)*float(args[0]))
+			return true
+		"doWanKai":
+			var next: String = fighter.manifest.get("transform_target", "")
+			var path := get_character_manifest_path(next)
+			if path.is_empty():
+				push_error("Missing original transformation: " + next)
+				return true
+			fighter.manifest_path = path
+			fighter.manifest_base_dir = path.get_base_dir()+"/"
+			fighter.load_manifest()
+			fighter.original_body_cached_frames.clear()
+			fighter.original_floor_contact = -1
+			var effect = p1_effect if fighter == p1 else p2_effect
+			effect.setup(get_character_effect_manifest_path(next))
+			fighter.play_action("intro")
+			return true
+		"endWanKai":
+			if fighter.original_transforming:
+				fighter.original_transforming = false
+				fighter.is_allow_be_hit = true
+				bisha_effect.end_bisha()
+				end_original_bisha_stage_mode(fighter)
+			return true
+	return false
+
+
+func try_start_original_ghost_step(fighter: Node2D, kind: int = 0) -> bool:
+	if not fighter.is_alive or fighter.in_hitstun or fighter.current_action.begins_with("super") or fighter.original_transforming:
+		return false
+	if fighter.qi < 60.0 or not fighter.has_energy(80.0, true):
+		return false
+	if kind == 0 and float(fighter.get_meta("ghost_step_cooldown", 0.0)) > 0.0:
+		return false
+	# renderFloorAction performs a normal dash before an upward ghost jump.
+	if kind == 1 and not fighter.in_air and fighter.can_ground_action() and fighter.has_energy(20.0, true):
+		fighter.use_energy(20.0)
+	if fighter.in_air:
+		fighter.update_physics(1.0 / ORIGINAL_GAME_RENDER_FPS)
+		fighter.update_horizontal_motion(1.0 / ORIGINAL_GAME_RENDER_FPS)
+	fighter.qi -= 60.0
+	fighter.use_energy(80.0)
+	fighter.energy = maxf(0.0, fighter.energy)
+	fighter.set_facing(1 if fighter.position.x <= fighter.opponent.position.x else -1)
+	fighter.jump_active = false
+	fighter.jump_delay_ticks = 0
+	fighter.clear_original_timeline_states()
+	fighter.play_action(["walk", "jump", "fall"][kind])
+	fighter.velocity_x = 0.0
+	fighter.velocity_y = [-0.0, -360.0, 450.0][kind]
+	fighter.damping_x = 0.0
+	fighter.flash_vertical_damping = 180.0 if kind == 1 else 0.0
+	fighter.original_animation_stopped = kind != 0
+	if kind == 1:
+		fighter.original_jump_times_left -= 1
+		fighter.in_air = true
+	fighter.is_cross = true
+	fighter.is_allow_be_hit = false
+	original_ghost_clocks[fighter] = {"time":0.0, "kind":kind}
+	if not is_instance_valid(original_ghost_caster): original_ghost_caster = fighter
+	clear_p1_input_buffers() if fighter == p1 else clear_p2_input_buffers()
+	begin_original_bisha_stage_mode(false,fighter)
+	AudioManager.play_sfx("res://assets/sfx/snd_ghost_jump.mp3")
+	return true
+
+func step_original_ghost_step(delta: float) -> void:
+	for fighter in original_ghost_clocks.keys():
+		if not is_instance_valid(fighter):
+			original_ghost_clocks.erase(fighter)
+			continue
+		var state: Dictionary = original_ghost_clocks[fighter]
+		state.time += delta
+		var kind: int = state.kind
+		var bottom: bool = kind == 2 and roundi(float(state.time)*60.0) % 2 == 0 and fighter.position.y > fighter.stage_bottom_y - 12.0
+		if float(state.time) + 0.000001 >= 0.4 or bottom:
+			original_ghost_clocks.erase(fighter)
+			var remaining: float = maxf(0.0, 0.4 - state.time)
+			fighter.set_meta("ghost_step_cooldown", remaining)
+			end_original_bisha_stage_mode(fighter)
+			fighter.movieclip_phase = 0.0
+			fighter.is_cross = false
+			fighter.is_allow_be_hit = true
+			fighter.original_animation_stopped = false
+			fighter.set_facing(1 if fighter.position.x <= fighter.opponent.position.x else -1)
+			fighter.play_action("fall" if kind != 0 else "idle")
+			if kind == 1:
+				fighter.flash_vertical_damping = absf(fighter.velocity_y) * 6.0
+				fighter.original_air_move_enabled = true
+			elif kind == 2:
+				fighter.update_native_physics(1.0 / ORIGINAL_GAME_RENDER_FPS)
+				fighter.original_external_motion_tick = Engine.get_process_frames()
+				fighter.velocity_y = 0.0
+				fighter.play_action("land" if bottom else "fall")
+				if not bottom: fighter.set_original_touch_floor_action("land")
+		else:
+			if kind == 0:
+				fighter.position.x += 8.0 * 30.0 * delta * fighter.facing
+			else:
+				fighter.position.y += fighter.velocity_y * delta
+				fighter.velocity_y = move_toward(fighter.velocity_y, 0.0, fighter.flash_vertical_damping * delta)
+			clamp_fighter_to_original_map_bounds(fighter)
+	original_ghost_caster = null if original_ghost_clocks.is_empty() else original_ghost_clocks.keys()[0]
+
+
+func begin_original_bisha_stage_mode(is_super: bool, caster: Node) -> void:
 	# 对齐 EffectCtrl.bisha(): _blackBack 放到底层、地图隐藏、超必杀 cameraFocusOne。
 	# 当前 Step50 不冻结 p1 时间轴，否则 bisha 自身的 end 事件不会继续触发。
 	ensure_original_bisha_black_backfill()
@@ -6030,9 +6046,22 @@ func begin_original_bisha_stage_mode(is_super: bool) -> void:
 		original_bisha_black_backfill.modulate.a = 1.0
 		original_bisha_black_backfill.color = Color(0, 0, 0, 1.0)
 
+	if caster not in cinematic_casters:
+		cinematic_casters.append(caster)
+	caster.set("cinematic_animation_only", true)
+	if caster in cinematic_frozen_nodes:
+		cinematic_frozen_nodes.erase(caster)
+		caster.set_process(true)
 	if original_bisha_stage_mode_active:
 		return
+	cinematic_begin_tick = Engine.get_process_frames()
 	original_bisha_stage_mode_active = true
+	cinematic_caster = caster
+	pending_action_keys.clear()
+	for node in [p1, p2, p1_effect, p2_effect, common_effects, shadow_effects]:
+		if node != caster and node != null and node.is_processing():
+			node.set_process(false)
+			cinematic_frozen_nodes.append(node)
 	original_bisha_saved_canvas_states.clear()
 
 	for node in collect_original_bisha_map_nodes():
@@ -6045,6 +6074,7 @@ func begin_original_bisha_stage_mode(is_super: bool) -> void:
 
 func collect_original_bisha_map_nodes() -> Array:
 	var nodes: Array = []
+	if map_stage != null: nodes.append_array(map_stage.get_canvas_items())
 	var bg_node: Node = get_node_or_null("XianshiOriginalBgStage")
 	if bg_node != null:
 		nodes.append(bg_node)
@@ -6079,7 +6109,51 @@ func save_and_hide_original_bisha_canvas_item(node: Variant) -> void:
 	item.visible = false
 
 
-func end_original_bisha_stage_mode() -> void:
+func end_original_bisha_stage_mode(caster: Node = null) -> void:
+	if caster != null and caster in cinematic_casters:
+		cinematic_casters.erase(caster)
+		cinematic_waiting_casters.append(caster)
+		caster.set("cinematic_animation_only", false)
+		if not cinematic_casters.is_empty():
+			# Other casters are still performing; this one waits in the paused game.
+			if caster.is_processing():
+				caster.set_process(false)
+				cinematic_frozen_nodes.append(caster)
+			cinematic_caster = cinematic_casters[0]
+			return
+	elif caster != null and not cinematic_casters.is_empty():
+		return
+	else:
+		cinematic_waiting_casters.append_array(cinematic_casters)
+		cinematic_casters.clear()
+	original_ghost_caster = null
+	original_ghost_clocks.clear()
+	contacts_pending = true
+	for finished_caster in cinematic_waiting_casters:
+		if is_instance_valid(finished_caster):
+			if cinematic_waiting_casters.size() > 1:
+				finished_caster.frame_timer = 0.0
+			else:
+				finished_caster.frame_timer += 1.0 / ORIGINAL_GAME_RENDER_FPS
+			finished_caster.set("cinematic_animation_only", false)
+	cinematic_waiting_casters.clear()
+	for node in cinematic_frozen_nodes:
+		if is_instance_valid(node):
+			node.set_process(true)
+			if caster in assists and node in [p1,p2] and node.original_last_process_tick != Engine.get_process_frames():
+				# A frame-2 assist can pause inside input, before the fighter's
+				# pending animation pass. Resume motion without duplicating that pass.
+				if node.movieclip_phase >= 1.0 / ORIGINAL_GAME_RENDER_FPS - 0.000001:
+					var step: float = get_original_slow_time_scale() / ORIGINAL_GAME_RENDER_FPS
+					node.update_physics(step)
+					node.update_horizontal_motion(step)
+					node.original_last_process_tick = Engine.get_process_frames()
+					node.published_position = node.position
+					node.sync_flash_display()
+				else:
+					node._process(1.0 / ORIGINAL_GAME_RENDER_FPS)
+	cinematic_frozen_nodes.clear()
+	cinematic_caster = null
 	if original_bisha_black_backfill != null and is_instance_valid(original_bisha_black_backfill):
 		original_bisha_black_backfill.visible = false
 		original_bisha_black_backfill.modulate.a = 0.0
@@ -6151,6 +6225,12 @@ func _on_round_end_main_menu_pressed() -> void:
 
 
 func force_clear_action_effects_after_round_end() -> void:
+	for projectile in original_projectiles:
+		projectile.queue_free()
+	original_projectiles.clear()
+	for summon in summons:
+		summon.queue_free()
+	summons.clear()
 	# Step42：KO 结算后停止普通 attacker/effect 层。
 	# 黑底问题的主因已确认是 win/lose 动作 PNG 中误烘焙的黑色背景层，
 	# 但这里仍兜底关闭 bsmc / zh3mc 等未播放完的特效，避免结算菜单后残留旧技能帧。
@@ -6234,7 +6314,7 @@ func apply_original_round_end_actions(reason: String) -> void:
 		# Step70：把最后一击 HitVO 也传入 ManifestFighter，避免 Godot 侧 KO 检测晚一帧时丢失原版 hitx/hity/hurtType。
 		var ko_attacker_facing: int = get_node_facing(winner) if winner != null else (1 if ko_winner_id == 1 else -1)
 		var last_hit_id: String = p1_last_hit_vo_id if ko_winner_id == 1 else p2_last_hit_vo_id
-		var last_hit_vo: Dictionary = AIZEN_HIT_VO.get(last_hit_id, {})
+		var last_hit_vo: Dictionary = get_hit_vo_for_attacker(winner, last_hit_id)
 		if loser.has_method("play_original_round_end_loser_down"):
 			loser.call("play_original_round_end_loser_down", ko_attacker_facing, last_hit_vo)
 		elif loser.has_method("play_action"):
@@ -6267,6 +6347,7 @@ func check_ko_state() -> void:
 	if p1_hp_now > 0.0 and p2_hp_now > 0.0:
 		return
 	ko_finished = true
+	for assist in assists: assist.reset()
 	original_round_end_actions_applied = false
 	fight_input_lock_timer = maxf(fight_input_lock_timer, KO_PRE_DELAY_TIME + KO_ANIM_TIME)
 	ko_timeover = false
@@ -6530,15 +6611,16 @@ func is_original_world_position_locked(node) -> bool:
 
 
 func get_original_fighter_body_rect(node: Variant) -> Rect2:
-	# 原版 FighterCtrler.getBodyArea() 来自当前帧名为 bdmn 的显示对象；
-	# Aizen 当前 bdmn 采用 BDMN_DEFAULT_HURT_RECT 这一套矩形。
-	if node == null or not is_instance_valid(node):
+	if not is_instance_valid(node) or not node is Node2D:
 		return Rect2()
-	if not (node is Node2D):
+	var local_rect := BDMN_DEFAULT_HURT_RECT
+	if node is ManifestFighter:
+		local_rect = node.get_local_body_rect(local_rect)
+	if not local_rect.has_area():
 		return Rect2()
-	var ground_pos: Vector2 = get_node_ground_pos(node, Vector2.ZERO)
-	var direct: int = get_node_facing(node)
-	return make_directed_rect(ground_pos, BDMN_DEFAULT_HURT_RECT, direct)
+	var body := make_directed_rect(node.position, local_rect, get_node_facing(node))
+	node.set_meta("original_optical_area",body)
+	return body
 
 
 func original_move_fighter_x(node: Variant, dx: float) -> void:
@@ -6582,10 +6664,11 @@ func resolve_original_cross_collision() -> void:
 
 	var n1 := p1 as Node2D
 	var n2 := p2 as Node2D
-	var vec_a: float = get_original_node_vec_x(p1) / ORIGINAL_GAME_RENDER_FPS
-	var vec_b: float = get_original_node_vec_x(p2) / ORIGINAL_GAME_RENDER_FPS
+	var vec_a: float = get_original_node_vec_x(p1) / ORIGINAL_GAME_RENDER_FPS * get_original_slow_time_scale()
+	var vec_b: float = get_original_node_vec_x(p2) / ORIGINAL_GAME_RENDER_FPS * get_original_slow_time_scale()
 
-	var base_speed: float = 5.0 * ORIGINAL_SPEED_PLUS_DEFAULT
+	# checkBodyHit passes 5*SPEED_PLUS to BaseGameSprite.move, which applies SPEED_PLUS again.
+	var base_speed: float = 5.0 * pow(ORIGINAL_SPEED_PLUS_DEFAULT * get_original_slow_time_scale(),2)
 	var over_vec: Dictionary = {}
 
 	if n1.position.x < n2.position.x:
@@ -6647,11 +6730,6 @@ func get_original_body_push_vec(vec: float) -> Dictionary:
 	return {"A": vec_a, "B": vec_b}
 
 
-func get_original_catch_body_rect(node) -> Rect2:
-	var pos: Vector2 = get_node_ground_pos(node, Vector2.ZERO)
-	return Rect2(Vector2(pos.x - ORIGINAL_CATCH_BODY_WIDTH * 0.5, pos.y - ORIGINAL_CATCH_BODY_HEIGHT), Vector2(ORIGINAL_CATCH_BODY_WIDTH, ORIGINAL_CATCH_BODY_HEIGHT))
-
-
 func is_original_target_hurt_ing(target) -> bool:
 	if target == null:
 		return false
@@ -6665,71 +6743,38 @@ func is_original_target_hurt_ing(target) -> bool:
 	return false
 
 
-func is_original_true_catch_direction() -> bool:
-	if p1 == null or p2 == null:
+func can_start_catch(actor: Variant, target: Variant, left: bool, right: bool) -> bool:
+	if left == right:
 		return false
-	var self_left_of_target: bool = get_node_ground_pos(p1, P1_START_POS).x < get_node_ground_pos(p2, P2_START_POS).x
-	var move_right: bool = Input.is_key_pressed(KEY_D)
-	var move_left: bool = Input.is_key_pressed(KEY_A)
-	return (move_right and self_left_of_target and get_node_facing(p1) == 1) or (move_left and (not self_left_of_target) and get_node_facing(p1) == -1)
-
-
-func allow_original_catch() -> bool:
-	# 对齐 FighterMcCtrler.allowCatch()：目标不能处于 HURT_ING；body 贴边 disX < 2；脚底 y 差 < 1；方向必须朝向目标。
-	if p1 == null or p2 == null:
+	if not node_can_ground_action_safe(actor) or not target is ManifestFighter:
 		return false
-	if is_original_target_hurt_ing(p2):
+	if is_original_target_hurt_ing(target):
 		return false
-	if not is_original_true_catch_direction():
+	var facing_dir := get_node_facing(actor)
+	var to_right: bool = actor.position.x < target.position.x
+	if not (right and to_right and facing_dir == 1 or left and not to_right and facing_dir == -1):
 		return false
-
-	var self_body: Rect2 = get_original_catch_body_rect(p1)
-	var target_body: Rect2 = get_original_catch_body_rect(p2)
-	var dis_x: float = 0.0
-	if self_body.position.x < target_body.position.x:
-		if get_node_facing(p1) < 0:
-			return false
-		dis_x = target_body.position.x - (self_body.position.x + self_body.size.x)
-	else:
-		if get_node_facing(p1) > 0:
-			return false
-		dis_x = self_body.position.x - (target_body.position.x + target_body.size.x)
-	var dis_y: float = absf(get_node_ground_pos(p1, P1_START_POS).y - get_node_ground_pos(p2, P2_START_POS).y)
-	return dis_x < ORIGINAL_CATCH_MAX_GAP_X and dis_y < ORIGINAL_CATCH_MAX_GAP_Y
-
-
-func try_original_catch_input(action_name: String, catch_name: String) -> bool:
-	if p1 == null or p2 == null:
+	var source := get_original_fighter_body_rect(actor)
+	var dest := get_original_fighter_body_rect(target)
+	if not source.has_area() or not dest.has_area():
 		return false
-	if not is_original_true_catch_direction():
+	if (source.position.x < dest.position.x) != (facing_dir == 1):
 		return false
-	if not allow_original_catch():
-		return false
-	start_original_catch_action(action_name, catch_name)
-	return true
+	var gap := dest.position.x - source.end.x if facing_dir == 1 else source.position.x - dest.end.x
+	return gap < ORIGINAL_CATCH_MAX_GAP_X and absf(actor.position.y - target.position.y) < ORIGINAL_CATCH_MAX_GAP_Y
 
 
-func start_original_catch_action(action_name: String, catch_name: String) -> void:
-	# FighterMcCtrler.doCatch(action)：allowCatch() 通过后 doAction(action)，actionState=SKILL_ING。
-	original_catch_target = p2
-	if p1.has_method("set_facing"):
-		node_set_facing_safe(p1, 1 if get_node_ground_pos(p2, P2_START_POS).x >= get_node_ground_pos(p1, P1_START_POS).x else -1)
-	node_play_action_safe(p1, action_name)
-	print("原版 doCatch 触发：", catch_name, " -> ", action_name, " target=", p2, " p1=", get_node_ground_pos(p1, P1_START_POS), " p2=", get_node_ground_pos(p2, P2_START_POS))
+func clear_original_catch_target(actor: Variant) -> void:
+	var target: Variant = caught_targets.get(actor)
+	if is_instance_valid(target) and target.has_method("set_original_caught_by_throw"):
+		target.set_original_caught_by_throw(false)
+	caught_targets.erase(actor)
 
-
-func clear_original_catch_target(reason: String = "") -> void:
-	if original_catch_target == null:
-		return
-	if is_instance_valid(original_catch_target) and original_catch_target.has_method("set_original_caught_by_throw"):
-		original_catch_target.set_original_caught_by_throw(false)
-	original_catch_target = null
-	print("原版 catch target 清理 reason=", reason)
 
 func play_character_timeline_sound(fighter: Variant, semantic: Dictionary, action_name: String, relative_frame: int) -> void:
 	var char_id: String = get_fighter_character_id(fighter, "aizen")
 	var sound_id: String = str(semantic.get("sound_id", ""))
-	if sound_id == "":
+	if sound_id == "" and str(semantic.get("sound_path", "")) == "":
 		return
 
 	# Step118：优先使用 manifest 中从原版 DOMSoundItem 推出的 sound_path。
@@ -6765,6 +6810,7 @@ func play_original_timeline_asset_sound(sound_id: String, action_name: String, r
 
 
 func play_original_walk_sound(action_name: String, relative_frame: int) -> void:
+	if is_instance_valid(original_ghost_caster): return
 	# FighterEffectCtrler.walk():
 	#   非 ghostStep 时 playAssetSoundRandom("se_step1","se_step2","se_step3")
 	var idx: int = 1 + int(randi() % 3)
@@ -6799,6 +6845,7 @@ func start_original_slow_down(rate: float, time_sec: float) -> void:
 	original_slow_rate = safe_rate
 	original_slow_has_auto_resume = time_sec > 0.0
 	original_slow_time_left = maxf(0.0, time_sec)
+	reset_original_animation_phase()
 	apply_original_slow_runtime()
 
 
@@ -6809,7 +6856,16 @@ func resume_original_slow_down() -> void:
 	original_slow_rate = 1.0
 	original_slow_time_left = 0.0
 	original_slow_has_auto_resume = false
+	reset_original_animation_phase()
 	apply_original_slow_runtime()
+
+
+func reset_original_animation_phase() -> void:
+	# GameCtrler.setAnimateFPS resets its integer animation counter on slow/resume.
+	for fighter in [p1,p2]:
+		if is_instance_valid(fighter):
+			fighter.frame_timer = 0.0
+			fighter.movieclip_phase = 0.0
 
 
 func update_original_slow_down(delta: float) -> void:
@@ -6819,7 +6875,7 @@ func update_original_slow_down(delta: float) -> void:
 	if not original_slow_has_auto_resume:
 		return
 	original_slow_time_left -= delta
-	if original_slow_time_left <= 0.0:
+	if original_slow_time_left <= 0.000001:
 		resume_original_slow_down()
 
 
@@ -7057,46 +7113,19 @@ func handle_original_movement_event_for_fighter(fighter: Variant, action_name: S
 			var vy: float = _original_args_number(args, 1, 0.0) * 30.0
 			_apply_original_velocity_for_fighter(fighter, vx, vy)
 		"movePercent":
-			var vx_percent: float = move_speed * _original_args_number(args, 0, 0.0) * float(get_node_facing(fighter))
-			var vy_percent: float = move_speed * _original_args_number(args, 1, 0.0)
+			var vx_percent: float = fighter.move_speed * _original_args_number(args, 0, 0.0) * float(get_node_facing(fighter))
+			var vy_percent: float = fighter.move_speed * _original_args_number(args, 1, 0.0)
 			_apply_original_velocity_for_fighter(fighter, vx_percent, vy_percent)
 		"damping":
-			var damping_x: float = absf(_original_args_number(args, 0, 0.0)) * 30.0 * 30.0
+			var damping_x: float = absf(_original_args_number(args, 0, 0.0)) * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 			_apply_original_damping_for_fighter(fighter, damping_x)
+			fighter.flash_vertical_damping = absf(_original_args_number(args, 1, 0.0)) * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 		"dampingPercent":
-			var damping_percent_x: float = absf(move_speed * _original_args_number(args, 0, 0.0)) * 30.0
+			var damping_percent_x: float = absf(fighter.move_speed * _original_args_number(args, 0, 0.0)) * ORIGINAL_GAME_RENDER_FPS
 			_apply_original_damping_for_fighter(fighter, damping_percent_x)
+			fighter.flash_vertical_damping = absf(fighter.move_speed * _original_args_number(args, 1, 0.0)) * ORIGINAL_GAME_RENDER_FPS
 		_:
 			print("原版 movement 事件暂未接入 actor generic action=", action_name, " frame=", relative_frame, " data=", semantic)
-
-
-func handle_original_movement_event(action_name: String, relative_frame: int, semantic: Dictionary) -> void:
-	var method_name: String = str(semantic.get("method", ""))
-	var args: Array = semantic.get("args", []) as Array
-	match method_name:
-		"move":
-			# FighterMcCtrler.move(x,y)：x *= direct；setVelocity(x,y)。原版 velocity 是按帧推进，Godot 这里换算成每秒。
-			var vx: float = _original_args_number(args, 0, 0.0) * float(get_node_facing(p1)) * 30.0
-			var vy: float = _original_args_number(args, 1, 0.0) * 30.0
-			_apply_original_velocity(vx, vy)
-			print("原版 move 触发 action=", action_name, " frame=", relative_frame, " velocity=", Vector2(vx, vy))
-		"movePercent":
-			# movePercent(x,y)：move(fighter.speed*x, fighter.speed*y)。当前 Godot 的 fighter.speed 等价使用 move_speed。
-			var vx_percent: float = move_speed * _original_args_number(args, 0, 0.0) * float(get_node_facing(p1))
-			var vy_percent: float = move_speed * _original_args_number(args, 1, 0.0)
-			_apply_original_velocity(vx_percent, vy_percent)
-			print("原版 movePercent 触发 action=", action_name, " frame=", relative_frame, " velocity=", Vector2(vx_percent, vy_percent))
-		"damping":
-			# FighterMcCtrler.damping(x,y)：当前 ManifestFighter 只实现水平阻尼；y 阻尼暂不冒充。
-			var damping_x: float = absf(_original_args_number(args, 0, 0.0)) * 30.0 * 30.0
-			_apply_original_damping(damping_x)
-			print("原版 damping 触发 action=", action_name, " frame=", relative_frame, " damping_x=", damping_x)
-		"dampingPercent":
-			var damping_percent_x: float = absf(move_speed * _original_args_number(args, 0, 0.0)) * 30.0
-			_apply_original_damping(damping_percent_x)
-			print("原版 dampingPercent 触发 action=", action_name, " frame=", relative_frame, " damping_x=", damping_percent_x)
-		_:
-			print("原版 movement 事件暂未接入 action=", action_name, " frame=", relative_frame, " data=", semantic)
 
 
 func handle_original_dash_or_stop_event_for_fighter(fighter: Variant, action_name: String, relative_frame: int, semantic: Dictionary) -> void:
@@ -7106,7 +7135,7 @@ func handle_original_dash_or_stop_event_for_fighter(fighter: Variant, action_nam
 		"dash":
 			var speed_plus: float = _original_args_number(args, 0, 3.0)
 			if fighter != null and fighter.has_method("apply_original_dash_motion"):
-				fighter.apply_original_dash_motion(speed_plus, move_speed)
+				fighter.apply_original_dash_motion(speed_plus)
 		"dashStop":
 			var lose_percent: float = _original_args_number(args, 0, 0.5)
 			if fighter != null and fighter.has_method("apply_original_dash_stop"):
@@ -7116,28 +7145,6 @@ func handle_original_dash_or_stop_event_for_fighter(fighter: Variant, action_nam
 				fighter.stop_original_motion()
 		_:
 			print("原版 dash_or_stop 事件暂未接入 actor generic action=", action_name, " frame=", relative_frame, " data=", semantic)
-
-
-func handle_original_dash_or_stop_event(action_name: String, relative_frame: int, semantic: Dictionary) -> void:
-	var method_name: String = str(semantic.get("method", ""))
-	var args: Array = semantic.get("args", []) as Array
-	match method_name:
-		"dash":
-			var speed_plus: float = _original_args_number(args, 0, 3.0)
-			if p1 != null and p1.has_method("apply_original_dash_motion"):
-				p1.apply_original_dash_motion(speed_plus, move_speed)
-			print("原版 mc_ctrler.dash 触发 action=", action_name, " frame=", relative_frame, " speedPlus=", speed_plus)
-		"dashStop":
-			var lose_percent: float = _original_args_number(args, 0, 0.5)
-			if p1 != null and p1.has_method("apply_original_dash_stop"):
-				p1.apply_original_dash_stop(lose_percent)
-			print("原版 mc_ctrler.dashStop 触发 action=", action_name, " frame=", relative_frame, " losePercent=", lose_percent)
-		"stopMove":
-			if p1 != null and p1.has_method("stop_original_motion"):
-				p1.stop_original_motion()
-			print("原版 stopMove 触发 action=", action_name, " frame=", relative_frame)
-		_:
-			print("原版 dash_or_stop 事件暂未接入 action=", action_name, " frame=", relative_frame, " data=", semantic)
 
 
 func _apply_original_velocity_for_fighter(fighter: Variant, vx: float, vy: float) -> void:
@@ -7152,21 +7159,6 @@ func _apply_original_damping_for_fighter(fighter: Variant, damping_x: float) -> 
 		return
 	if fighter.has_method("set_original_damping"):
 		fighter.set_original_damping(damping_x)
-
-
-func _apply_original_velocity(vx: float, vy: float) -> void:
-	if p1 == null:
-		return
-	if p1.has_method("set_original_velocity"):
-		p1.set_original_velocity(vx, vy)
-
-
-func _apply_original_damping(damping_x: float) -> void:
-	if p1 == null:
-		return
-	if p1.has_method("set_original_damping"):
-		p1.set_original_damping(damping_x)
-
 
 
 func get_original_swf_effect_origin(node: Variant, fallback_pos: Vector2) -> Vector2:
@@ -7206,15 +7198,8 @@ func get_p2_target_original_effect_origin() -> Vector2:
 	return get_p1_original_effect_origin()
 
 
-func get_original_swf_effect_hit_rect(hit_rect: Rect2, hit_vo: Dictionary = {}) -> Rect2:
-	# 只修正视觉特效高度；不改变 current_attack_world_rect / 碰撞判定。
-	# 原版 EffectCtrl.doHitEffect(hitvo, hitRect) 的落点是 hitRect.center；
-	# 这里根据 HitVO id 选择显示层注册点修正，避免 J/连续J 刀击特效压到脚边。
-	var y_correction: float = ORIGINAL_HIT_EFFECT_VISUAL_Y_CORRECTION
-	var hit_id: String = str(hit_vo.get("id", ""))
-	if hit_id in ORIGINAL_AIZEN_J_HIT_IDS:
-		y_correction = ORIGINAL_AIZEN_J_HIT_EFFECT_VISUAL_Y_CORRECTION
-	return Rect2(hit_rect.position + Vector2(0.0, y_correction), hit_rect.size)
+func get_original_swf_effect_hit_rect(hit_rect: Rect2, _hit_vo: Dictionary = {}) -> Rect2:
+	return Rect2(hit_rect.position + Vector2(0.0, ORIGINAL_FIGHTER_FOOT_OFFSET_Y), hit_rect.size)
 
 
 func play_p1_effect(effect_name: String, offset: Vector2, effect_scale: float = 1.0) -> void:
@@ -7240,7 +7225,6 @@ func _reset_active_attacker_state() -> void:
 	active_attacker_offset = Vector2.ZERO
 	active_attacker_original_origin = Vector2.ZERO
 	active_attacker_facing = 1
-	active_attacker_start_ms = 0
 	active_attacker_has_hit = false
 
 
@@ -7303,7 +7287,7 @@ func play_p1_attacker_at_self(effect_name: String, self_offset: Vector2, effect_
 	active_attacker_facing = get_node_facing(p1)
 	active_attacker_has_hit = false
 
-	p1_effect.play_effect(effect_name, active_attacker_original_origin + self_offset, active_attacker_facing, effect_scale, true)
+	p1_effect.play_effect(effect_name, active_attacker_original_origin, active_attacker_facing, effect_scale, true)
 
 
 func get_p2_target_ground_pos() -> Vector2:
@@ -7317,7 +7301,6 @@ func _reset_p2_active_attacker_state() -> void:
 	p2_active_attacker_offset = Vector2.ZERO
 	p2_active_attacker_original_origin = Vector2.ZERO
 	p2_active_attacker_facing = -1
-	p2_active_attacker_start_ms = 0
 	p2_test_attack_has_hit = false
 	p2_test_attack_key = ""
 
@@ -7349,7 +7332,7 @@ func play_p2_attacker_at_self(effect_name: String, self_offset: Vector2, effect_
 	p2_active_attacker_original_origin = align_original_skill_effect_height(effect_name, caster_origin + self_offset, caster_origin, self_offset)
 	p2_active_attacker_facing = get_node_facing(p2)
 	p2_test_attack_has_hit = false
-	p2_effect.play_effect(effect_name, p2_active_attacker_original_origin + self_offset, p2_active_attacker_facing, effect_scale, true)
+	p2_effect.play_effect(effect_name, p2_active_attacker_original_origin, p2_active_attacker_facing, effect_scale, true)
 
 
 func update_p2_attacker_follow_target() -> void:
@@ -7384,3 +7367,7 @@ func update_attacker_follow_target() -> void:
 	var target_origin: Vector2 = get_p1_target_original_effect_origin()
 	active_attacker_original_origin = align_original_skill_effect_height(active_attacker_effect_name, target_origin + active_attacker_offset, target_origin, active_attacker_offset)
 	p1_effect.position = _attacker_visual_position_from_origin()
+
+func original_contact_tick(fighter: Node2D) -> bool:
+	# Main sprites move at 60 Hz; GameMainLogic checks attacks at 30 Hz only.
+	return fighter.original_root_animation_stepped or (fighter.original_animation_stopped and fighter.movieclip_phase < 0.000001)

@@ -1,0 +1,1146 @@
+{
+  "effects": {
+    "background": {
+      "frames": [
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/21250dc4a0bde2335691c0d3169d25dd.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png",
+        "pixels/fb1a734f629b900dda5f405f5eca5ee1.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          400,
+          300,
+          1
+        ],
+        "1": [
+          400,
+          300,
+          1
+        ],
+        "2": [
+          400,
+          300,
+          1
+        ],
+        "3": [
+          400,
+          300,
+          1
+        ],
+        "4": [
+          400,
+          300,
+          1
+        ],
+        "5": [
+          400,
+          300,
+          1
+        ],
+        "6": [
+          400,
+          300,
+          1
+        ],
+        "7": [
+          400,
+          300,
+          1
+        ],
+        "8": [
+          400,
+          300,
+          1
+        ],
+        "9": [
+          400,
+          300,
+          1
+        ],
+        "10": [
+          400,
+          300,
+          1
+        ],
+        "11": [
+          400,
+          300,
+          1
+        ],
+        "12": [
+          400,
+          300,
+          1
+        ],
+        "13": [
+          400,
+          300,
+          1
+        ],
+        "14": [
+          400,
+          300,
+          1
+        ],
+        "15": [
+          400,
+          300,
+          1
+        ],
+        "16": [
+          400,
+          300,
+          1
+        ],
+        "17": [
+          400,
+          300,
+          1
+        ],
+        "18": [
+          400,
+          300,
+          1
+        ],
+        "19": [
+          400,
+          300,
+          1
+        ],
+        "20": [
+          400,
+          300,
+          1
+        ],
+        "21": [
+          400,
+          300,
+          1
+        ],
+        "22": [
+          400,
+          300,
+          1
+        ],
+        "23": [
+          400,
+          300,
+          1
+        ],
+        "24": [
+          400,
+          300,
+          1
+        ],
+        "25": [
+          400,
+          300,
+          1
+        ],
+        "26": [
+          400,
+          300,
+          1
+        ],
+        "27": [
+          400,
+          300,
+          1
+        ],
+        "28": [
+          400,
+          300,
+          1
+        ],
+        "29": [
+          400,
+          300,
+          1
+        ]
+      },
+      "fps": 30,
+      "loop": true
+    },
+    "tile": {
+      "frames": [
+        "pixels/b7a5fc2681959bb532f59e615fb5af38.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          26,
+          25,
+          1
+        ]
+      },
+      "fps": 30,
+      "loop": false
+    },
+    "selected_p1": {
+      "frames": [
+        "pixels/ae8475051e2292429242d87795e418bd.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          126.5,
+          35,
+          1
+        ]
+      },
+      "fps": 30,
+      "loop": false
+    },
+    "selected_p2": {
+      "frames": [
+        "pixels/ba0f56da8d56120e672c531c6f8b5421.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          126.5,
+          35,
+          1
+        ]
+      },
+      "fps": 30,
+      "loop": false
+    },
+    "cursor_p1": {
+      "frames": [
+        "pixels/95fe361cd99342226b2a2f203829d10a.png",
+        "pixels/95fe361cd99342226b2a2f203829d10a.png",
+        "pixels/95fe361cd99342226b2a2f203829d10a.png",
+        "pixels/95fe361cd99342226b2a2f203829d10a.png",
+        "pixels/95fe361cd99342226b2a2f203829d10a.png",
+        "pixels/5f78c7ef2797e88676a01fd69814e926.png",
+        "pixels/7378ffcbd80adc5911dff5e60a9afe09.png",
+        "pixels/3f2833f5530a5ac4797953100434e603.png",
+        "pixels/bcf2e4dcd4d53132793f160bf7138fd2.png",
+        "pixels/ba59d32f797a93be0afa30747c88a778.png",
+        "pixels/3742e379c39d9d3f674c7d3856083db1.png",
+        "pixels/22af1dda3f2e115ce61085ab7ba7724d.png",
+        "pixels/95fe361cd99342226b2a2f203829d10a.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          29.5,
+          29.5,
+          1
+        ],
+        "1": [
+          29.5,
+          29.5,
+          1
+        ],
+        "2": [
+          29.5,
+          29.5,
+          1
+        ],
+        "3": [
+          29.5,
+          29.5,
+          1
+        ],
+        "4": [
+          29.5,
+          29.5,
+          1
+        ],
+        "5": [
+          29.5,
+          29.5,
+          1
+        ],
+        "6": [
+          29.5,
+          29.5,
+          1
+        ],
+        "7": [
+          29.5,
+          29.5,
+          1
+        ],
+        "8": [
+          29.5,
+          29.5,
+          1
+        ],
+        "9": [
+          29.5,
+          29.5,
+          1
+        ],
+        "10": [
+          29.5,
+          29.5,
+          1
+        ],
+        "11": [
+          29.5,
+          29.5,
+          1
+        ],
+        "12": [
+          29.5,
+          29.5,
+          1
+        ]
+      },
+      "fps": 30,
+      "loop": false
+    },
+    "cursor_p2": {
+      "frames": [
+        "pixels/cd62778acadf92b4de45f0748ffdeb56.png",
+        "pixels/cd62778acadf92b4de45f0748ffdeb56.png",
+        "pixels/cd62778acadf92b4de45f0748ffdeb56.png",
+        "pixels/cd62778acadf92b4de45f0748ffdeb56.png",
+        "pixels/cd62778acadf92b4de45f0748ffdeb56.png",
+        "pixels/3882ab4615d3409043186bb34c6ffe08.png",
+        "pixels/5b468283670f29ebb8aab7fe756dc9e9.png",
+        "pixels/0018e070ff1ccdddd09729dca7db2ad2.png",
+        "pixels/fd85c8b8e592331994fd9f24aba83128.png",
+        "pixels/6a4d164d1fd7fb77b7f2eef914617760.png",
+        "pixels/75d034f24b23a472aff9829177fcd0c3.png",
+        "pixels/bcca4728c977c5c22d66d8a3d842b442.png",
+        "pixels/cd62778acadf92b4de45f0748ffdeb56.png"
+      ],
+      "pixel_offsets": {
+        "0": [
+          26.5,
+          29.5,
+          1
+        ],
+        "1": [
+          26.5,
+          29.5,
+          1
+        ],
+        "2": [
+          26.5,
+          29.5,
+          1
+        ],
+        "3": [
+          26.5,
+          29.5,
+          1
+        ],
+        "4": [
+          26.5,
+          29.5,
+          1
+        ],
+        "5": [
+          26.5,
+          29.5,
+          1
+        ],
+        "6": [
+          26.5,
+          29.5,
+          1
+        ],
+        "7": [
+          26.5,
+          29.5,
+          1
+        ],
+        "8": [
+          26.5,
+          29.5,
+          1
+        ],
+        "9": [
+          26.5,
+          29.5,
+          1
+        ],
+        "10": [
+          26.5,
+          29.5,
+          1
+        ],
+        "11": [
+          26.5,
+          29.5,
+          1
+        ],
+        "12": [
+          26.5,
+          29.5,
+          1
+        ]
+      },
+      "fps": 30,
+      "loop": false
+    }
+  },
+  "lists": {
+    "char_list": [
+      {
+        "id": "ichigo",
+        "col": 0,
+        "row": 0,
+        "x": 15.0,
+        "y": 100.0
+      },
+      {
+        "id": "rukia",
+        "col": 1,
+        "row": 0,
+        "x": 85.0,
+        "y": 100.0
+      },
+      {
+        "id": "renji",
+        "col": 2,
+        "row": 0,
+        "x": 155.0,
+        "y": 100.0
+      },
+      {
+        "id": "ichigo_bankai",
+        "col": 3,
+        "row": 0,
+        "x": 250.0,
+        "y": 120.0
+      },
+      {
+        "id": "rukia_shikai",
+        "col": 4,
+        "row": 0,
+        "x": 320.0,
+        "y": 120.0
+      },
+      {
+        "id": "sasuke_juin",
+        "col": 5,
+        "row": 0,
+        "x": 430.0,
+        "y": 120.0
+      },
+      {
+        "id": "naruto_oneTail",
+        "col": 6,
+        "row": 0,
+        "x": 500.0,
+        "y": 120.0
+      },
+      {
+        "id": "sasuke",
+        "col": 7,
+        "row": 0,
+        "x": 595.0,
+        "y": 100.0
+      },
+      {
+        "id": "sakura",
+        "col": 8,
+        "row": 0,
+        "x": 665.0,
+        "y": 100.0
+      },
+      {
+        "id": "naruto",
+        "col": 9,
+        "row": 0,
+        "x": 735.0,
+        "y": 100.0
+      },
+      {
+        "id": "kenpachi",
+        "col": 0,
+        "row": 1,
+        "x": 15.0,
+        "y": 173.33333333333331
+      },
+      {
+        "id": "ikkaku",
+        "col": 1,
+        "row": 1,
+        "x": 85.0,
+        "y": 173.33333333333331
+      },
+      {
+        "id": "gin",
+        "col": 2,
+        "row": 1,
+        "x": 155.0,
+        "y": 173.33333333333331
+      },
+      {
+        "id": "chad",
+        "col": 3,
+        "row": 1,
+        "x": 250.0,
+        "y": 193.33333333333331
+      },
+      {
+        "id": "uryuu",
+        "col": 4,
+        "row": 1,
+        "x": 320.0,
+        "y": 193.33333333333331
+      },
+      {
+        "id": "deidara",
+        "col": 5,
+        "row": 1,
+        "x": 430.0,
+        "y": 193.33333333333331
+      },
+      {
+        "id": "itachi",
+        "col": 6,
+        "row": 1,
+        "x": 500.0,
+        "y": 193.33333333333331
+      },
+      {
+        "id": "juggo",
+        "col": 7,
+        "row": 1,
+        "x": 595.0,
+        "y": 173.33333333333331
+      },
+      {
+        "id": "karin",
+        "col": 8,
+        "row": 1,
+        "x": 665.0,
+        "y": 173.33333333333331
+      },
+      {
+        "id": "sasuke_susanoo",
+        "col": 9,
+        "row": 1,
+        "x": 735.0,
+        "y": 173.33333333333331
+      },
+      {
+        "id": "toushirou",
+        "col": 0,
+        "row": 2,
+        "x": 15.0,
+        "y": 246.66666666666666
+      },
+      {
+        "id": "byakuya",
+        "col": 1,
+        "row": 2,
+        "x": 85.0,
+        "y": 246.66666666666666
+      },
+      {
+        "id": "mayuri",
+        "col": 2,
+        "row": 2,
+        "x": 155.0,
+        "y": 246.66666666666666
+      },
+      {
+        "id": "toushirou_bankai",
+        "col": 3,
+        "row": 2,
+        "x": 250.0,
+        "y": 266.66666666666663
+      },
+      {
+        "id": "byakuya_bankai",
+        "col": 4,
+        "row": 2,
+        "x": 320.0,
+        "y": 266.66666666666663
+      },
+      {
+        "id": "temari",
+        "col": 5,
+        "row": 2,
+        "x": 430.0,
+        "y": 266.66666666666663
+      },
+      {
+        "id": "gaara",
+        "col": 6,
+        "row": 2,
+        "x": 500.0,
+        "y": 266.66666666666663
+      },
+      {
+        "id": "neji",
+        "col": 7,
+        "row": 2,
+        "x": 595.0,
+        "y": 246.66666666666666
+      },
+      {
+        "id": "lee",
+        "col": 8,
+        "row": 2,
+        "x": 665.0,
+        "y": 246.66666666666666
+      },
+      {
+        "id": "kakashi",
+        "col": 9,
+        "row": 2,
+        "x": 735.0,
+        "y": 246.66666666666666
+      },
+      {
+        "id": "ichigo_zero",
+        "col": 0,
+        "row": 3,
+        "x": 15.0,
+        "y": 320.0
+      },
+      {
+        "id": "orihime",
+        "col": 1,
+        "row": 3,
+        "x": 85.0,
+        "y": 320.0
+      },
+      {
+        "id": "soifon",
+        "col": 2,
+        "row": 3,
+        "x": 155.0,
+        "y": 320.0
+      },
+      {
+        "id": "ogihci",
+        "col": 3,
+        "row": 3,
+        "x": 250.0,
+        "y": 340.0
+      },
+      {
+        "id": "ichigo_vizored_half",
+        "col": 4,
+        "row": 3,
+        "x": 320.0,
+        "y": 340.0
+      },
+      {
+        "id": "konan",
+        "col": 5,
+        "row": 3,
+        "x": 430.0,
+        "y": 340.0
+      },
+      {
+        "id": "pain",
+        "col": 6,
+        "row": 3,
+        "x": 500.0,
+        "y": 340.0
+      },
+      {
+        "id": "kimimaro",
+        "col": 7,
+        "row": 3,
+        "x": 595.0,
+        "y": 320.0
+      },
+      {
+        "id": "orochimaru",
+        "col": 8,
+        "row": 3,
+        "x": 665.0,
+        "y": 320.0
+      },
+      {
+        "id": "jiraiya",
+        "col": 9,
+        "row": 3,
+        "x": 735.0,
+        "y": 320.0
+      },
+      {
+        "id": "grimmjow",
+        "col": 0,
+        "row": 4,
+        "x": 15.0,
+        "y": 393.3333333333333
+      },
+      {
+        "id": "ulquiorra",
+        "col": 1,
+        "row": 4,
+        "x": 85.0,
+        "y": 393.3333333333333
+      },
+      {
+        "id": "starrk",
+        "col": 2,
+        "row": 4,
+        "x": 155.0,
+        "y": 393.3333333333333
+      },
+      {
+        "id": "kakashi_kamui",
+        "col": 7,
+        "row": 4,
+        "x": 595.0,
+        "y": 393.3333333333333
+      },
+      {
+        "id": "killerbee",
+        "col": 8,
+        "row": 4,
+        "x": 665.0,
+        "y": 393.3333333333333
+      },
+      {
+        "id": "naruto_sennin",
+        "col": 9,
+        "row": 4,
+        "x": 735.0,
+        "y": 393.3333333333333
+      },
+      {
+        "id": "aizen",
+        "col": 3,
+        "row": 5,
+        "x": 270.0,
+        "y": 426.6666666666667
+      },
+      {
+        "id": "kenshin",
+        "col": 4,
+        "row": 5,
+        "x": 340.0,
+        "y": 426.6666666666667
+      },
+      {
+        "id": "madara",
+        "col": 5,
+        "row": 5,
+        "x": 410.0,
+        "y": 426.6666666666667
+      },
+      {
+        "id": "obito",
+        "col": 6,
+        "row": 5,
+        "x": 480.0,
+        "y": 426.6666666666667
+      },
+      {
+        "id": "random_bleach",
+        "col": 3,
+        "row": 6,
+        "x": 305.0,
+        "y": 500.0
+      },
+      {
+        "id": "random",
+        "col": 4,
+        "row": 6,
+        "x": 375.0,
+        "y": 500.0
+      },
+      {
+        "id": "random_naruto",
+        "col": 5,
+        "row": 6,
+        "x": 445.0,
+        "y": 500.0
+      }
+    ],
+    "assist_list": [
+      {
+        "id": "kon",
+        "col": 0,
+        "row": 0,
+        "x": 15.0,
+        "y": 100.0
+      },
+      {
+        "id": "orihime",
+        "col": 1,
+        "row": 0,
+        "x": 85.0,
+        "y": 100.0
+      },
+      {
+        "id": "yoruichi",
+        "col": 2,
+        "row": 0,
+        "x": 155.0,
+        "y": 100.0
+      },
+      {
+        "id": "uryuu",
+        "col": 3,
+        "row": 0,
+        "x": 250.0,
+        "y": 120.0
+      },
+      {
+        "id": "kenpachi",
+        "col": 4,
+        "row": 0,
+        "x": 320.0,
+        "y": 120.0
+      },
+      {
+        "id": "itachi",
+        "col": 5,
+        "row": 0,
+        "x": 430.0,
+        "y": 120.0
+      },
+      {
+        "id": "tenten",
+        "col": 6,
+        "row": 0,
+        "x": 500.0,
+        "y": 120.0
+      },
+      {
+        "id": "ino",
+        "col": 7,
+        "row": 0,
+        "x": 595.0,
+        "y": 100.0
+      },
+      {
+        "id": "temari",
+        "col": 8,
+        "row": 0,
+        "x": 665.0,
+        "y": 100.0
+      },
+      {
+        "id": "gaara",
+        "col": 9,
+        "row": 0,
+        "x": 735.0,
+        "y": 100.0
+      },
+      {
+        "id": "ogihci_vasteLord",
+        "col": 0,
+        "row": 1,
+        "x": 15.0,
+        "y": 188.0
+      },
+      {
+        "id": "yachiru",
+        "col": 1,
+        "row": 1,
+        "x": 85.0,
+        "y": 188.0
+      },
+      {
+        "id": "starrk",
+        "col": 2,
+        "row": 1,
+        "x": 155.0,
+        "y": 188.0
+      },
+      {
+        "id": "halibel",
+        "col": 3,
+        "row": 1,
+        "x": 250.0,
+        "y": 208.0
+      },
+      {
+        "id": "grimmjow",
+        "col": 4,
+        "row": 1,
+        "x": 320.0,
+        "y": 208.0
+      },
+      {
+        "id": "jiraiya",
+        "col": 5,
+        "row": 1,
+        "x": 430.0,
+        "y": 208.0
+      },
+      {
+        "id": "minato",
+        "col": 6,
+        "row": 1,
+        "x": 500.0,
+        "y": 208.0
+      },
+      {
+        "id": "tsuchikage",
+        "col": 7,
+        "row": 1,
+        "x": 595.0,
+        "y": 188.0
+      },
+      {
+        "id": "tsunate",
+        "col": 8,
+        "row": 1,
+        "x": 665.0,
+        "y": 188.0
+      },
+      {
+        "id": "hinata",
+        "col": 9,
+        "row": 1,
+        "x": 735.0,
+        "y": 188.0
+      },
+      {
+        "id": "soifon",
+        "col": 0,
+        "row": 2,
+        "x": 15.0,
+        "y": 276.0
+      },
+      {
+        "id": "nemu",
+        "col": 1,
+        "row": 2,
+        "x": 85.0,
+        "y": 276.0
+      },
+      {
+        "id": "ichigo_dangai",
+        "col": 2,
+        "row": 2,
+        "x": 155.0,
+        "y": 276.0
+      },
+      {
+        "id": "gin",
+        "col": 3,
+        "row": 2,
+        "x": 250.0,
+        "y": 296.0
+      },
+      {
+        "id": "rangiku",
+        "col": 4,
+        "row": 2,
+        "x": 320.0,
+        "y": 296.0
+      },
+      {
+        "id": "obito_majime",
+        "col": 5,
+        "row": 2,
+        "x": 430.0,
+        "y": 296.0
+      },
+      {
+        "id": "shikamaru",
+        "col": 6,
+        "row": 2,
+        "x": 500.0,
+        "y": 296.0
+      },
+      {
+        "id": "kimimaro",
+        "col": 7,
+        "row": 2,
+        "x": 595.0,
+        "y": 276.0
+      },
+      {
+        "id": "sai",
+        "col": 8,
+        "row": 2,
+        "x": 665.0,
+        "y": 276.0
+      },
+      {
+        "id": "suigetsu",
+        "col": 9,
+        "row": 2,
+        "x": 735.0,
+        "y": 276.0
+      },
+      {
+        "id": "byakuya",
+        "col": 0,
+        "row": 3,
+        "x": 15.0,
+        "y": 364.0
+      },
+      {
+        "id": "ikkaku",
+        "col": 1,
+        "row": 3,
+        "x": 85.0,
+        "y": 364.0
+      },
+      {
+        "id": "hiruko",
+        "col": 8,
+        "row": 3,
+        "x": 665.0,
+        "y": 364.0
+      },
+      {
+        "id": "sakura",
+        "col": 9,
+        "row": 3,
+        "x": 735.0,
+        "y": 364.0
+      },
+      {
+        "id": "yamamoto",
+        "col": 3,
+        "row": 4,
+        "x": 305.0,
+        "y": 412.0
+      },
+      {
+        "id": "shishio",
+        "col": 4,
+        "row": 4,
+        "x": 375.0,
+        "y": 412.0
+      },
+      {
+        "id": "madara",
+        "col": 5,
+        "row": 4,
+        "x": 445.0,
+        "y": 412.0
+      },
+      {
+        "id": "random_bleach",
+        "col": 3,
+        "row": 5,
+        "x": 305.0,
+        "y": 500.0
+      },
+      {
+        "id": "random",
+        "col": 4,
+        "row": 5,
+        "x": 375.0,
+        "y": 500.0
+      },
+      {
+        "id": "random_naruto",
+        "col": 5,
+        "row": 5,
+        "x": 445.0,
+        "y": 500.0
+      }
+    ]
+  },
+  "names": {
+    "ichigo": "黑崎·一护",
+    "ichigo_bankai": "黑崎·一护 卍解",
+    "ichigo_vizored_half": "黑崎·一护 半虚",
+    "ichigo_vizored": "黑崎·一护 虚化",
+    "ichigo_zero": "黑崎·一护 零段",
+    "ogihci": "黑崎·一护 内虚",
+    "ogihci_bankai": "黑崎·一护 内虚 卍解",
+    "rukia": "朽木·露琪亚",
+    "rukia_shikai": "朽木·露琪亚 始解",
+    "renji": "阿散井·恋次",
+    "kenpachi": "更木·剑八",
+    "ikkaku": "斑目·一角",
+    "gin": "市丸·银",
+    "chad": "茶渡·泰虎",
+    "uryuu": "石田·雨龙",
+    "toushirou": "日番谷·东狮郎",
+    "toushirou_bankai": "日番谷·东狮郎 卍解",
+    "byakuya": "朽木·白哉",
+    "byakuya_bankai": "朽木·白哉 卍解",
+    "ulquiorra": "乌尔奇奥拉·西法",
+    "ulquiorra_resurreccion": "乌尔奇奥拉·西法 归刃",
+    "aizen": "蓝染·惣右介",
+    "mayuri": "涅·茧利",
+    "orihime": "井上·织姬",
+    "grimmjow": "葛力姆乔·贾卡杰克",
+    "soifon": "碎蜂",
+    "starrk": "柯雅泰·史塔克",
+    "naruto": "漩涡·鸣人",
+    "naruto_oneTail": "漩涡·鸣人 一尾",
+    "naruto_fourTail": "漩涡·鸣人 四尾",
+    "naruto_sennin": "漩涡·鸣人 仙人",
+    "naruto_kyubi": "漩涡·鸣人 九尾",
+    "sakura": "春野·樱",
+    "sasuke": "宇智波·佐助",
+    "sasuke_juin": "宇智波·佐助 咒怨",
+    "sasuke_susanoo": "宇智波·佐助 须佐能乎",
+    "karin": "漩涡·香磷",
+    "juggo": "天秤·重吾",
+    "itachi": "宇智波·鼬",
+    "deidara": "迪达拉",
+    "kakashi": "旗木·卡卡西",
+    "kakashi_kamui": "旗木·卡卡西 神威",
+    "lee": "李·洛克",
+    "lee_tomon": "李·洛克 杜门",
+    "neji": "日向·宁次",
+    "gaara": "我爱罗",
+    "temari": "手鞠",
+    "jiraiya": "自来也",
+    "orochimaru": "大蛇丸",
+    "killerbee": "奇拉比",
+    "pain": "佩恩",
+    "konan": "小南",
+    "obito": "宇智波·带土",
+    "obito_majime": "宇智波·带土 真面目",
+    "madara": "宇智波·斑",
+    "kimimaro": "君麻吕",
+    "kenshin": "绯村·剑心",
+    "kenshin_battousai": "绯村·剑心 拔刀斋",
+    "random": "random",
+    "random_bleach": "random_bleach",
+    "random_naruto": "random_naruto",
+    "kon": "魂",
+    "yoruichi": "四枫院·夜一",
+    "ogihci_vasteLord": "黑崎·一护 牛头 ",
+    "yachiru": "草鹿·八千流",
+    "halibel": "蒂雅·赫丽贝尔",
+    "nemu": "涅·音梦",
+    "ichigo_dangai": "黑崎·一护 修行",
+    "yamamoto": "山本·元柳斎重国",
+    "rangiku": "松本·乱菊",
+    "ino": "山中·井野",
+    "tenten": "天天",
+    "hinata": "日向·雏田",
+    "tsunate": "纲手",
+    "tsuchikage": "大野木",
+    "minato": "波风·水门",
+    "suigetsu": "鬼灯·水月",
+    "sai": "佐井",
+    "shikamaru": "奈良·鹿丸",
+    "hiruko": "蝎",
+    "shishio": "志志雄·真实"
+  }
+}

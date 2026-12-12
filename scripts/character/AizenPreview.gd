@@ -39,6 +39,7 @@ var action_keys := [
 ]
 
 var action_pos: int = 0
+var pose_layers: Node2D
 
 
 func _ready() -> void:
@@ -47,7 +48,7 @@ func _ready() -> void:
 
 
 func load_manifest() -> void:
-	var path := "res://assets/characters/aizen/aizen_godot_action_manifest.json"
+	var path := "res://assets/characters/aizen/aizen_game_manifest.json"
 	var file := FileAccess.open(path, FileAccess.READ)
 
 	if file == null:
@@ -169,4 +170,21 @@ func update_sprite_frame() -> void:
 
 	sprite.texture = tex
 	sprite.centered = true
-	sprite.position = Vector2(0, 180)
+	var pose: Array = action.get("pixel_offsets", {}).get(str(frame_index), [])
+	var direction := -1 if sprite.flip_h else 1
+	var zoom := 3.0 / 1.25
+	if not pose.is_empty():
+		sprite.scale = Vector2.ONE * zoom * float(pose[2])
+		sprite.position = Vector2(0,333) + Vector2(float(pose[0])*direction, float(pose[1])) * zoom
+	else:
+		sprite.position = Vector2.ZERO
+		sprite.scale = Vector2.ONE * 3.0 * float(action.get("texture_scale", 1.0))
+	var parts: Array = action.get("flash_layers", {}).get(str(frame_index), [])
+	sprite.visible = parts.is_empty()
+	if not parts.is_empty() and pose_layers == null:
+		pose_layers = preload("res://scripts/character/FlashPoseLayers.gd").new()
+		add_child(pose_layers)
+	if pose_layers != null:
+		pose_layers.position = Vector2(0,333)
+		pose_layers.scale = Vector2.ONE * zoom
+		pose_layers.show_layers(parts, "res://assets/characters/aizen/", direction)

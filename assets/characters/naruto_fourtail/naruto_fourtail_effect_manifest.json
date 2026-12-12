@@ -1,0 +1,844 @@
+{
+  "effects": {
+    "k4mc": {
+      "frames": [
+        "pixels/19e32569ac5858a70ef654e6d480a9ca.png",
+        "pixels/19e32569ac5858a70ef654e6d480a9ca.png",
+        "pixels/c096803a9051131bed7fbd5d3e90b682.png",
+        "pixels/c096803a9051131bed7fbd5d3e90b682.png",
+        "pixels/b8af2cef7946b56ec40ab6ebd10fbcdd.png",
+        "pixels/b8af2cef7946b56ec40ab6ebd10fbcdd.png",
+        "pixels/f593c0c078a7e83406f6db78bb37ecfc.png",
+        "pixels/f593c0c078a7e83406f6db78bb37ecfc.png",
+        "pixels/5d44cb40ff8a7037bea98a0d7ce0d3ce.png",
+        "pixels/5d44cb40ff8a7037bea98a0d7ce0d3ce.png",
+        "pixels/cdf849ea95085a2e843da8b1188923f0.png",
+        "pixels/6839c9273a224857d1650ca89c1d0916.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [],
+      "native_controller": true,
+      "labels": {},
+      "pixel_offsets": {
+        "0": [
+          -3.625,
+          40.5,
+          0.25
+        ],
+        "1": [
+          -3.625,
+          40.5,
+          0.25
+        ],
+        "2": [
+          -15.375,
+          22.25,
+          0.25
+        ],
+        "3": [
+          -15.375,
+          22.25,
+          0.25
+        ],
+        "4": [
+          -14.375,
+          22.25,
+          0.25
+        ],
+        "5": [
+          -14.375,
+          22.25,
+          0.25
+        ],
+        "6": [
+          -13.875,
+          22.25,
+          0.25
+        ],
+        "7": [
+          -13.875,
+          22.25,
+          0.25
+        ],
+        "8": [
+          -15.875,
+          22.25,
+          0.25
+        ],
+        "9": [
+          -15.875,
+          22.25,
+          0.25
+        ],
+        "10": [
+          -4.625,
+          44.375,
+          0.25
+        ],
+        "11": [
+          0,
+          62,
+          0.25
+        ],
+        "12": [
+          0,
+          0,
+          1
+        ],
+        "13": [
+          0,
+          0,
+          1
+        ],
+        "14": [
+          0,
+          0,
+          1
+        ],
+        "15": [
+          0,
+          0,
+          1
+        ],
+        "16": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -46.4,
+        -6.9,
+        77.5,
+        84.45
+      ]
+    },
+    "zh1atm": {
+      "frames": [
+        "pixels/d8cc75e879f4c60023bab2d0633cfec1.png",
+        "pixels/d8cc75e879f4c60023bab2d0633cfec1.png",
+        "pixels/67d8aca9d3b7f4370c2eddddd5802222.png",
+        "pixels/67d8aca9d3b7f4370c2eddddd5802222.png",
+        "pixels/fd007cf75400bec56c22fb0f4b2ab336.png",
+        "pixels/300642244ebb8c1c9998b89117871780.png",
+        "pixels/bf51eb4f4e8e34eaef37f9781b290b2e.png",
+        "pixels/blank.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [],
+      "native_controller": true,
+      "labels": {
+        "loop": 3,
+        "hit": 4
+      },
+      "pixel_offsets": {
+        "0": [
+          42.375,
+          32,
+          0.25
+        ],
+        "1": [
+          42.375,
+          32,
+          0.25
+        ],
+        "2": [
+          41.875,
+          32.125,
+          0.25
+        ],
+        "3": [
+          41.875,
+          32.125,
+          0.25
+        ],
+        "4": [
+          43,
+          32.75,
+          0.25
+        ],
+        "5": [
+          41.5,
+          32.25,
+          0.25
+        ],
+        "6": [
+          41.75,
+          32.5,
+          0.25
+        ],
+        "7": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -4.2,
+        -8.5,
+        94.4,
+        80
+      ]
+    },
+    "kj2mc": {
+      "frames": [
+        "pixels/500dff4095b8ee1f3c16c85f17b2db43.png",
+        "pixels/09c247c5fa39a6f8ad54ed6a551a3740.png",
+        "pixels/e70bdfbdad061e0c88de6f36bd51cb31.png",
+        "pixels/830c8c7a49547c2e2893128bc77cb19c.png",
+        "pixels/90be6235dc08c7705b31147ca9d34751.png",
+        "pixels/f595196f868db9f7c47cc6a43d218a86.png",
+        "pixels/1d13b8e605975299f89d5efddccdbec3.png",
+        "pixels/49a45868bfb6d777a67457e5d625bcf4.png",
+        "pixels/5ec1ed124780970121499ed6926ad5a8.png",
+        "pixels/394ff73a8fed843ffb5ac76ebf5cf3a1.png",
+        "pixels/932de8f89bc72489ba2ca71fd18c9bdc.png",
+        "pixels/1e9dc03801962d9368cce6657b50309e.png",
+        "pixels/1e9dc03801962d9368cce6657b50309e.png",
+        "pixels/2a5978f3f1ac3ba802e46722c395d038.png",
+        "pixels/2a5978f3f1ac3ba802e46722c395d038.png",
+        "pixels/932de8f89bc72489ba2ca71fd18c9bdc.png",
+        "pixels/932de8f89bc72489ba2ca71fd18c9bdc.png",
+        "pixels/8b5c87e15a145934c0c87e2188149b8c.png",
+        "pixels/8b5c87e15a145934c0c87e2188149b8c.png",
+        "pixels/3f63c9db04eaaf7ece3cc66304936b1d.png",
+        "pixels/3f63c9db04eaaf7ece3cc66304936b1d.png",
+        "pixels/62fd128ca93499406f87d272318fc4d8.png",
+        "pixels/62fd128ca93499406f87d272318fc4d8.png",
+        "pixels/1a0b601d109571f40b36e815fd1fb544.png",
+        "pixels/e8ad9094de2c8eef65c5eea365902006.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [
+        {
+          "global_frame": 0,
+          "relative_frame": 0,
+          "duration": 11,
+          "scripts": [
+            "var $attacker_ctrler:*;\n\nfunction setAttackerCtrler(attackerCtrler:*):void{\n\t$attacker_ctrler = attackerCtrler;\n}"
+          ],
+          "calls": []
+        },
+        {
+          "global_frame": 11,
+          "relative_frame": 11,
+          "duration": 14,
+          "scripts": [
+            "$attacker_ctrler.endAct();"
+          ],
+          "calls": []
+        }
+      ],
+      "native_controller": true,
+      "labels": {},
+      "pixel_offsets": {
+        "0": [
+          0,
+          -24.5,
+          0.25
+        ],
+        "1": [
+          0,
+          -34.5,
+          0.25
+        ],
+        "2": [
+          0,
+          -52.25,
+          0.25
+        ],
+        "3": [
+          0,
+          -58.25,
+          0.25
+        ],
+        "4": [
+          0,
+          -58.25,
+          0.25
+        ],
+        "5": [
+          0,
+          -91,
+          0.25
+        ],
+        "6": [
+          0,
+          -91,
+          0.25
+        ],
+        "7": [
+          0,
+          -90.75,
+          0.25
+        ],
+        "8": [
+          0,
+          -90.75,
+          0.25
+        ],
+        "9": [
+          0,
+          -90.5,
+          0.25
+        ],
+        "10": [
+          0,
+          -90,
+          0.25
+        ],
+        "11": [
+          0,
+          -90.5,
+          0.25
+        ],
+        "12": [
+          0,
+          -90.5,
+          0.25
+        ],
+        "13": [
+          0,
+          -90.25,
+          0.25
+        ],
+        "14": [
+          0,
+          -90.25,
+          0.25
+        ],
+        "15": [
+          0,
+          -90,
+          0.25
+        ],
+        "16": [
+          0,
+          -90,
+          0.25
+        ],
+        "17": [
+          0,
+          -57.75,
+          0.25
+        ],
+        "18": [
+          0,
+          -57.75,
+          0.25
+        ],
+        "19": [
+          0,
+          -51.75,
+          0.25
+        ],
+        "20": [
+          0,
+          -51.75,
+          0.25
+        ],
+        "21": [
+          0,
+          -35,
+          0.25
+        ],
+        "22": [
+          0,
+          -35,
+          0.25
+        ],
+        "23": [
+          0,
+          -19,
+          0.25
+        ],
+        "24": [
+          1.125,
+          -3,
+          0.25
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -64.95,
+        -76.15,
+        129.55,
+        85.15
+      ]
+    },
+    "bs2atm": {
+      "frames": [
+        "pixels/cfb3d14a2f3f2b352ab5db7d1f518cdf.png",
+        "pixels/21852d94548dcff714247cc3af6e479a.png",
+        "pixels/06ea959122af186b2b8355ef2f833407.png",
+        "pixels/d033bf3131f721a3aed50e5c6f4959ed.png",
+        "pixels/340323b6e5a684dbc0dc08f81a695c45.png",
+        "pixels/a3acaa2bfbfc85f779e983c86dfc916a.png",
+        "pixels/487c9dc622d24e480af12d28fc7ce30c.png",
+        "pixels/78acd770ba5d801e7186fe19c0ea769d.png",
+        "pixels/f025604cf6ba99a0e123458edc2cb898.png",
+        "pixels/c00ae8a237b6e982d6bc7d9d50e2cffe.png",
+        "pixels/880323e56a1be3c700052a03cb4d6931.png",
+        "pixels/e474e41fe7680bfee55b05d40b6a8667.png",
+        "pixels/3c92b4c3a0ec7f274be3e94ee5daed7c.png",
+        "pixels/a2764e79354faf26a9cd846f8bc38a3c.png",
+        "pixels/82cf4a8469a7d5029e7d736689434e00.png",
+        "pixels/dcfbc6533408aaad84321e787af11355.png",
+        "pixels/eee2cf8a4e1dedb22da9f0d2572a854f.png",
+        "pixels/8bc2c2a9d03afa1d29a742a20c336151.png",
+        "pixels/91482f184f3d01c6aa93b574b20cc275.png",
+        "pixels/d661ffa08e60713864552a51df113cfa.png",
+        "pixels/ddddfbfac86a481b512ba24dbc8ab7a7.png",
+        "pixels/15d1a2df78cdfd56ce53e4e715489ea8.png",
+        "pixels/1e287356370322d9230734b4cfe500c5.png",
+        "pixels/dbaf5d82cf77af28a7db4b3bb6e59270.png",
+        "pixels/7847e27f9c04b2775100533de3123b84.png",
+        "pixels/94baf71b6df757e2cf0cc43fc313de53.png",
+        "pixels/e7cb198a3f4181b668884595ae8fd8cd.png",
+        "pixels/a10c346aac306ec492d9758fe42d033e.png",
+        "pixels/0a16b00f12e3e861e3bae87ac5edb50f.png",
+        "pixels/3c777898703afeb586e4c016474871ed.png",
+        "pixels/a1b52fd58785818be65caaf1d71f5f39.png",
+        "pixels/7e3b79f0885e8240a97577f17f590958.png",
+        "pixels/ce488fc5b19517c2390b188eaf475942.png",
+        "pixels/3a21dfd6327200dc7af4cc3ef2d0117d.png",
+        "pixels/blank.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [],
+      "native_controller": true,
+      "labels": {
+        "hit_over": 24,
+        "remove": 29,
+        "hit": 30
+      },
+      "pixel_offsets": {
+        "0": [
+          23.375,
+          33.5,
+          0.25
+        ],
+        "1": [
+          24.125,
+          32,
+          0.25
+        ],
+        "2": [
+          24.75,
+          33.5,
+          0.25
+        ],
+        "3": [
+          25.625,
+          32,
+          0.25
+        ],
+        "4": [
+          26.375,
+          33.5,
+          0.25
+        ],
+        "5": [
+          27.25,
+          32,
+          0.25
+        ],
+        "6": [
+          27.875,
+          33.5,
+          0.25
+        ],
+        "7": [
+          28.75,
+          32,
+          0.25
+        ],
+        "8": [
+          29.5,
+          33.5,
+          0.25
+        ],
+        "9": [
+          30.125,
+          32,
+          0.25
+        ],
+        "10": [
+          31,
+          33.5,
+          0.25
+        ],
+        "11": [
+          31.75,
+          32,
+          0.25
+        ],
+        "12": [
+          32.625,
+          33.5,
+          0.25
+        ],
+        "13": [
+          33.25,
+          32,
+          0.25
+        ],
+        "14": [
+          34.125,
+          33.5,
+          0.25
+        ],
+        "15": [
+          34.875,
+          32,
+          0.25
+        ],
+        "16": [
+          35.75,
+          33.5,
+          0.25
+        ],
+        "17": [
+          36.375,
+          32,
+          0.25
+        ],
+        "18": [
+          37.125,
+          33.5,
+          0.25
+        ],
+        "19": [
+          38,
+          32,
+          0.25
+        ],
+        "20": [
+          38.625,
+          33.5,
+          0.25
+        ],
+        "21": [
+          39.5,
+          32,
+          0.25
+        ],
+        "22": [
+          40.25,
+          33.5,
+          0.25
+        ],
+        "23": [
+          41.125,
+          32,
+          0.25
+        ],
+        "24": [
+          41.75,
+          33.5,
+          0.25
+        ],
+        "25": [
+          42.625,
+          32,
+          0.25
+        ],
+        "26": [
+          43.375,
+          33.625,
+          0.25
+        ],
+        "27": [
+          44,
+          32.5,
+          0.25
+        ],
+        "28": [
+          44.875,
+          33.375,
+          0.25
+        ],
+        "29": [
+          45.625,
+          32.875,
+          0.25
+        ],
+        "30": [
+          70.375,
+          32,
+          0.25
+        ],
+        "31": [
+          75.375,
+          32.875,
+          0.25
+        ],
+        "32": [
+          80.375,
+          38.375,
+          0.25
+        ],
+        "33": [
+          76,
+          38.375,
+          0.25
+        ],
+        "34": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -74.25,
+        16,
+        189,
+        34.9
+      ]
+    },
+    "bsatm": {
+      "frames": [
+        "pixels/cfb3d14a2f3f2b352ab5db7d1f518cdf.png",
+        "pixels/21852d94548dcff714247cc3af6e479a.png",
+        "pixels/06ea959122af186b2b8355ef2f833407.png",
+        "pixels/d033bf3131f721a3aed50e5c6f4959ed.png",
+        "pixels/340323b6e5a684dbc0dc08f81a695c45.png",
+        "pixels/a3acaa2bfbfc85f779e983c86dfc916a.png",
+        "pixels/487c9dc622d24e480af12d28fc7ce30c.png",
+        "pixels/78acd770ba5d801e7186fe19c0ea769d.png",
+        "pixels/f025604cf6ba99a0e123458edc2cb898.png",
+        "pixels/c00ae8a237b6e982d6bc7d9d50e2cffe.png",
+        "pixels/880323e56a1be3c700052a03cb4d6931.png",
+        "pixels/e474e41fe7680bfee55b05d40b6a8667.png",
+        "pixels/3c92b4c3a0ec7f274be3e94ee5daed7c.png",
+        "pixels/a2764e79354faf26a9cd846f8bc38a3c.png",
+        "pixels/82cf4a8469a7d5029e7d736689434e00.png",
+        "pixels/dcfbc6533408aaad84321e787af11355.png",
+        "pixels/eee2cf8a4e1dedb22da9f0d2572a854f.png",
+        "pixels/8bc2c2a9d03afa1d29a742a20c336151.png",
+        "pixels/91482f184f3d01c6aa93b574b20cc275.png",
+        "pixels/d661ffa08e60713864552a51df113cfa.png",
+        "pixels/ddddfbfac86a481b512ba24dbc8ab7a7.png",
+        "pixels/15d1a2df78cdfd56ce53e4e715489ea8.png",
+        "pixels/1e287356370322d9230734b4cfe500c5.png",
+        "pixels/dbaf5d82cf77af28a7db4b3bb6e59270.png",
+        "pixels/7847e27f9c04b2775100533de3123b84.png",
+        "pixels/94baf71b6df757e2cf0cc43fc313de53.png",
+        "pixels/e7cb198a3f4181b668884595ae8fd8cd.png",
+        "pixels/a10c346aac306ec492d9758fe42d033e.png",
+        "pixels/0a16b00f12e3e861e3bae87ac5edb50f.png",
+        "pixels/3c777898703afeb586e4c016474871ed.png",
+        "pixels/a1b52fd58785818be65caaf1d71f5f39.png",
+        "pixels/7e3b79f0885e8240a97577f17f590958.png",
+        "pixels/ce488fc5b19517c2390b188eaf475942.png",
+        "pixels/3a21dfd6327200dc7af4cc3ef2d0117d.png",
+        "pixels/blank.png"
+      ],
+      "fps": 30,
+      "loop": false,
+      "events": [],
+      "native_controller": true,
+      "labels": {
+        "hit_over": 24,
+        "remove": 29,
+        "hit": 30
+      },
+      "pixel_offsets": {
+        "0": [
+          23.375,
+          33.5,
+          0.25
+        ],
+        "1": [
+          24.125,
+          32,
+          0.25
+        ],
+        "2": [
+          24.75,
+          33.5,
+          0.25
+        ],
+        "3": [
+          25.625,
+          32,
+          0.25
+        ],
+        "4": [
+          26.375,
+          33.5,
+          0.25
+        ],
+        "5": [
+          27.25,
+          32,
+          0.25
+        ],
+        "6": [
+          27.875,
+          33.5,
+          0.25
+        ],
+        "7": [
+          28.75,
+          32,
+          0.25
+        ],
+        "8": [
+          29.5,
+          33.5,
+          0.25
+        ],
+        "9": [
+          30.125,
+          32,
+          0.25
+        ],
+        "10": [
+          31,
+          33.5,
+          0.25
+        ],
+        "11": [
+          31.75,
+          32,
+          0.25
+        ],
+        "12": [
+          32.625,
+          33.5,
+          0.25
+        ],
+        "13": [
+          33.25,
+          32,
+          0.25
+        ],
+        "14": [
+          34.125,
+          33.5,
+          0.25
+        ],
+        "15": [
+          34.875,
+          32,
+          0.25
+        ],
+        "16": [
+          35.75,
+          33.5,
+          0.25
+        ],
+        "17": [
+          36.375,
+          32,
+          0.25
+        ],
+        "18": [
+          37.125,
+          33.5,
+          0.25
+        ],
+        "19": [
+          38,
+          32,
+          0.25
+        ],
+        "20": [
+          38.625,
+          33.5,
+          0.25
+        ],
+        "21": [
+          39.5,
+          32,
+          0.25
+        ],
+        "22": [
+          40.25,
+          33.5,
+          0.25
+        ],
+        "23": [
+          41.125,
+          32,
+          0.25
+        ],
+        "24": [
+          41.75,
+          33.5,
+          0.25
+        ],
+        "25": [
+          42.625,
+          32,
+          0.25
+        ],
+        "26": [
+          43.375,
+          33.625,
+          0.25
+        ],
+        "27": [
+          44,
+          32.5,
+          0.25
+        ],
+        "28": [
+          44.875,
+          33.375,
+          0.25
+        ],
+        "29": [
+          45.625,
+          32.875,
+          0.25
+        ],
+        "30": [
+          70.375,
+          32,
+          0.25
+        ],
+        "31": [
+          75.375,
+          32.875,
+          0.25
+        ],
+        "32": [
+          80.375,
+          38.375,
+          0.25
+        ],
+        "33": [
+          76,
+          38.375,
+          0.25
+        ],
+        "34": [
+          0,
+          0,
+          1
+        ]
+      },
+      "flash_layers": {},
+      "native_bounds": [
+        -74.25,
+        16,
+        189,
+        34.9
+      ]
+    }
+  }
+}

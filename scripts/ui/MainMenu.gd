@@ -19,7 +19,13 @@ var state: String = "intro"
 var menu_index: int = 0
 var loop_dir: int = -1
 
+# Step134：主菜单必须优先使用完整 800x600 的 stg_title_game 序列。
+# stg_title 是透明标题层，不是完整背景；不能拿它当主菜单背景，否则导出版会只剩灰底菜单。
 const TITLE_DIR: String = "res://assets/ui/title/stg_title_game/"
+const TITLE_DIR_FALLBACKS: Array[String] = [
+	"res://assets/ui/title/stg_title_game/",
+	"res://ui/title/stg_title_game/"
+]
 
 const INTRO_START_FRAME: int = 1
 const INTRO_END_FRAME: int = 60
@@ -52,40 +58,137 @@ func _ready() -> void:
 func load_title_frames() -> void:
 	title_frames.clear()
 
-	var dir := DirAccess.open(TITLE_DIR)
+	var loaded_dir: String = ""
+	var load_report: Array[String] = []
 
+	for candidate_dir in TITLE_DIR_FALLBACKS:
+		# Step135：导出版 PCK 内部不一定允许 DirAccess 正常列出 .png，
+		# 所以不能只靠目录扫描，必须按原版序号直接 ResourceLoader.load。
+		var candidate_frames: Array = load_numbered_title_frames(candidate_dir, 1, 120)
+		if not is_full_title_sequence(candidate_frames):
+			# 兼容 0000.png / 0001.png 形式。
+			candidate_frames = load_numbered_title_frames(candidate_dir, 0, 120)
+
+		load_report.append(candidate_dir + " => " + str(candidate_frames.size()))
+
+		if is_full_title_sequence(candidate_frames):
+			title_frames = candidate_frames
+			loaded_dir = candidate_dir
+			break
+
+		# 编辑器内仍可兜底使用目录扫描；导出版里目录扫描经常拿不到 .png。
+		candidate_frames = load_title_frames_by_directory_scan(candidate_dir)
+		load_report.append(candidate_dir + " dirscan => " + str(candidate_frames.size()))
+
+		if is_full_title_sequence(candidate_frames):
+			title_frames = candidate_frames
+			loaded_dir = candidate_dir
+			break
+
+	if title_frames.is_empty():
+		push_error("主菜单完整背景动画帧加载失败。Step135 已尝试直接加载编号帧和目录扫描: " + str(load_report))
+	else:
+		print("Loaded title frames: ", title_frames.size(), " from ", loaded_dir)
+
+
+func load_numbered_title_frames(candidate_dir: String, start_index: int, end_index: int) -> Array:
+	var frames: Array = []
+	var missing_after_started: int = 0
+
+	for i in range(start_index, end_index + 1):
+		var tex: Texture2D = load_title_texture_by_number(candidate_dir, i)
+		if tex != null:
+			frames.append(tex)
+			missing_after_started = 0
+		else:
+			if frames.size() > 0:
+				missing_after_started += 1
+				# 连续缺 8 帧，认为序列结束。
+				if missing_after_started >= 8:
+					break
+
+	return frames
+
+
+func load_title_texture_by_number(candidate_dir: String, frame_no: int) -> Texture2D:
+	var names: Array[String] = [
+		str(frame_no) + ".png",
+		zero_pad_int(frame_no, 2) + ".png",
+		zero_pad_int(frame_no, 3) + ".png",
+		zero_pad_int(frame_no, 4) + ".png"
+	]
+
+	for name in names:
+		var path: String = candidate_dir + name
+		if not ResourceLoader.exists(path, "Texture2D"):
+			continue
+		var tex: Texture2D = ResourceLoader.load(path, "Texture2D") as Texture2D
+		if tex != null:
+			return tex
+
+	return null
+
+
+func zero_pad_int(value: int, width: int) -> String:
+	var s: String = str(value)
+	while s.length() < width:
+		s = "0" + s
+	return s
+
+
+func load_title_frames_by_directory_scan(candidate_dir: String) -> Array:
+	var result: Array = []
+	var dir := DirAccess.open(candidate_dir)
 	if dir == null:
-		push_error("找不到主菜单动画文件夹: " + TITLE_DIR)
-		return
+		return result
 
 	var files: Array = []
-
 	dir.list_dir_begin()
 	var file_name := dir.get_next()
 
 	while file_name != "":
 		if not dir.current_is_dir():
-			if file_name.to_lower().ends_with(".png"):
-				files.append(file_name)
+			var lower_name: String = file_name.to_lower()
+			if lower_name.ends_with(".png") or lower_name.ends_with(".png.remap"):
+				files.append(file_name.replace(".remap", ""))
 		file_name = dir.get_next()
 
 	dir.list_dir_end()
+
+	if files.is_empty():
+		return result
 
 	files.sort_custom(func(a, b):
 		return extract_number(String(a)) < extract_number(String(b))
 	)
 
+	var used: Dictionary = {}
 	for f in files:
-		var path: String = TITLE_DIR + String(f)
-		var tex: Texture2D = load(path)
+		var clean_name: String = String(f)
+		if used.has(clean_name):
+			continue
+		used[clean_name] = true
 
+		var path: String = candidate_dir + clean_name
+		if not ResourceLoader.exists(path, "Texture2D"):
+			continue
+		var tex: Texture2D = ResourceLoader.load(path, "Texture2D") as Texture2D
 		if tex != null:
-			title_frames.append(tex)
-		else:
-			push_warning("无法加载主菜单帧: " + path)
+			result.append(tex)
 
-	print("Loaded title frames: ", title_frames.size())
+	return result
 
+func is_full_title_sequence(frames: Array) -> bool:
+	if frames.size() < MENU_TRANS_END_FRAME:
+		return false
+
+	var first_tex: Texture2D = frames[0] as Texture2D
+	if first_tex == null:
+		return false
+
+	var tex_size: Vector2 = first_tex.get_size()
+	# 原版导出的 stg_title_game 是完整 800x600；允许略大，但不能是透明小标题层。
+	return tex_size.x >= 760.0 and tex_size.y >= 560.0
 
 func extract_number(file_name: String) -> int:
 	var text: String = file_name.get_basename()
@@ -281,14 +384,7 @@ func create_volume_panel() -> Panel:
 	panel.add_child(volume_percent_label)
 	update_volume_label()
 
-	var hint := Label.new()
-	hint.position = Vector2(76, 176)
-	hint.size = Vector2(360, 24)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 15)
-	hint.add_theme_color_override("font_color", Color(0.78, 0.86, 1.0, 0.95))
-	hint.text = "拖动滑块调整整体音乐和音效音量"
-	panel.add_child(hint)
+	panel.add_child(preload("res://scripts/ui/BackgroundMuteToggle.gd").new())
 	return panel
 
 
@@ -320,22 +416,32 @@ func create_combo_panel() -> Panel:
 	panel.add_child(p2_head)
 
 	var p1_text := Label.new()
-	p1_text.position = Vector2(70, 106)
-	p1_text.size = Vector2(272, 380)
+	p1_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p1_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	p1_text.add_theme_font_size_override("font_size", 15)
 	p1_text.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0, 1.0))
 	p1_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p1_text.text = get_combo_text_p1()
-	panel.add_child(p1_text)
+	var p1_text_scroll := ScrollContainer.new()
+	p1_text_scroll.position = Vector2(70, 106)
+	p1_text_scroll.size = Vector2(282, 380)
+	p1_text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(p1_text_scroll)
+	p1_text_scroll.add_child(p1_text)
 
 	var p2_text := Label.new()
-	p2_text.position = Vector2(390, 106)
-	p2_text.size = Vector2(272, 380)
+	p2_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p2_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	p2_text.add_theme_font_size_override("font_size", 15)
 	p2_text.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0, 1.0))
 	p2_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p2_text.text = get_combo_text_p2()
-	panel.add_child(p2_text)
+	var p2_text_scroll := ScrollContainer.new()
+	p2_text_scroll.position = Vector2(390, 106)
+	p2_text_scroll.size = Vector2(282, 380)
+	p2_text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(p2_text_scroll)
+	p2_text_scroll.add_child(p2_text)
 	return panel
 
 
@@ -404,13 +510,18 @@ func start_intro() -> void:
 
 	if not title_frames.is_empty():
 		bg_rect.texture = title_frames[frame_index]
+	else:
+		# 资源确实缺失时才降级显示菜单，避免全黑卡死。
+		# 正常 Step134 包会补齐 stg_title_game，所以不会走到这里。
+		state = "menu"
 
 	if prompt_label != null:
 		prompt_label.visible = true
-		prompt_label.modulate.a = 0.0
+		prompt_label.modulate.a = 0.0 if not title_frames.is_empty() else 1.0
 
 	if menu_box != null:
-		menu_box.modulate.a = 0.0
+		menu_box.visible = true
+		menu_box.modulate.a = 0.0 if not title_frames.is_empty() else 1.0
 
 	refresh_menu()
 
@@ -536,6 +647,10 @@ func start_menu_transition() -> void:
 
 	if not title_frames.is_empty():
 		bg_rect.texture = title_frames[frame_index]
+	else:
+		state = "menu"
+		if menu_box != null:
+			menu_box.modulate.a = 1.0
 
 	refresh_menu()
 
@@ -663,6 +778,7 @@ func activate_menu_item() -> void:
 
 
 func show_volume_panel() -> void:
+	AudioManager.play_music("res://assets/bgm/back.mp3")
 	state = "volume"
 	if overlay_root != null:
 		overlay_root.visible = true
@@ -676,6 +792,7 @@ func show_volume_panel() -> void:
 
 
 func show_combo_panel() -> void:
+	AudioManager.play_music("res://assets/bgm/back.mp3")
 	state = "combos"
 	if overlay_root != null:
 		overlay_root.visible = true
@@ -686,6 +803,7 @@ func show_combo_panel() -> void:
 
 
 func return_to_main_menu_options() -> void:
+	AudioManager.play_music("res://assets/bgm/op.mp3")
 	state = "menu"
 	if overlay_root != null:
 		overlay_root.visible = false
@@ -748,42 +866,9 @@ func _play_menu_confirm_sfx() -> void:
 
 
 func get_combo_text_p1() -> String:
-	return "" + \
-		"移动：A / D\n" + \
-		"方向：W 上，S 下\n" + \
-		"J：普攻，可连续 J 连段\n" + \
-		"S + J：砍技1 / 反击准备\n" + \
-		"W + J：砍技2\n" + \
-		"K：跳跃\n" + \
-		"L：瞬步 / dash\n" + \
-		"U：招1\n" + \
-		"S + U：招2\n" + \
-		"W + U：招3\n" + \
-		"I：普通必杀，消耗 100 怒气\n" + \
-		"W + I：上必杀，消耗 100 怒气\n" + \
-		"S + I：超必杀，消耗 300 怒气\n" + \
-		"空中 J：跳砍\n" + \
-		"空中 U：跳招\n" + \
-		"空中 I：空中必杀\n" + \
-		"O：支援 / 换人（当前暂未接入）"
+	return preload("res://scripts/ui/CombatMoveList.gd").for_player(false, GameData.p1_character)
 
 
 func get_combo_text_p2() -> String:
-	return "" + \
-		"移动：← / →\n" + \
-		"方向：↑ 上，↓ 下\n" + \
-		"Num1：普攻，可连续 Num1 连段\n" + \
-		"↓ + Num1：砍技1 / 反击准备\n" + \
-		"↑ + Num1：砍技2\n" + \
-		"Num2：跳跃\n" + \
-		"Num3：瞬步 / dash\n" + \
-		"Num4：招1\n" + \
-		"↓ + Num4：招2\n" + \
-		"↑ + Num4：招3\n" + \
-		"Num5：普通必杀，消耗 100 怒气\n" + \
-		"↑ + Num5：上必杀，消耗 100 怒气\n" + \
-		"↓ + Num5：超必杀，消耗 300 怒气\n" + \
-		"空中 Num1：跳砍\n" + \
-		"空中 Num4：跳招\n" + \
-		"空中 Num5：空中必杀\n" + \
-		"Num6：支援 / 换人（当前暂未接入）"
+	return preload("res://scripts/ui/CombatMoveList.gd").for_player(true, GameData.p2_character)
+

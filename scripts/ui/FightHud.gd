@@ -47,9 +47,9 @@ const QI_FRAME_SIZE: Vector2 = Vector2(191.0, 23.0)       # picture_063, qbar_ba
 const QI_FILL_SIZE: Vector2 = Vector2(139.0, 12.0)        # qbar_barmcgroup bar1/bar2/bar3/bar4
 const QI_FILL_WIDTHS: Array[float] = [139.0, 139.0, 140.0, 140.0]
 const FZ_QI_FRAME_SIZE: Vector2 = Vector2(66.0, 47.0)       # qbar_fzqi_mc: picture_072 / picture_043 / picture_073
-const FZ_QI_FILL_SIZE: Vector2 = Vector2(64.0, 12.0)        # qbar_fzqi_mc.barmc
+const FZ_QI_FILL_SIZE: Vector2 = Vector2(64.0, 45.0)
 const FZ_QI_FACE_SIZE: Vector2 = Vector2(56.0, 39.0)        # qbar_facemc: picture_070 + picture_075
-const FZ_QI_FACE_IMAGE_SIZE: Vector2 = Vector2(42.0, 30.0)  # qbar_facemc masked ct 区域的 Godot 近似
+const FZ_QI_FACE_IMAGE_SIZE: Vector2 = Vector2(56.0, 39.0)
 # 原版主气槽六边形不是从 qbar_mc 整帧裁图。
 # qbar_facemc 独立由 gradient back(picture_071/085) + front(sprite_96) 组合；
 # gradient 比 front 大 64x45，front 叠在其内侧约 (4,3)。
@@ -140,7 +140,7 @@ const PLAYER_POS_ORIGINAL_Y_OFFSET: float = -50.0
 # 原版 ui_fight 里 hpbarmc 的放置位置：mc_044.xml 中 hpbarmc matrix tx=400, ty=45.6。
 # FightBar.as 的 fadIn/fadOut 不是简单 alpha，而是让 hpbar_mc 跳到 fadin/fadout 标签后逐帧 nextFrame()，直到 fadin_fin/fadout_fin。
 const HPBAR_MC_ORIGIN: Vector2 = Vector2(400.0, 45.6)
-const ORIGINAL_UI_FPS: float = 24.0
+const ORIGINAL_UI_FPS: float = 30.0
 const HPBAR_FADIN_START_FRAME: float = 9.0
 const HPBAR_FADIN_FIN_FRAME: float = 24.0
 const HPBAR_FADOUT_START_FRAME: float = 34.0
@@ -173,10 +173,10 @@ const QI_NUM_SIZE: Vector2 = Vector2(11.0, 14.0)
 # 这里用底槽颜色遮掉静态帧里烘入的彩色条，再按 InsBar.setProcess 绘制真实分段颜色。
 const QI_TRACK_MASK_SIZE: Vector2 = Vector2(142.0, 13.0)
 const QI_TRACK_MASK_COLOR: Color = Color(0.0, 0.018, 0.020, 1.0)
-const FZ_QI_FRAME_OFFSET: Vector2 = Vector2(64.0, -43.0)
-const FZ_QI_FILL_OFFSET: Vector2 = Vector2(65.0, -25.0)
-const FZ_QI_READY_OFFSET: Vector2 = Vector2(114.0, -50.0)
-const FZ_QI_SP_OFFSET: Vector2 = Vector2(70.0, -48.0)
+const FZ_QI_FRAME_OFFSET: Vector2 = Vector2(-50.95, -22.95)
+const FZ_QI_FILL_OFFSET: Vector2 = Vector2(-50.75, -22.95)
+const FZ_QI_READY_OFFSET: Vector2 = Vector2(-17.85, -27.35)
+const FZ_QI_SP_OFFSET: Vector2 = Vector2(-50.95, -22.95)
 const FZ_QI_FACE_OFFSET: Vector2 = Vector2(69.0, -39.0)
 const FZ_QI_FACE_IMAGE_OFFSET: Vector2 = Vector2(76.0, -34.5)
 
@@ -192,12 +192,13 @@ const QIBAR_XML_FZ_FINAL_SCALE: float = 1.0
 const QIBAR_XML_FACE_FINAL_POS: Vector2 = Vector2(-10.55, 5.0)
 const QI_MAIN_FACE_OFFSET: Vector2 = QIBAR_XML_FACE_FINAL_POS - QIBAR_XML_MAIN_FINAL_POS
 const QIBAR_XML_READY_FINAL_POS: Vector2 = Vector2(18.1, -2.9)
-const ENERGY_FLASH_FRAME_STEP: float = 3.0
-
-const RED_DELAY_DEFAULT: float = 0.35
-const RED_DELAY_FLY: float = 0.75
-const RED_LERP_DOWN: float = 8.0
-const RED_LERP_UP: float = 18.0
+# FightBar.render runs at 60 Hz. MovieClip entrance/exit animations run at 30 Hz.
+var hud_tick_time := 0.0
+var red_hold := [0, 0]
+var red_landed := [false, false]
+var red_moving := [false, false]
+var hurt_phase := [0, 0]
+var energy_ticks := [0, 0]
 
 var p1_hp_target: float = 1.0
 var p2_hp_target: float = 1.0
@@ -205,10 +206,6 @@ var p1_hp_front: float = 1.0
 var p2_hp_front: float = 1.0
 var p1_hp_red: float = 1.0
 var p2_hp_red: float = 1.0
-var p1_last_hp_target: float = 1.0
-var p2_last_hp_target: float = 1.0
-var p1_red_delay: float = 0.0
-var p2_red_delay: float = 0.0
 var p1_energy_rate: float = 1.0
 var p2_energy_rate: float = 1.0
 var p1_qi_process: float = 0.0
@@ -343,6 +340,9 @@ var tex_time_join_slash: Texture2D
 var tex_infinity_text: Texture2D
 var tex_ready_text: Texture2D
 var tex_hits_text: Texture2D
+var tex_chakra_text: Texture2D
+var tex_chakra_text_alert: Texture2D
+var tex_spiritual_text_alert: Texture2D
 var tex_spiritual_text: Texture2D
 
 
@@ -393,8 +393,8 @@ func update_state(p1_node: Variant, p2_node: Variant, _p1_score: int, _p2_score:
 	p2_hp_target = clampf(p2_hp / p2_hp_max, 0.0, 1.0)
 	_update_hp_number(p1_hp_number_mc, int(round(p1_hp)))
 	_update_hp_number(p2_hp_number_mc, int(round(p2_hp)))
-	_update_red_delay(p1_node, true)
-	_update_red_delay(p2_node, false)
+	_read_hurt_phase(p1_node, 0)
+	_read_hurt_phase(p2_node, 1)
 
 	var p1_qi: float = _node_float(p1_node, "qi", 0.0)
 	var p2_qi: float = _node_float(p2_node, "qi", 0.0)
@@ -674,13 +674,13 @@ func _load_original_textures() -> void:
 		var qbar_path: String = QBAR_MOVIE_DIR + "%04d.png" % i
 		if ResourceLoader.exists(qbar_path):
 			tex_qbar_movie_frames.append(load(qbar_path) as Texture2D)
-	tex_fzqi_frame = _load_tex("qibar_fz_frame.png")
-	tex_fzqi_bar = _load_tex("qibar_fz_bar.png")
+	tex_fzqi_frame = _load_tex("native_fz_072.png")
+	tex_fzqi_bar = _load_tex("native_fz_073.png")
 	tex_fzqi_ready = _load_tex("qibar_fz_ready.png")
 	tex_sp_prompt = _load_tex("qibar_sp_prompt.png")
-	tex_qi_face_back = _load_tex("qibar_face_back.png")
-	tex_qi_face_gradient = _load_tex("qibar_face_gradient.png")
-	tex_qi_face_front = _load_tex("qibar_face_front.png")
+	tex_qi_face_back = _load_tex("native_fz_075.png")
+	tex_qi_face_gradient = _load_tex("native_fz_043.png")
+	tex_qi_face_front = _load_tex("native_fz_070.png")
 	tex_player_pos_p1 = _load_tex("player_pos_p1.png")
 	tex_player_pos_p2 = _load_tex("player_pos_p2.png")
 	tex_score_text = _load_tex("score_text.png")
@@ -690,6 +690,9 @@ func _load_original_textures() -> void:
 	tex_ready_text = _load_tex("ready_text.png")
 	tex_hits_text = _load_tex("hits_text.png")
 	tex_spiritual_text = _load_tex("spiritual_text.png")
+	tex_spiritual_text_alert = _load_tex("spiritual_text_alert.png")
+	tex_chakra_text = _load_tex("chakra_text.png")
+	tex_chakra_text_alert = _load_tex("chakra_text_alert.png")
 
 
 func _build_original_layout(p1_character: String, p2_character: String) -> void:
@@ -838,8 +841,8 @@ func _build_hp_numbers_and_spiritual() -> void:
 	p2_hp_number_mc.z_index = 90
 	add_child(p2_hp_number_mc)
 
-	p1_spiritual_text = _tex_rect("P1SpiritualText", tex_spiritual_text, _original_spiritual_position(true), ENERGY_BAR_TXTMC_SIZE, false)
-	p2_spiritual_text = _tex_rect("P2SpiritualText", tex_spiritual_text, _original_spiritual_position(false), ENERGY_BAR_TXTMC_SIZE, false)
+	p1_spiritual_text = _tex_rect("P1SpiritualText", _energy_label_texture(current_p1_character, false), _original_spiritual_position(true), _energy_label_texture(current_p1_character, false).get_size(), false)
+	p2_spiritual_text = _tex_rect("P2SpiritualText", _energy_label_texture(current_p2_character, false), _original_spiritual_position(false), _energy_label_texture(current_p2_character, false).get_size(), false)
 	p1_spiritual_text.z_index = 70
 	p2_spiritual_text.z_index = 70
 	add_child(p1_spiritual_text)
@@ -890,17 +893,26 @@ func _build_qi_side(is_p1: bool) -> void:
 	# O 支援/换人已按你的要求忽略；这里保留 HUD 资源与 fzqi/破招提示显示逻辑。
 	var qi_face_back: TextureRect = _tex_rect("P1QiFaceBack" if is_p1 else "P2QiFaceBack", tex_qi_face_back, base + FZ_QI_FACE_OFFSET, FZ_QI_FACE_SIZE, not is_p1)
 	var qi_face_image: TextureRect = _face_rect("P1QiFaceImage" if is_p1 else "P2QiFaceImage", current_p1_character if is_p1 else current_p2_character, base + FZ_QI_FACE_IMAGE_OFFSET, FZ_QI_FACE_IMAGE_SIZE, not is_p1)
+	qi_face_image.texture = preload("res://scripts/character/OriginalAssist.gd").portrait(GameData.p1_assist if is_p1 else GameData.p2_assist)
+	var portrait_mask := ShaderMaterial.new()
+	portrait_mask.shader = preload("res://scripts/ui/AssistPortrait.gdshader")
+	qi_face_image.material = portrait_mask
 	# 主气槽 facemc 前框按原版 qbar_facemc 子层重建：
 	# gradient back 独立一层，front 黑色六边形/青色边框再压上去；不再从 qbar_mc 整帧裁切。
 	var qi_face_gradient: TextureRect = _tex_rect("P1QiFaceGradient" if is_p1 else "P2QiFaceGradient", tex_qi_face_gradient, _qi_main_face_gradient_position(is_p1, base, Vector2.ZERO), QI_FACE_GRADIENT_SIZE, not is_p1)
 	var qi_face_front: TextureRect = _tex_rect("P1QiFaceFront" if is_p1 else "P2QiFaceFront", tex_qi_face_front, _qi_main_face_position(is_p1, base, Vector2.ZERO), FZ_QI_FACE_SIZE, not is_p1)
 	var fz_frame: TextureRect = _tex_rect("P1FzQiFrame" if is_p1 else "P2FzQiFrame", tex_fzqi_frame, base + FZ_QI_FRAME_OFFSET, FZ_QI_FRAME_SIZE, not is_p1)
 	var fz_bar: TextureRect = _tex_rect("P1FzQiBar" if is_p1 else "P2FzQiBar", tex_fzqi_bar, base + FZ_QI_FILL_OFFSET, FZ_QI_FILL_SIZE, not is_p1)
-	var fz_ready: TextureRect = _tex_rect("P1FzQiReady" if is_p1 else "P2FzQiReady", tex_fzqi_ready, base + FZ_QI_READY_OFFSET, Vector2(58.0, 18.0), not is_p1)
+	var meter := ShaderMaterial.new()
+	meter.shader = preload("res://scripts/ui/AssistMeter.gdshader")
+	fz_bar.material = meter
+	var fz_ready: TextureRect = _tex_rect("P1FzQiReady" if is_p1 else "P2FzQiReady", tex_fzqi_ready, base + FZ_QI_READY_OFFSET, Vector2(58.0, 18.0), false)
 	var sp_prompt: TextureRect = _tex_rect("P1SpPrompt" if is_p1 else "P2SpPrompt", tex_sp_prompt, base + FZ_QI_SP_OFFSET, Vector2(64.0, 18.0), not is_p1)
 	qi_face_back.z_index = 26
 	qi_face_image.z_index = 27
-	qi_face_gradient.z_index = 28
+	qi_face_gradient.z_index = 17
+	qi_face_gradient.size = Vector2(64,45)
+	qi_face_front.size = Vector2(55,37)
 	qi_face_front.z_index = 29
 	fz_frame.z_index = 18
 	fz_bar.z_index = 19
@@ -1432,19 +1444,22 @@ func _apply_fzqi_positions(is_p1: bool, delta: Vector2) -> void:
 	var fz_scale: float = _qibar_fz_scale(qibar_timeline_frame)
 	var ready_extra: Vector2 = _qibar_ready_extra_delta(qibar_timeline_frame)
 
-	_set_tex_transform(face_back, base + FZ_QI_FACE_OFFSET + delta + fz_extra, fz_scale)
-	_set_tex_transform(face_image, base + FZ_QI_FACE_IMAGE_OFFSET + delta + fz_extra, fz_scale)
+	var face_pos := _qi_main_face_position(is_p1, base, delta)
+	var face_scale := _qibar_face_scale(qibar_timeline_frame)
+	_set_tex_transform(face_back, face_pos, face_scale)
+	_set_tex_transform(face_image, face_pos, face_scale)
 	# 主气槽 facemc 按 mc_026.xml 的 facemc Matrix 运动，不跟 fzqibar 的 Matrix 走。
-	_set_tex_transform(face_gradient, _qi_main_face_gradient_position(is_p1, base, delta), _qibar_face_scale(qibar_timeline_frame))
-	_set_tex_transform(face_front, _qi_main_face_position(is_p1, base, delta), _qibar_face_scale(qibar_timeline_frame))
-	_set_tex_transform(frame, base + FZ_QI_FRAME_OFFSET + delta + fz_extra, fz_scale)
+	var fz_pos := _assistant_part_position(is_p1,base,FZ_QI_FRAME_OFFSET,FZ_QI_FRAME_SIZE.x) + delta + Vector2(fz_extra.x if is_p1 else -fz_extra.x,fz_extra.y)
+	_set_tex_transform(face_gradient, fz_pos+Vector2.ONE*fz_scale, fz_scale)
+	_set_tex_transform(face_front, face_pos+Vector2(0,1)*face_scale, face_scale)
+	_set_tex_transform(frame, fz_pos, fz_scale)
 	if bar != null:
-		var bar_pos: Vector2 = base + FZ_QI_FILL_OFFSET + delta + fz_extra
-		if not is_p1:
-			bar_pos.x += FZ_QI_FILL_SIZE.x - bar.size.x
-		_set_tex_transform(bar, bar_pos, fz_scale)
-	_set_tex_transform(sp, base + FZ_QI_SP_OFFSET + delta + fz_extra, fz_scale)
-	_set_tex_transform(ready_tex, base + FZ_QI_READY_OFFSET + delta + ready_extra, 1.0)
+		_set_tex_transform(bar, fz_pos+Vector2(0.2 if is_p1 else 1.8,0)*fz_scale, fz_scale)
+	_set_tex_transform(sp, fz_pos, fz_scale)
+	_set_tex_transform(ready_tex, _assistant_part_position(is_p1,base,FZ_QI_READY_OFFSET,58)+delta+Vector2(ready_extra.x if is_p1 else -ready_extra.x,ready_extra.y), 1.0)
+
+func _assistant_part_position(is_p1: bool, base: Vector2, offset: Vector2, width: float) -> Vector2:
+	return base + Vector2(offset.x if is_p1 else QI_FRAME_SIZE.x-offset.x-width,offset.y)
 
 
 func _apply_time_positions(delta: Vector2) -> void:
@@ -1640,29 +1655,51 @@ func _segment_t(f: float, a: float, b: float) -> float:
 	return _flash_ease_out(clampf((f - a) / (b - a), 0.0, 1.0))
 
 
+func _read_hurt_phase(node: Variant, side: int) -> void:
+	var action := _node_string(node, "current_action", "")
+	if action in ["hurt", "knock_fly", "knock_fall", "hurt_fly"]:
+		hurt_phase[side] = 1
+	elif action in ["knock_bounce", "knock_down"]:
+		hurt_phase[side] = 2
+	else:
+		hurt_phase[side] = 0
+
+
 func _update_hp_animation(delta: float) -> void:
+	if red_moving[0] and p1_hp_target != p1_hp_front:
+		p1_hp_red = p1_hp_front
+		red_moving[0] = false
+	if red_moving[1] and p2_hp_target != p2_hp_front:
+		p2_hp_red = p2_hp_front
+		red_moving[1] = false
 	p1_hp_front = p1_hp_target
 	p2_hp_front = p2_hp_target
-	if p1_red_delay > 0.0:
-		p1_red_delay -= delta
-	else:
-		p1_hp_red = _move_rate(p1_hp_red, p1_hp_target, delta)
-	if p2_red_delay > 0.0:
-		p2_red_delay -= delta
-	else:
-		p2_hp_red = _move_rate(p2_hp_red, p2_hp_target, delta)
+	hud_tick_time += delta * 60.0
+	while hud_tick_time >= 0.999999:
+		hud_tick_time = maxf(0.0, hud_tick_time - 1.0)
+		p1_hp_red = _red_tick(0, p1_hp_red, p1_hp_target)
+		p2_hp_red = _red_tick(1, p2_hp_red, p2_hp_target)
+		energy_ticks[0] = (energy_ticks[0]+1)%6 if p1_energy_rate < 0.3 and not p1_energy_overload else 0
+		energy_ticks[1] = (energy_ticks[1]+1)%6 if p2_energy_rate < 0.3 and not p2_energy_overload else 0
 
 
-func _move_rate(cur: float, target: float, delta: float) -> float:
-	# 原版 FighterHpBar.as：redbar.scaleX += diffRed * addRateRed；
-	# 掉血时 addRateRed=0.1，回血/恢复时 addRateRed=0.02。这里按 24FPS 换成 delta 版本，避免帧率变化导致红条速度不一致。
-	var per_frame_add: float = 0.1 if target < cur else 0.02
-	var frame_count: float = maxf(0.0, delta * ORIGINAL_UI_FPS)
-	var factor: float = 1.0 - pow(1.0 - per_frame_add, frame_count)
-	var next_value: float = cur + (target - cur) * clampf(factor, 0.0, 1.0)
-	if absf(next_value - target) < 0.005:
-		return target
-	return next_value
+func _red_tick(side: int, current: float, target: float) -> float:
+	match hurt_phase[side]:
+		1: red_hold[side] = 100
+		2:
+			if red_hold[side] > 0:
+				if not red_landed[side]:
+					red_hold[side] = 90
+					red_landed[side] = true
+				else:
+					red_hold[side] -= 1
+		_:
+			red_hold[side] = 0
+			red_landed[side] = false
+	if red_hold[side] > 0: return current
+	var diff := target - current
+	red_moving[side] = absf(diff) >= 0.01
+	return current + diff * (0.1 if diff < 0 else 0.02) if red_moving[side] else target
 
 
 func _apply_hp_sizes() -> void:
@@ -1702,8 +1739,8 @@ func _apply_energy_sizes() -> void:
 	var p2_delta: Vector2 = _mc040_delta_p2_energy(hpbar_timeline_frame)
 	_set_tex_width(p1_energy_bar, P1_ENERGY_POS + ENERGY_FILL_OFFSET + p1_delta, ENERGY_FILL_SIZE.x, p1_energy_rate, false)
 	_set_tex_width(p2_energy_bar, P2_ENERGY_POS + ENERGY_FILL_OFFSET + p2_delta, ENERGY_FILL_SIZE.x, p2_energy_rate, true)
-	_apply_energy_bar_texture(p1_energy_bar, p1_energy_rate, p1_energy_overload)
-	_apply_energy_bar_texture(p2_energy_bar, p2_energy_rate, p2_energy_overload)
+	_apply_energy_state(p1_energy_bar, p1_spiritual_text, current_p1_character, p1_energy_rate, p1_energy_overload)
+	_apply_energy_state(p2_energy_bar, p2_spiritual_text, current_p2_character, p2_energy_rate, p2_energy_overload)
 
 
 func _qi_bar_full_width(index: int) -> float:
@@ -1839,10 +1876,10 @@ func _apply_fzqi_process(is_p1: bool) -> void:
 	var alpha: float = _current_qi_alpha()
 	var show_fz: bool = rate > 0.001 and alpha > 0.01
 	if face_back != null:
-		face_back.visible = show_fz
+		face_back.visible = alpha > 0.01
 		face_back.modulate.a = alpha
 	if face_image != null:
-		face_image.visible = show_fz
+		face_image.visible = alpha > 0.01
 		face_image.modulate.a = alpha
 	if face_gradient != null:
 		face_gradient.visible = (alpha > 0.01) and not _using_qbar_movie_timeline()
@@ -1851,12 +1888,12 @@ func _apply_fzqi_process(is_p1: bool) -> void:
 		face_front.visible = (alpha > 0.01) and not _using_qbar_movie_timeline()
 		face_front.modulate.a = alpha
 	if frame != null:
-		frame.visible = show_fz
+		frame.visible = alpha > 0.01
 		frame.modulate.a = alpha
 	if bar != null:
 		bar.visible = show_fz
 		bar.modulate.a = alpha
-		_set_tex_width(bar, base + FZ_QI_FILL_OFFSET, FZ_QI_FILL_SIZE.x, rate, from_right)
+		bar.material.set_shader_parameter("progress",rate)
 	if ready_tex != null:
 		ready_tex.visible = rate >= 1.0 and alpha > 0.01
 		if ready_tex.visible:
@@ -1875,44 +1912,31 @@ func _update_energy_flash() -> void:
 		base_alpha = 1.0
 	_apply_energy_visual(p1_energy_bar, base_alpha)
 	_apply_energy_visual(p2_energy_bar, base_alpha)
-	_apply_energy_bar_texture(p1_energy_bar, p1_energy_rate, p1_energy_overload)
-	_apply_energy_bar_texture(p2_energy_bar, p2_energy_rate, p2_energy_overload)
+	_apply_energy_state(p1_energy_bar, p1_spiritual_text, current_p1_character, p1_energy_rate, p1_energy_overload)
+	_apply_energy_state(p2_energy_bar, p2_spiritual_text, current_p2_character, p2_energy_rate, p2_energy_overload)
 
 
-func _apply_energy_bar_texture(bar: TextureRect, rate: float, overload: bool) -> void:
-	if bar == null:
+func _energy_label_texture(character: String, alert: bool) -> Texture2D:
+	if character in ["naruto", "sasuke"]:
+		return tex_chakra_text_alert if alert else tex_chakra_text
+	return tex_spiritual_text_alert if alert else tex_spiritual_text
+
+
+func _apply_energy_state(bar: TextureRect, label: TextureRect, character: String, rate: float, overload: bool) -> void:
+	if bar == null or label == null:
 		return
+	var flash: bool = rate < 0.3 and energy_ticks[0 if bar == p1_energy_bar else 1] >= 3
+	label.texture = _energy_label_texture(character, flash or overload)
 	if overload:
 		bar.texture = tex_energy_fill_overload
-		return
-	# 原版 EnergyBar.InsBar.flash(): 每 3 个 render 帧在 bar frame1 / frame2 间切换。
-	if rate < 0.3:
-		var frame_id: int = int(floor(flash_time * ORIGINAL_UI_FPS / ENERGY_FLASH_FRAME_STEP)) % 2
-		bar.texture = tex_energy_fill_frame2 if frame_id == 0 else tex_energy_fill_frame1
-		return
-	bar.texture = tex_energy_fill_frame1
+	else:
+		bar.texture = tex_energy_fill_frame2 if flash else tex_energy_fill_frame1
 
 
 func _apply_energy_visual(bar: TextureRect, base_alpha: float) -> void:
 	if bar == null:
 		return
 	bar.modulate = Color(1.0, 1.0, 1.0, base_alpha)
-
-func _update_red_delay(node: Variant, is_p1: bool) -> void:
-	var current: float = p1_hp_target if is_p1 else p2_hp_target
-	var last: float = p1_last_hp_target if is_p1 else p2_last_hp_target
-	if current < last - 0.001:
-		var action_name: String = _node_string(node, "current_action", "")
-		var delay: float = RED_DELAY_FLY if action_name.begins_with("knock") or action_name == "hurt_fly" else RED_DELAY_DEFAULT
-		if is_p1:
-			p1_red_delay = delay
-		else:
-			p2_red_delay = delay
-	if is_p1:
-		p1_last_hp_target = current
-	else:
-		p2_last_hp_target = current
-
 
 func _set_bar_width(bar: ColorRect, base_pos: Vector2, full_width: float, rate: float, from_right: bool) -> void:
 	if bar == null:
@@ -1951,19 +1975,15 @@ func _apply_hp_number_positions(is_p1: bool, delta: Vector2) -> void:
 
 
 func _original_spiritual_position(is_p1: bool) -> Vector2:
-	# FightBar.as 创建 EnergyBar(_ui.energy1 / _ui.energy2)。
-	# EnergyBar.as 的 setDirect(-1) 只把 txtmc 再次翻转，保证 2P 文字不倒置。
-	# 注意：txtmc 是 mc_029 容器原点，真正可见的 SPIRITUAL 位图 picture_092 还带有
-	# mc_029/mc_027/mc_015 内部矩阵偏移，Godot 必须把这个偏移一起算进去。
-	if is_p1:
-		return HPBAR_MC_ORIGIN + HPBAR_MC_ENERGY1_POS + ENERGY_BAR_TXTMC_POS + ENERGY_BAR_TXTMC_BITMAP_OFFSET
+	var character := current_p1_character if is_p1 else current_p2_character
+	var energy := HPBAR_MC_ENERGY1_POS if is_p1 else HPBAR_MC_ENERGY2_POS
+	# EnergyBar mirrors the container and counter-mirrors txtmc on P2.
+	var text_origin := ENERGY_BAR_TXTMC_POS
+	if not is_p1:
+		text_origin.x *= -1.0
+	var bitmap_offset := Vector2(-11,-6) if character in ["naruto", "sasuke"] else ENERGY_BAR_TXTMC_BITMAP_OFFSET
+	return HPBAR_MC_ORIGIN + energy + text_origin + bitmap_offset
 
-	# P2 原版：energy2 外层 a=-1 镜像，txtmc 再 scaleX=-1 修正文字方向。
-	# 因为 Godot 这里直接绘制未翻转的 picture_092，所以需要取镜像后可见位图的左上角：
-	# x = hpbar.x + energy2.tx - (txtmc.x + bitmap_offset.x + bitmap_width)
-	var p2_x: float = HPBAR_MC_ORIGIN.x + HPBAR_MC_ENERGY2_POS.x - (ENERGY_BAR_TXTMC_POS.x + ENERGY_BAR_TXTMC_BITMAP_OFFSET.x + ENERGY_BAR_TXTMC_SIZE.x)
-	var p2_y: float = HPBAR_MC_ORIGIN.y + HPBAR_MC_ENERGY2_POS.y + ENERGY_BAR_TXTMC_POS.y + ENERGY_BAR_TXTMC_BITMAP_OFFSET.y
-	return Vector2(p2_x, p2_y)
 
 
 func _apply_spiritual_positions(is_p1: bool, delta: Vector2) -> void:
@@ -2187,14 +2207,9 @@ func _load_face_bar_texture(character: String) -> Texture2D:
 
 	var candidates: Array[String] = []
 
-	# 当前项目的 Aizen 使用原版 start_frame=1 队长蓝染。
-	# 在 BleachVsNaruto-master/shared/assets/assets/config/fighter.json 中：
-	#   id="aizen"    -> face_bar="aizen_captain_m.png"
-	#   id="aizen_gz" -> face_bar="aizen_m.png"
-	# 之前直接按 OpenBleachVsNaruto 旧 fighter.xml 取 aizen_m，会误用白衣/叛变蓝染头像。
+	# OpenBleachVsNaruto fighter.xml assigns bar_cls="aizen_m" to aizen.
 	match key:
 		"aizen":
-			candidates.append("res://assets/face/aizen_captain_m.png")
 			candidates.append("res://assets/face/aizen_m.png")
 		"aizen_gz", "aizen_rebel", "aizen_rebellion":
 			candidates.append("res://assets/face/aizen_m.png")

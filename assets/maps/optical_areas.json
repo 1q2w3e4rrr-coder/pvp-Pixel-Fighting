@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "source": "Original bundled FighterTester.swf getArea() runtime observations",
+  "source_sha256": "d202954529c3028d0f20675a9546cfe0ce959f7bbf0aa34b4e4b1b049fef3982",
+  "semantics": "BaseGameSprite construction bounds translated by x/y, never mirrored. FighterMain retains its last non-null WORLD body rectangle.",
+  "assistants": {
+    "hinata": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "minato": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "kenpachi": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "uryuu": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "attackers": {
+    "aizen": {
+      "zh3mc": [
+        -13.95,
+        2811.3,
+        42,
+        7327.35
+      ],
+      "bsmc": [
+        -150,
+        -161,
+        300,
+        300
+      ]
+    },
+    "naruto": {
+      "kj2mc": [
+        -19,
+        -47.45,
+        44,
+        50
+      ],
+      "kj2mc2": [
+        -20,
+        -45.9,
+        53,
+        49.95
+      ],
+      "cbsmc": [
+        -20.55,
+        -33,
+        255.1,
+        211
+      ],
+      "sbsmc": [
+        -131.7,
+        -181,
+        60.0,
+        70
+      ]
+    },
+    "sasuke": {
+      "cbsmc": [
+        0,
+        0,
+        64.5,
+        59.4
+      ]
+    }
+  }
+}

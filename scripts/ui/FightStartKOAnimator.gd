@@ -31,11 +31,9 @@ const SEQ_DIR: String = "res://assets/ui/fight/startko_sequences/"
 const TEX_DIR: String = "res://assets/ui/fight/announcer/"
 const FIGHT_SFX_DIR: String = "res://assets/sfx/fight/"
 
-# 原版 FightUI.showStart() 把 startKOmc.y 设为 -50。
-# 当前 FFDec 逐帧导出的 start 序列保留了较大的透明舞台边距，实际 Round/Fight 视觉中心比原版截图略低。
-# Step84：只对 start 序列做显示层微调，不影响 KO / Winner / TimeOver 的原版 y=0。
-const START_SEQUENCE_VISUAL_Y: float = -70.0
-const END_SEQUENCE_VISUAL_Y: float = 0.0
+# Stable visible bounds on the 800×600 stage. Keep authored motion within each segment.
+const ROUND_OFFSET := Vector2(52, -98)
+const FIGHT_OFFSET := Vector2(-3, -103)
 
 var sprite: TextureRect
 var playing: bool = false
@@ -58,6 +56,7 @@ var tex_blank: Texture2D
 
 
 func _ready() -> void:
+	set_meta("keep_round_end_ui", true)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tex_blank = _load_fallback_tex("blank.png")
 	_build_nodes()
@@ -102,7 +101,7 @@ func _process(delta: float) -> void:
 	if not playing:
 		return
 	elapsed += delta
-	var virtual_frame: int = label_frame + int(floor(elapsed * FPS))
+	var virtual_frame: int = label_frame + int(floor(elapsed * FPS + 0.000001))
 	if virtual_frame != last_virtual_frame:
 		last_virtual_frame = virtual_frame
 		_apply_sequence_frame(virtual_frame - label_frame)
@@ -131,22 +130,12 @@ func _start_sequence(seq_name: String, first_frame: int, end_frame: int) -> void
 		current_sequence_frame_map = _build_start_round1_frame_map()
 	else:
 		current_sequence_frame_map.clear()
-	_apply_original_startko_position(seq_name)
+	modulate.a = 1.0
+	sprite.modulate.a = 1.0
+	sprite.visible = true
 	playing = true
 	visible = true
 	_apply_sequence_frame(0)
-
-
-func _apply_original_startko_position(seq_name: String) -> void:
-	if sprite == null:
-		return
-	# 原版 FightUI.showStart: ui.startKOmc.y = -50。
-	# 但当前 FFDec 序列外框保留透明边距，视觉上 Round/Fight 偏低；
-	# Step84 按截图反馈把 start 序列再上移 20px。KO/TimeOver/Winner 仍按原版 y=0。
-	if seq_name == "start":
-		sprite.position = Vector2(0.0, START_SEQUENCE_VISUAL_Y)
-	else:
-		sprite.position = Vector2(0.0, END_SEQUENCE_VISUAL_Y)
 
 
 func _update_original_events(virtual_frame: int) -> void:
@@ -177,21 +166,19 @@ func _apply_sequence_frame(local_frame: int) -> void:
 		idx = current_sequence_frame_map[clampi(local_frame, 0, current_sequence_frame_map.size() - 1)]
 	idx = clampi(idx, 0, current_sequence.size() - 1)
 	sprite.texture = current_sequence[idx]
+	sprite.size = sprite.texture.get_size()
+	match mode:
+		"start": sprite.position = FIGHT_OFFSET if idx >= 46 else ROUND_OFFSET
+		"ko": sprite.position = Vector2(-3, 0)
+		"timeover", "drawgame": sprite.position = Vector2(-3, -28)
+		_: sprite.position = Vector2(516 if mode.begins_with("winner_p2") else 0, 30)
 
 
 func _build_start_round1_frame_map() -> Array[int]:
 	var result: Array[int] = []
-	# start sequence local frame = virtual_frame - START_LABEL_FRAME.
-	# FFDec 逐帧导出不会执行 mc_043 中的 go:fight 标签，所以会把 Round 2 过渡帧导出来。
-	# 从上传的 startKO 序列可见 Round 2 出现在 local 43..47 左右；原版运行到 go:fight 会跳过它。
-	# 本项目固定单回合 Round 1，因此 local>=42 直接映射到 Fight 段，保证不会显示 Round 2。
-	var max_local: int = START_COMPLETE_FRAME - START_LABEL_FRAME
-	var raw_max: int = max(0, current_sequence.size() - 1)
-	for i: int in range(max_local + 1):
-		if i >= 42:
-			result.append(clampi(i + 6, 0, raw_max))
-		else:
-			result.append(clampi(i, 0, raw_max))
+	# Hold Round 1 across the unused round-number frames. Preserve the Fight entrance.
+	for i in range(START_COMPLETE_FRAME - START_LABEL_FRAME + 1):
+		result.append(41 if i >= 42 and i <= 45 else i)
 	return result
 
 
@@ -221,10 +208,6 @@ func _build_nodes() -> void:
 	sprite = TextureRect.new()
 	sprite.name = "StartKOSequence"
 	sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# startKOmc 在 ui_fight(mc_044) 中没有额外 Matrix，x=0。
-	# 原版 FightUI.showStart() 设置 startKOmc.y = -50；
-	# KO / TimeOver 分支设置 startKOmc.y = 0。
-	# 这里保持 FFDec 导出的原始像素尺寸，不居中、不拉伸。
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sprite.stretch_mode = TextureRect.STRETCH_SCALE

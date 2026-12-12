@@ -4,6 +4,14 @@ signal frame_event(action_name: String, event_data: Dictionary)
 signal action_finished(action_name: String)
 
 var sprite: Sprite2D
+var visual_root := Node2D.new()
+var published_position := Vector2.ZERO
+var pending_air_bisha_stop := false
+# Retain recently displayed frames so short loops do not reopen textures every cycle.
+const FRAME_CACHE_CAPACITY := 48
+var frame_textures: Dictionary[String, Texture2D] = {}
+var frame_slots: Array[String] = []
+var next_frame_slot := 0
 
 var manifest_path: String = ""
 var manifest_base_dir: String = "res://assets/characters/aizen/"
@@ -16,12 +24,27 @@ const ORIGINAL_AIZEN_WIN_STOP_FRAME: int = 33  # Aizen Step75：按用户要求�
 var frame_timer: float = 0.0
 var fps: float = 30.0
 
+var combat_frozen := false
+var cinematic_animation_only := false
+var original_transforming := false
+var original_last_process_tick := -1
+var original_external_motion_tick := -1
+var original_action_grants: Dictionary = {}
 var facing: int = 1
 
 var ground_y: float = 350.0
 var velocity_y: float = 0.0
 var gravity: float = 1350.0
-var jump_speed: float = -620.0
+var jump_power := 15.0
+var move_speed := 180.0
+var heavy := 2.0
+var original_wall_velocity := 0.0
+var opponent: Node2D
+var idle_turn_time := 0.0
+var jump_active := false
+var jump_delay_ticks := 0
+var jump_tick_remainder := 0.0
+var jump_fall_speed := 0.0
 var in_air: bool = false
 
 # 原版 FighterMain.as: jumpTimes=2, airHitTimes=1。
@@ -56,6 +79,9 @@ var energy_add_gap: float = 0.0
 
 # 防御命中/破防的最小实现。原版防御时受击会扣少量 HP、消耗 energy，并短暂停住。
 var defense_hold_timer: float = 0.0
+var original_defense_input_held := false
+var original_defense_frame_delay := 0
+var original_defense_hitting := false
 var defense_hit_timer: float = 0.0
 
 var velocity_x: float = 0.0
@@ -82,6 +108,14 @@ var hurt_fly_hity: float = 0.0
 
 # 原版 setHurtAction：当前动作被打时不进入普通受击，而是转入指定反击动作。
 var original_hurt_action: String = ""
+var original_just_hurt_resume := false
+var original_hurt_hit_id := ""
+var original_defense_hit_id := ""
+
+func original_just_hit(hit_id: String, include_defense: bool = false) -> bool:
+	if original_hurt_hit_id != "": return original_hurt_hit_id == hit_id
+	return include_defense and original_defense_hit_id == hit_id
+
 # 原版 FighterMcCtrler.setSteelBody(v, isSuper)：钢体/霸体状态。
 # 普通钢体被打时不打断当前动作，按 doSteelHurt 扣 65% 伤害并耗 energy；
 # superSteelBody 扣 30% 伤害。遇到必杀/抓取/energyOverLoad 时普通钢体会退回 doHurt。
@@ -135,7 +169,6 @@ var original_special_color_previous_material: Material
 
 const ORIGINAL_FPS := 30.0
 const ORIGINAL_GAME_RENDER_FPS := 60.0
-const ORIGINAL_FIGHTER_SPEED_PER_FRAME := 6.0
 const HURT_FRAME_OFFSET := 3
 const HIT_SPEED_SCALE := 30.0
 const DEFENSE_LOSE_HP_RATE := 0.05
@@ -169,7 +202,8 @@ func ensure_sprite() -> void:
 	sprite = Sprite2D.new()
 	sprite.centered = true
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(sprite)
+	add_child(visual_root)
+	visual_root.add_child(sprite)
 
 
 func load_manifest() -> void:
@@ -187,6 +221,10 @@ func load_manifest() -> void:
 		return
 
 	manifest = data
+	# Flash BaseGameSprite.move scales velocity by 30 / FPS_GAME each render.
+	move_speed = float(manifest.get("speed", 6.0)) * ORIGINAL_FPS
+	jump_power = float(manifest.get("jump_power", 15.0))
+	heavy = float(manifest.get("heavy", 2.0))
 	character_id = str(manifest.get("character", character_id))
 	set_meta("character_id", character_id)
 	print("Loaded fighter manifest:", manifest_path, " character=", character_id)
@@ -280,7 +318,8 @@ func play_action(action_name: String) -> void:
 		# Naruto 原版普通 U/S+U 是 mc_ctrler.fire() 子弹，释放者只清残留速度；S+I/W+I/skill3 有原版根移动或 addAttacker，不能锁世界坐标。
 		should_anchor_world = action_name == "skill1" or action_name == "skill2"
 	else:
-		should_anchor_world = action_name == "skill1" or action_name == "skill2"
+		# Sasuke skill1 uses native moveToTarget; preserve its timeline displacement.
+		should_anchor_world = false
 
 	if should_anchor_world:
 		velocity_x = 0.0
@@ -291,14 +330,33 @@ func play_action(action_name: String) -> void:
 				position.y = ground_y
 			original_no_world_move_anchor_active = true
 			original_no_world_move_anchor_pos = position
-	elif action_name.begins_with("super"):
+	elif action_name in ["super","super_up","super_special","super_air"]:
 		# W+I / S+I 进入必杀时只清掉自由移动残留；位移交给原版 moveToTarget / moveOnce / setTouchFloor。
 		velocity_x = 0.0
 		damping_x = 0.0
 
+	if action_name == "idle":
+		idle_turn_time = 0.0
+		original_hurt_hit_id = ""
+		original_defense_hit_id = ""
+	else:
+		idle_turn_time = 0.0
+	if action_name not in ["jump_start", "jump", "jump_mid", "fall"]:
+		jump_active = false
+		jump_delay_ticks = 0
+	original_air_move_enabled = action_name in ["jump", "jump_mid", "fall"]
+	original_action_grants.clear()
 	current_action = action_name
+	if action_name == "defend": original_defense_frame_delay = 1
+	original_defend_recover_ticks = 2 if action_name == "defend_recover" else 0
+	pending_air_bisha_stop = action_name == "super_air"
 	frame_index = 0
+	# The fighter's MovieClip shares the 30 Hz render phase across action changes.
 	frame_timer = 0.0
+	if action_name in ["super_special_tf", "super_check"]:
+		frame_timer = 1.0 / ORIGINAL_GAME_RENDER_FPS
+	if uses_native_timing(action_name) and action_name not in ["super_up_hit","super_0","super_special_l","super_special_tf","super_special_hit","super_check"]:
+		frame_timer = fmod(movieclip_phase, 1.0 / ORIGINAL_FPS)
 	original_animation_stopped = false
 	fired_event_keys.clear()
 	original_hurt_action = ""
@@ -345,7 +403,7 @@ func is_grounded() -> bool:
 
 
 func can_ground_action() -> bool:
-	return is_grounded() and not is_busy()
+	return is_grounded() and not is_busy() and current_action not in ["defend","defend_recover"]
 
 
 func can_air_action() -> bool:
@@ -370,38 +428,25 @@ func set_facing(new_facing: int) -> void:
 
 	if sprite != null:
 		sprite.flip_h = facing < 0
+		if manifest.get("actions", {}).has(current_action):
+			apply_pose_registration(manifest.actions[current_action])
 
 
-func start_jump() -> void:
-	# 原版 FighterMcCtrler：地面 doJump 与空中 doAirJump 共用 jumpTimes。
-	# FighterMain.jumpTimes=2，因此 K 后在空中还能再 K 一次。
-	# 注意：空中二段跳不能被 jump/fall 的 action_locked 阻止。
+func start_jump() -> bool:
+	if in_hitstun or jump_delay_ticks > 0:
+		return false
 	if in_air:
-		start_original_air_jump()
-		return
-
-	if is_busy():
-		return
-
-	in_air = true
-	original_jump_times_left = max(0, original_jump_times_max - 1)
-	velocity_y = jump_speed
-	apply_gravity_enabled = true
-	play_action("jump_start")
-
-
-func start_original_air_jump() -> void:
-	if not in_air:
-		return
-	if original_jump_times_left <= 0:
-		return
-	if in_hitstun:
-		return
-
-	original_jump_times_left -= 1
-	velocity_y = jump_speed
-	apply_gravity_enabled = true
-	play_action("jump")
+		if original_jump_times_left <= 0:
+			return false
+		jump_delay_ticks = 1  # One native animation tick before an air jump.
+	else:
+		if is_busy():
+			return false
+		play_action("jump_start")
+		jump_delay_ticks = 2  # Two native animation ticks before leaving the ground.
+		jump_tick_remainder = 0.0
+	jump_active = true
+	return true
 
 
 func can_original_air_dash() -> bool:
@@ -428,30 +473,117 @@ func consume_original_air_action_limits() -> void:
 	original_jump_times_left = 0
 
 
+func prepare_original_air_action() -> void:
+	# GameMainLogic applies motion before FighterMcCtrler.doAction clears velocity.
+	if original_external_motion_tick == Engine.get_process_frames() or original_last_process_tick == Engine.get_process_frames(): return
+	update_physics(1.0/ORIGINAL_GAME_RENDER_FPS)
+	update_horizontal_motion(1.0/ORIGINAL_GAME_RENDER_FPS)
+	original_external_motion_tick = Engine.get_process_frames()
+	velocity_x = 0.0
+	velocity_y = 0.0
+
 func start_air_attack() -> void:
 	if not can_original_air_action():
 		return
 
+	update_physics(1.0/ORIGINAL_GAME_RENDER_FPS)
+	update_horizontal_motion(1.0/ORIGINAL_GAME_RENDER_FPS)
+	original_external_motion_tick = Engine.get_process_frames()
+	flash_vertical_damping += 3.0 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
+	velocity_x = 0.0
+	velocity_y = 0.0
 	original_air_hit_times_left -= 1
 	original_jump_times_left = 0
 	play_action("jump_attack")
 
 
+var original_defend_recover_ticks := 0
+var movieclip_phase := 1.0 / ORIGINAL_GAME_RENDER_FPS
+var original_emitting_timeline_frame := false
+var original_timeline_control_tick_pending := false
+var original_root_animation_stepped := false
+var original_body_cached_frames: Dictionary = {}
+
 func _process(delta: float) -> void:
+	original_last_process_tick = Engine.get_process_frames()
+	if combat_frozen:
+		return
+	original_root_animation_stepped = false
 	var scaled_delta: float = delta * original_time_scale
+	var native_animation_tick := movieclip_phase + scaled_delta >= 1.0/ORIGINAL_FPS - 0.000001
+	movieclip_phase = fmod(movieclip_phase + scaled_delta, 1.0 / ORIGINAL_FPS)
+	if cinematic_animation_only:
+		update_animation(scaled_delta)
+		if original_root_animation_stepped: sample_original_body_frame()
+		if not cinematic_animation_only:
+			update_horizontal_motion(scaled_delta)
+		sync_flash_display()
+		return
+	set_meta("ghost_step_cooldown", maxf(0.0, float(get_meta("ghost_step_cooldown", 0.0)) - scaled_delta))
 	original_last_received_time_sec += scaled_delta
-	update_energy(scaled_delta)
-	update_defense_hold(scaled_delta)
+	# FighterMain.renderAnimate: FUZHU_QU_ADD_PERFRAME=0.2 at 30 Hz.
 	update_be_hit_gap(scaled_delta)
 	update_original_guard_break_timer(scaled_delta)
 	update_original_can_hurt_break_timer(scaled_delta)
-	update_hurt_timer(scaled_delta)
-	update_hurt_fly_state(scaled_delta)
 	update_original_special_color(scaled_delta)
-	update_animation(scaled_delta)
-	update_physics(scaled_delta)
-	update_horizontal_motion(scaled_delta)
+	var motion_first: bool = uses_native_timing(current_action)
+	if not motion_first:
+		update_animation(scaled_delta)
+	if original_map_bounds_resolver.is_valid():
+		original_map_bounds_resolver.call()
+	if original_external_motion_tick != Engine.get_process_frames():
+		update_physics(scaled_delta)
+		update_horizontal_motion(scaled_delta)
+	published_position = position
+	if pending_air_bisha_stop:
+		pending_air_bisha_stop = false
+		velocity_y = 0.0
+		flash_fall_speed = 0.0
+	# FighterMain.render clamps before the following 30 Hz renderAnimate increment.
+	energy = clampf(energy,0.0,energy_max)
+	fzqi = clampf(fzqi,0.0,fzqi_max)
+	if native_animation_tick:
+		if fzqi < fzqi_max: fzqi += 0.2
+		update_energy(1.0/ORIGINAL_FPS)
+	if original_just_hurt_resume and native_animation_tick:
+		original_just_hurt_resume = false
+		is_allow_be_hit = true
+	if motion_first:
+		update_animation(scaled_delta)
+	if native_animation_tick or original_root_animation_stepped:
+		sample_original_body_frame()
+	if original_timeline_control_tick_pending:
+		original_timeline_control_tick_pending = false
+		native_animation_tick = true
+	if native_animation_tick:
+		update_hurt_fly_state(1.0/ORIGINAL_FPS)
+		update_hurt_timer(1.0/ORIGINAL_FPS)
+		update_native_jump_animation()
+		update_defense_hold(1.0/ORIGINAL_FPS)
+		update_original_defense_animation()
+		if current_action == "idle" and is_instance_valid(opponent):
+			idle_turn_time += 1.0/ORIGINAL_FPS
+			if idle_turn_time >= 6.0/ORIGINAL_FPS - 0.000001:
+				set_facing(-1 if position.x > opponent.position.x else 1)
+				idle_turn_time = 0.0
 	apply_original_no_world_move_anchor()
+	sync_flash_display()
+
+# BaseGameSprite.render publishes the display coordinates before renderAnimate.
+# A timeline teleport can therefore change collision coordinates while the
+# previous display position remains visible until the next unpaused render.
+func sync_flash_display() -> void:
+	if uses_native_timing(current_action):
+		visual_root.position = (published_position-position)/scale
+	else:
+		visual_root.position = Vector2.ZERO
+
+func uses_native_timing(action: String) -> bool:
+	# Timing belongs to the simulation, independent of the texture export format.
+	return manifest.actions.has(action)
+
+func displayed_fighter_position() -> Vector2:
+	return position + visual_root.position*scale
 
 
 func apply_original_special_color_offset(offset: Vector3, min_time: float = 0.40) -> void:
@@ -465,7 +597,7 @@ shader_type canvas_item;
 uniform vec3 color_offset = vec3(0.0, 0.0, 0.0);
 
 void fragment() {
-	vec4 tex = texture(TEXTURE, UV) * COLOR;
+	vec4 tex = COLOR;
 	if (tex.a > 0.0) {
 		tex.rgb = clamp(tex.rgb + color_offset, vec3(0.0), vec3(1.0));
 	}
@@ -577,6 +709,8 @@ func is_original_world_position_locked() -> bool:
 func update_animation(delta: float) -> void:
 	if original_animation_stopped:
 		return
+	if current_action == "knock_fly" and hurt_fly_state == 1:
+		return
 
 	if not manifest.has("actions"):
 		return
@@ -597,8 +731,16 @@ func update_animation(delta: float) -> void:
 	frame_timer += delta
 	var frame_duration: float = 1.0 / fps
 
-	while frame_timer >= frame_duration:
-		frame_timer -= frame_duration
+	while frame_timer + 0.00000001 >= frame_duration:
+		frame_timer = maxf(0.0, frame_timer - frame_duration)
+		original_root_animation_stepped = true
+		if current_action == "defend_recover":
+			original_defend_recover_ticks -= 1
+			if original_defend_recover_ticks <= 0:
+				return_to_neutral_from_timeline()
+			return
+		if current_action == "defend" and frame_index >= mini(3,frames.size()-1):
+			return
 		frame_index += 1
 
 		# Step75/Step131：Aizen 仍按用户确认停在 win/0033；Naruto 不套 Aizen 截停，
@@ -612,6 +754,24 @@ func update_animation(delta: float) -> void:
 				return
 
 		if frame_index >= frames.size():
+			if bool(action.get("loop",false)):
+				frame_index = 0
+				fired_event_keys.clear()
+				update_frame()
+				emit_events_for_current_frame()
+				continue
+			if jump_active and current_action in ["jump", "jump_mid", "fall"]:
+				frame_index = frames.size() - 1
+				return
+			# These labels are contiguous on the original MovieClip; reaching the
+			# next label is not an idle() call and must preserve velocity/gravity.
+			if action.has("next_action") and has_original_action(str(action.next_action)):
+				current_action = str(action.next_action)
+				frame_index = 0
+				fired_event_keys.clear()
+				update_frame()
+				emit_events_for_current_frame()
+				return
 			handle_action_finished()
 			return
 
@@ -642,7 +802,22 @@ func emit_events_for_current_frame() -> void:
 			continue
 
 		fired_event_keys[key] = true
+		var emitting_action := current_action
+		var emitting_frame := frame_index
+		var previous_emitting := original_emitting_timeline_frame
+		original_emitting_timeline_frame = true
 		frame_event.emit(current_action, event_data)
+		original_emitting_timeline_frame = previous_emitting
+		if current_action != emitting_action or frame_index != emitting_frame:
+			return
+		for call_data: Dictionary in event_data.get("calls", []):
+			var semantic: Dictionary = call_data.get("semantic", {})
+			if semantic.get("type") == "loop_action" and semantic.get("target_label") == action.get("label") and frame_index > 0:
+				frame_index = 0
+				fired_event_keys.clear()
+				update_frame()
+				emit_events_for_current_frame()
+				return
 
 
 func return_to_neutral_from_timeline() -> void:
@@ -666,16 +841,21 @@ func return_to_neutral_from_timeline() -> void:
 	apply_gravity_enabled = true
 	clear_original_timeline_states()
 	if in_air:
-		if velocity_y < 0:
-			play_action("jump")
-		else:
-			play_action("fall")
+		# FighterMcCtrler.idle -> fall cancels horizontal skill momentum.
+		velocity_x = 0.0
+		play_action("fall")
+		set_original_touch_floor_action("land")
 	else:
 		play_action("idle")
 
 
 func handle_action_finished() -> void:
 	var finished_action: String = current_action
+	var action_data: Dictionary = manifest["actions"][finished_action]
+	var next_air_action: String = action_data.get("next_air_action", "")
+	if in_air and not in_hitstun and not next_air_action.is_empty() and has_original_action(next_air_action):
+		play_action(next_air_action)
+		return
 
 	if in_hitstun and finished_action == "hurt":
 		var action: Dictionary = manifest["actions"].get(current_action, {})
@@ -698,7 +878,7 @@ func handle_action_finished() -> void:
 
 	# 原版 Flash 从“砍4”会自然继续播放到后面的“砍4_QK”标签。
 	# 当前 PNG manifest 是按标签切开的，所以这里显式补上连续播放。
-	if finished_action == "atk4":
+	if finished_action == "atk4" and has_original_action("atk4_extra"):
 		play_action("atk4_extra")
 		return
 
@@ -764,21 +944,142 @@ func handle_action_finished() -> void:
 		play_action("idle")
 
 
+# FighterMain.jump, BaseGameSprite.renderVelocity/applayG. Upward damping
+# and downward gravity are separate in Flash. Simulate the 60 Hz render ticks.
+func update_normal_jump(delta: float) -> void:
+	jump_tick_remainder += delta * ORIGINAL_GAME_RENDER_FPS
+	while jump_active and jump_tick_remainder >= 1.0:
+		jump_tick_remainder -= 1.0
+		if in_air:
+			if velocity_y < 0.0:
+				position.y += velocity_y / ORIGINAL_GAME_RENDER_FPS
+				velocity_y = minf(0.0, velocity_y + 0.5 * ORIGINAL_FPS)
+			else:
+				jump_fall_speed = minf(12.0, jump_fall_speed + 0.6)
+				position.y += jump_fall_speed * 0.5
+		if in_air and velocity_y >= 0.0 and position.y >= ground_y:
+			break
+
+
+func update_native_jump_animation() -> void:
+	if not jump_active: return
+	if jump_delay_ticks > 0:
+		jump_delay_ticks -= 1
+		if jump_delay_ticks == 0:
+			original_jump_times_left -= 1
+			in_air = true
+			jump_fall_speed = 0.0
+			flash_fall_speed = 0.0
+			velocity_x = 0.0
+			damping_x = 0.0
+			velocity_y = -jump_power * ORIGINAL_FPS
+			play_action("jump")
+		return
+	if current_action == "jump" and velocity_y > -jump_power*ORIGINAL_FPS*0.35:
+		play_action("jump_mid")
+
+
+var original_map_bounds_resolver: Callable
+var stage_platforms: Array[Rect2] = []
+var stage_geometry_configured := false
+var original_floor_contact := -1
+var stage_bottom_y: float
+var flash_fall_speed := 4.0
+var flash_vertical_damping := 0.0
+
+func configure_stage_geometry(bottom: float, platforms: Array[Rect2]) -> void:
+	stage_bottom_y = bottom
+	ground_y = bottom
+	stage_platforms = platforms.duplicate()
+	stage_geometry_configured = true
+	original_floor_contact = -1
+
+func get_stage_platforms() -> Array[Rect2]:
+	return stage_platforms
+
+func platform_contains(floor: Rect2, point: Vector2) -> bool:
+	return point.x > floor.position.x and point.x < floor.end.x and absf(point.y-floor.position.y)<5.0
+
+func find_stage_platform(point: Vector2) -> int:
+	var floors := get_stage_platforms()
+	for i in floors.size():
+		if platform_contains(floors[i],point): return i
+	return -1
+
+func find_original_floor_contact() -> int:
+	var floors := get_stage_platforms()
+	if original_floor_contact >= 0 and original_floor_contact < floors.size():
+		if platform_contains(floors[original_floor_contact],position): return original_floor_contact
+		original_floor_contact = -1
+		return -1
+	original_floor_contact = find_stage_platform(position)
+	return original_floor_contact
+
+func start_platform_drop() -> bool:
+	if in_air or in_hitstun or original_defense_hitting or ground_y >= stage_bottom_y - 0.001:
+		return false
+	if current_action not in ["idle","walk","defend"]: return false
+	clear_original_timeline_states()
+	original_jump_times_left = 0
+	original_air_hit_times_left = 0
+	original_defense_hitting = false
+	defense_hit_timer = 0.0
+	play_action("fall")
+	original_air_move_enabled = false
+	velocity_y = 5.0 * ORIGINAL_FPS
+	damping_x = 0.0
+	flash_vertical_damping = 1.0 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
+	position.y += 1.0
+	in_air = true
+	set_original_touch_floor_action("land")
+	return true
+
 func update_physics(delta: float) -> void:
 	if original_move_target_bound:
 		velocity_y = 0.0
 		return
-
-	if not in_air:
+	var native_motion := not jump_active and not pending_air_bisha_stop
+	if native_motion:
+		update_native_physics(delta)
 		return
+	var platform_index := find_stage_platform(Vector2(position.x,ground_y))
+	var platform_y := ground_y
+	var over_platform := platform_index >= 0
+	if ground_y < stage_bottom_y and (not over_platform or position.y > platform_y + 5.0 or velocity_y > 2.5 * ORIGINAL_FPS):
+		ground_y = stage_bottom_y
+		in_air = true
 
-	position.y += velocity_y * delta
-	if apply_gravity_enabled:
-		velocity_y += gravity * delta
+	if jump_active:
+		update_normal_jump(delta)
+		if not in_air or velocity_y < 0.0:
+			return
+	else:
+		if not in_air:
+			flash_fall_speed = 4.0
+			return
+		var flash_motion := (character_id == "sasuke" or hurt_fly_state != 0 or not apply_gravity_enabled or current_action in ["fall","hurt","knock_fly","super_special","super_special_hit","super_special_l","super_air"]) and not pending_air_bisha_stop
+		if flash_motion:
+			position.y += velocity_y * delta
+			if velocity_y < 0.0 or not apply_gravity_enabled:
+				flash_fall_speed = 0.0
+			else:
+				flash_fall_speed = minf(12.0,flash_fall_speed+36.0*delta)
+				position.y += flash_fall_speed * ORIGINAL_FPS * delta
+			# GameMainLogicCtrler applies gravity before BaseGameSprite.renderVelocity.
+			velocity_y = move_toward(velocity_y,0.0,flash_vertical_damping*delta)
+		else:
+			position.y += velocity_y * delta
+			if apply_gravity_enabled:
+				velocity_y += gravity * delta
+		if velocity_y >= 0 and current_action == "jump":
+			play_action("fall")
 
-	if velocity_y >= 0 and current_action == "jump":
-		play_action("fall")
-
+	platform_index = find_stage_platform(position)
+	over_platform = platform_index >= 0
+	if over_platform: platform_y = get_stage_platforms()[platform_index].position.y
+	if over_platform and velocity_y>=0.0 and velocity_y<2.5*ORIGINAL_FPS:
+		ground_y = platform_y
+		position.y = platform_y
 	if position.y >= ground_y:
 		position.y = ground_y
 		velocity_y = 0.0
@@ -797,9 +1098,53 @@ func update_physics(delta: float) -> void:
 			var target_action: String = original_touch_floor_action
 			clear_original_touch_floor_action()
 			if has_original_action(target_action):
+				# FighterMcCtrler.touchFloor -> doAction clears velocity.
+				velocity_x = 0.0
+				velocity_y = 0.0
 				play_action(target_action)
 				return
-		elif current_action != "land" and not in_hitstun:
+		elif current_action in ["jump","jump_mid","fall","jump_attack","air_skill","super_air"] and not in_hitstun:
+			play_action("land")
+
+
+func update_native_physics(delta: float) -> void:
+	# GameLogic.isInAir precedes applayG and renderVelocity. A stage contact
+	# is sampled from the pre-movement position; never snap an ascending fighter.
+	ground_y = stage_bottom_y
+	if velocity_y < 0.0:
+		in_air = true
+	elif position.y > stage_bottom_y - 12.0:
+		position.y = stage_bottom_y
+		in_air = false
+	else:
+		var contact := find_original_floor_contact() if velocity_y < 2.5*ORIGINAL_FPS else -1
+		in_air = contact < 0
+		if contact >= 0:
+			ground_y = get_stage_platforms()[contact].position.y
+			position.y = ground_y
+	if in_air:
+		if velocity_y < 0.0 or not apply_gravity_enabled:
+			flash_fall_speed = 0.0
+		else:
+			flash_fall_speed = minf(12.0,flash_fall_speed+36.0*delta)
+			position.y += flash_fall_speed * ORIGINAL_FPS * delta
+	else:
+		flash_fall_speed = 4.0
+	position.y += velocity_y * delta
+	velocity_y = move_toward(velocity_y,0.0,flash_vertical_damping*delta)
+	if not in_air:
+		original_jump_times_left = original_jump_times_max
+		original_air_hit_times_left = original_air_hit_times_max
+		if original_touch_floor_action != "" and not in_hitstun:
+			var action := original_touch_floor_action
+			clear_original_touch_floor_action()
+			if has_original_action(action):
+				# touchFloor follows both axes of renderVelocity.
+				update_horizontal_motion(delta)
+				velocity_x = 0.0
+				velocity_y = 0.0
+				play_action(action)
+		elif current_action in ["jump","jump_mid","fall","jump_attack","air_skill","super_air"] and not in_hitstun:
 			play_action("land")
 
 
@@ -807,10 +1152,9 @@ func update_hurt_timer(delta: float) -> void:
 	if not in_hitstun:
 		return
 
-	if hurt_timer > 0.0:
+	if hurt_timer > 0.000001:
 		hurt_timer -= delta
-		if hurt_timer > 0.0:
-			return
+		return
 
 	# hurtType=0 的普通硬直结束后恢复；击飞流程由 update_hurt_fly_state() 处理。
 	# Step68：若这次普通硬直已经把 HP 打到 0，原版 renderHurtAnimate 不会恢复 idle，
@@ -821,8 +1165,11 @@ func update_hurt_timer(delta: float) -> void:
 				_continue_original_dead_hurt_fly_from_current_velocity()
 			else:
 				_start_original_dead_hurt_down_tan()
+			play_original_hurt_voice()
 			return
 		_clear_hurt_state()
+		original_just_hurt_resume = true
+		is_allow_be_hit = false
 		if in_air:
 			play_action("fall")
 		else:
@@ -833,7 +1180,7 @@ func update_be_hit_gap(delta: float) -> void:
 	if be_hit_gap_timer <= 0.0:
 		return
 	be_hit_gap_timer -= delta
-	if be_hit_gap_timer <= 0.0:
+	if be_hit_gap_timer <= 0.000001:
 		be_hit_gap_timer = 0.0
 		is_allow_be_hit = true
 
@@ -852,12 +1199,7 @@ func update_original_can_hurt_break_timer(delta: float) -> void:
 
 func _set_be_hit_gap(frames: int) -> void:
 	is_allow_be_hit = false
-	# 原版 FighterMcCtrler.doHurt(): _beHitGap = GameConfig.HURT_GAP_FRAME;
-	# 随后 renderBeHitGap() 以帧为单位执行 if (--_beHitGap <= 0) isAllowBeHit = true。
-	# Godot 旧版直接保存 frames/30 秒，相当于比原版多卡了约 1 帧；
-	# 这会让 k52 / bs / cbs 这类“前面多段命中后接 hurtType=1 收尾”的击飞段在窗口结束前仍被 ignored。
-	var effective_frames: int = maxi(1, frames - 1)
-	be_hit_gap_timer = maxf(be_hit_gap_timer, float(effective_frames) / ORIGINAL_FPS)
+	be_hit_gap_timer = float(frames) / ORIGINAL_FPS
 
 
 func _hold_last_frame() -> void:
@@ -899,6 +1241,7 @@ func play_original_hit_floor_effect(kind: int) -> void:
 
 
 func _clear_hurt_state() -> void:
+	original_just_hurt_resume = false
 	in_hitstun = false
 	action_locked = false
 	hurt_timer = 0.0
@@ -964,9 +1307,35 @@ func _get_original_round_end_effective_hit(last_hit_vo: Dictionary, attacker_fac
 	return effective
 
 
-func _start_original_hurt_fly(hitx: float, hity: float) -> void:
+var original_voice_player: AudioStreamPlayer
+
+func play_original_hurt_voice() -> void:
+	var paths := {
+		"aizen":"aizen/swf_sound_1.mp3",
+		"naruto":"naruto/swf_sound_3.mp3",
+		"naruto_onetail":"naruto/swf_sound_3.mp3",
+		"sasuke":"sasuke/swf_sound_2.mp3",
+		"sasuke_juin":"sasuke/swf_sound_2.mp3"
+	}
+	if not paths.has(character_id): return
+	if is_instance_valid(original_voice_player) and original_voice_player.playing: return
+	if not is_instance_valid(original_voice_player):
+		original_voice_player = AudioStreamPlayer.new()
+		add_child(original_voice_player)
+		original_voice_player.bus = "SFX" if AudioServer.get_bus_index("SFX")>=0 else "Master"
+		original_voice_player.volume_db = -2.0
+	# FighterVoiceCtrler rejects a new voice while the previous channel is active.
+	original_voice_player.stream = load("res://assets/sfx/" + str(paths[character_id]))
+	original_voice_player.play()
+
+func _start_original_hurt_fly(hitx: float, hity: float, show_be_hit: bool = true) -> void:
+	if original_emitting_timeline_frame:
+		# FighterMC.nextFrame executes the script before renderHurtFly in the
+		# same renderAnimate call. Continue the controller on that clip clock.
+		movieclip_phase = frame_timer
+		original_timeline_control_tick_pending = true
 	# 对照 FighterMC.playHurtFly(hitx, hity, showBeHit=true)：
-	# 先显示“被打”，延迟 1 帧后进入“击飞”；hity>5 时为重下砸，落地后直接倒地。
+	# 先显示“被打”；goFrameDelay.delay=1 在两次动画检查后进入“击飞”。
 	if hitx != 0.0:
 		set_facing(-1 if hitx > 0.0 else 1)
 
@@ -977,7 +1346,7 @@ func _start_original_hurt_fly(hitx: float, hity: float) -> void:
 	original_guard_break_timer = 0.0
 
 	hurt_fly_state = 1
-	hurt_fly_delay_timer = 1.0 / ORIGINAL_FPS
+	hurt_fly_delay_timer = 2.0 / ORIGINAL_FPS if show_be_hit else 0.0
 	# 原版 FighterMC.playHurtFly: hity > 5 时 _hurtFlyFrame=0，否则 _hurtFlyFrame=15。
 	# 这 15 帧会让横向击飞先滑出一段距离，再进入“击飞_落/弹/倒”。
 	hurt_fly_min_timer = 0.0 if hity > 5.0 else 15.0 / ORIGINAL_FPS
@@ -987,6 +1356,7 @@ func _start_original_hurt_fly(hitx: float, hity: float) -> void:
 	hurt_fly_hitx = hitx
 	hurt_fly_hity = hity
 	hurt_is_heavy_down_attack = hity > 5.0
+	flash_vertical_damping = 0.5 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 
 	velocity_x = hitx * HIT_SPEED_SCALE
 	velocity_y = hity * HIT_SPEED_SCALE
@@ -995,7 +1365,7 @@ func _start_original_hurt_fly(hitx: float, hity: float) -> void:
 	in_hitstun = true
 	action_locked = true
 	apply_gravity_enabled = true
-	play_action("hurt")
+	play_action("hurt" if show_be_hit else "knock_fly")
 
 
 func force_original_hurttype1_knock_fly_if_needed(hit_vo: Dictionary, attacker_facing: int) -> void:
@@ -1068,7 +1438,7 @@ func _start_original_dead_hurt_down_tan() -> void:
 	in_hitstun = true
 	action_locked = true
 	apply_gravity_enabled = true
-	damping_x = 2.0 * HIT_SPEED_SCALE
+	damping_x = 2.0 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 	play_original_hit_floor_effect(1)
 	play_action("knock_bounce")
 
@@ -1091,8 +1461,8 @@ func _start_hurt_bounce_stage() -> void:
 	hurt_fly_min_timer = 0.0
 	in_air = true
 	velocity_y = -bounce_v * HIT_SPEED_SCALE
-	# 落地时仍保留一部分横向滑行。
-	damping_x = 2.0 * HIT_SPEED_SCALE
+	# FighterMC.renderHurtFly state 2 does not change horizontal damping.
+	# The landing in state 3 sets damping only after the rebound completes.
 	play_original_hit_floor_effect(0)
 	play_action("knock_bounce")
 
@@ -1104,9 +1474,8 @@ func _start_hurt_down_stage(frames: int, floor_kind: int = 1) -> void:
 	hurt_fly_min_timer = 0.0
 	hurt_down_timer = 9999.0 if original_round_end_dead_lock or not is_alive else float(frames) / ORIGINAL_FPS
 	in_air = false
-	position.y = ground_y
-	velocity_y = 0.0
-	damping_x = 2.0 * HIT_SPEED_SCALE
+	flash_vertical_damping = 0.0
+	damping_x = (4.0 if hurt_is_heavy_down_attack else 2.0) * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 	play_original_hit_floor_effect(floor_kind)
 	play_action("knock_down")
 	if original_round_end_dead_lock or not is_alive:
@@ -1127,13 +1496,13 @@ func update_hurt_fly_state(delta: float) -> void:
 			hurt_fly_min_timer = maxf(0.0, hurt_fly_min_timer - delta)
 		if hurt_y_min > position.y:
 			hurt_y_min = position.y
-		if not in_air and hurt_fly_min_timer <= 0.0:
+		if not in_air and hurt_fly_min_timer <= 0.000001:
 			_start_hurt_fall_stage()
 		return
 
 	if hurt_fly_state == 2:
 		hurt_fall_timer -= delta
-		if hurt_fall_timer > 0.0:
+		if hurt_fall_timer > 0.000001:
 			return
 		if hurt_is_heavy_down_attack:
 			_start_hurt_down_stage(30, 2)
@@ -1142,7 +1511,8 @@ func update_hurt_fly_state(delta: float) -> void:
 		return
 
 	if hurt_fly_state == 3:
-		# 落地切换在 update_physics() 里处理。
+		if not in_air:
+			_start_hurt_down_stage(15,1)
 		return
 
 	if hurt_fly_state == 5:
@@ -1169,7 +1539,7 @@ func update_hurt_fly_state(delta: float) -> void:
 				print("原版 KO DEAD：败者停在击飞_倒，不进入起身。")
 			return
 		hurt_down_timer -= delta
-		if hurt_down_timer <= 0.0:
+		if hurt_down_timer <= 0.000001:
 			# 原版 FighterMC.as: renderHurtFly state4 -> goFrame("击飞_起", true)。
 			# “起身”只用于 doHurtDownJump() 的耗能倒地受身，不是普通击飞倒地后的恢复。
 			hurt_fly_state = 0
@@ -1181,6 +1551,13 @@ func update_hurt_fly_state(delta: float) -> void:
 
 
 func update_horizontal_motion(delta: float) -> void:
+	# BaseGameSprite.velocity2 is independent of an action's normal velocity.
+	if original_wall_velocity != 0.0 and not original_round_end_winner_hold_lock and not original_round_end_dead_lock:
+		var shift := original_wall_velocity * delta
+		position.x += shift
+		if original_no_world_move_anchor_active: original_no_world_move_anchor_pos.x += shift
+		original_wall_velocity = move_toward(original_wall_velocity,0.0,0.9*ORIGINAL_FPS*ORIGINAL_GAME_RENDER_FPS*delta)
+
 	if original_round_end_winner_hold_lock and current_action == "win":
 		position = original_round_end_winner_hold_position
 		velocity_x = 0.0
@@ -1197,23 +1574,22 @@ func update_horizontal_motion(delta: float) -> void:
 
 func update_energy(delta: float) -> void:
 	# 原版按帧恢复 energy。这里用 30 FPS 等价换算成 delta，便于 Godot 独立帧率运行。
-	if energy_add_gap > 0.0:
+	if energy_add_gap > 0.000001:
 		energy_add_gap = maxf(0.0, energy_add_gap - delta)
 		return
 
 	if energy >= energy_max:
-		energy = energy_max
 		return
 
 	var add_per_frame: float = ENERGY_ADD_NORMAL_PER_FRAME
 	if energy_overload:
 		add_per_frame = ENERGY_ADD_OVERLOAD_PER_FRAME
-	elif current_action == "defend":
+	elif current_action in ["defend","defend_recover"]:
 		add_per_frame = ENERGY_ADD_DEFENSE_PER_FRAME
 	elif is_attacking_action():
 		add_per_frame = ENERGY_ADD_ATTACKING_PER_FRAME
 
-	energy = minf(energy_max, energy + add_per_frame * ORIGINAL_FPS * delta)
+	energy += add_per_frame * ORIGINAL_FPS * delta
 	if energy_overload and energy > 30.0:
 		energy_overload = false
 
@@ -1226,7 +1602,7 @@ func is_attacking_action() -> bool:
 		or current_action.begins_with("attack_skill")
 		or current_action.begins_with("super")
 		or current_action == "jump_attack"
-		or current_action == "air_skill"
+		or current_action.begins_with("air_skill")
 	)
 
 
@@ -1267,7 +1643,7 @@ func use_energy(value: float) -> void:
 
 
 func is_defending() -> bool:
-	return current_action == "defend" or defense_hit_timer > 0.0
+	return current_action == "defend" or original_defense_hitting
 
 
 func is_can_hurt_break() -> bool:
@@ -1282,8 +1658,21 @@ func is_can_hurt_break() -> bool:
 
 
 func update_defense_hold(delta: float) -> void:
-	if defense_hit_timer > 0.0:
+	if not original_defense_hitting: return
+	if defense_hit_timer > 0.000001:
 		defense_hit_timer = maxf(0.0, defense_hit_timer - delta)
+	elif absf(velocity_x) < 0.000001:
+		original_defense_hitting = false
+
+
+func update_original_defense_animation() -> void:
+	if current_action != "defend" or original_defense_hitting: return
+	var previous_delay := original_defense_frame_delay
+	original_defense_frame_delay -= 1
+	if previous_delay > 0: return
+	if original_defense_input_held: return
+	if original_defense_frame_delay > -5: return
+	play_action("defend_recover")
 
 
 func unlock_original_action() -> void:
@@ -1408,18 +1797,18 @@ func is_original_round_end_dead_down() -> bool:
 
 
 func stop_original_motion() -> void:
-	velocity_x = 0.0
-	if in_air:
-		velocity_y = 0.0
+	set_original_velocity(0.0, 0.0)
 
 
 func set_original_velocity(vx: float, vy: float) -> void:
+	flash_vertical_damping = 0.0
+	if in_air and vx != 0.0:
+		original_air_move_enabled = false
 	velocity_x = vx
-	if absf(vy) > 0.001:
-		velocity_y = vy
-		if position.y < ground_y - 0.5 or vy < 0.0:
-			in_air = true
-		apply_gravity_enabled = true
+	velocity_y = vy
+	damping_x = 0.0
+	if vy < 0.0 or position.y < ground_y - 0.5:
+		in_air = true
 
 
 func set_original_damping(damping_value: float) -> void:
@@ -1436,13 +1825,8 @@ func clear_original_touch_floor_action() -> void:
 	original_touch_floor_break_act = true
 
 
-func apply_original_dash_motion(speed_plus: float = 3.0, _base_speed: float = 220.0) -> void:
-	# FighterMcCtrler.dash(speedPlus)：
-	#   _fighter.setVelocity(_fighter.speed * speedPlus * direct, 0)
-	#   _fighter.speed 原版 FighterMain.as 默认值为 6，单位是“每个 render frame 的像素”。
-	# Godot 这里 velocity_x 使用 px/s，所以需要乘 ORIGINAL_GAME_RENDER_FPS。
-	var original_speed_per_frame: float = ORIGINAL_FIGHTER_SPEED_PER_FRAME
-	velocity_x = original_speed_per_frame * speed_plus * ORIGINAL_GAME_RENDER_FPS * float(facing)
+func apply_original_dash_motion(speed_plus: float = 3.0) -> void:
+	velocity_x = move_speed * speed_plus * float(facing)
 	velocity_y = 0.0
 	damping_x = 0.0
 	is_cross = true
@@ -1498,13 +1882,8 @@ func set_original_caught_by_throw(enabled: bool) -> void:
 
 
 func get_damage_from_hitvo(hit_vo: Dictionary) -> float:
-	# 原版 HitVO.getDamage():
-	#   powAdd = power * (powerAdd / 100)
-	#   return (power + powAdd) * powerRate
-	var power: float = float(hit_vo.get("power", 0.0))
-	var power_add: float = float(hit_vo.get("powerAdd", 0.0))
-	var power_rate: float = float(hit_vo.get("powerRate", 1.0))
-	return (power + power * (power_add / 100.0)) * power_rate
+	# HitVO.getDamage returns an ActionScript int.
+	return int(float(hit_vo.get("power", 0.0)) * float(hit_vo.get("powerRate", 1.0)))
 
 
 func set_original_hurt_action(action_name: String) -> void:
@@ -1578,29 +1957,30 @@ func _apply_original_steel_hit(hit_vo: Dictionary, attacker_facing: int) -> Dict
 
 	_set_be_hit_gap(10 if int(hit_vo.get("hurtType", 0)) == 1 else 4)
 	print("STEEL HitVO=", hit_id, " damage=", actual_damage, " hp=", hp, "/", hp_max, " energy=", energy, "/", energy_max)
+	original_hurt_hit_id = hit_id
 	mark_original_hit_result("steel", actual_damage)
 	return {"result":"steel", "damage":actual_damage, "hit_id":hit_id}
 
 
 func get_original_defense_energy_cost(hit_vo: Dictionary, damage: float) -> float:
-	# 原版防御的 energy 消耗随攻击类型/破防属性变化；这里保留原先数值但集中到一个入口，便于 HUD/SP 审计。
-	if hit_vo.get("isBreakDef", false) == true:
-		return energy_max * 0.9
-	var hit_type: int = int(hit_vo.get("hitType", 0))
-	if hit_type in [3, 5, 6, 7, 8, 9]:
-		return minf(70.0, maxf(18.0, damage / 4.0))
-	return minf(50.0, maxf(8.0, damage / 5.0))
+	if hit_vo.get("isBreakDef", false):
+		return int(energy_max * 0.9)
+	return mini(50, int(damage / 5.0))
 
 
-func is_original_hit_guardable(hit_vo: Dictionary, attacker_facing: int) -> bool:
-	if not is_defending():
+func is_original_hit_guardable(hit_vo: Dictionary, attacker_facing: int, attacker_x: float = NAN) -> bool:
+	if not is_defending() or hit_vo.get("isReal", false) or _is_catch_hit_vo(hit_vo):
 		return false
-	if hit_vo.get("isReal", false) == true:
-		return false
-	if int(hit_vo.get("hitType", 0)) == 11:
-		return false
-	# facing 与攻击者方向相反时，代表面向攻击来源。
-	return facing == -attacker_facing
+	if not hit_vo.get("checkDirect", true):
+		return true
+	if is_nan(attacker_x) and is_instance_valid(opponent):
+		attacker_x = opponent.position.x
+	# FighterMcCtrler.checkDefDirect rejects a strike travelling into the defender's back.
+	if position.x < attacker_x - 5.0:
+		return not (facing < 0 and attacker_facing < 0)
+	if position.x > attacker_x + 5.0:
+		return not (facing > 0 and attacker_facing > 0)
+	return true
 
 
 func mark_original_hit_result(result: String, damage: float) -> void:
@@ -1610,25 +1990,14 @@ func mark_original_hit_result(result: String, damage: float) -> void:
 		original_can_hurt_break_timer = maxf(original_can_hurt_break_timer, 12.0 / ORIGINAL_FPS)
 
 
-func apply_original_hit(hit_vo: Dictionary, attacker_facing: int) -> Dictionary:
+func apply_original_hit(hit_vo: Dictionary, attacker_facing: int, attacker_x: float = NAN) -> Dictionary:
 	if not is_alive:
 		return {"result":"dead"}
 
 	var incoming_hurt_type: int = int(hit_vo.get("hurtType", 0))
 
-	# 原版 FighterMain.beHit：isAllowBeHit=false 时忽略本次受击。
-	# 但当前 Godot 的持续攻击面/父子 _process 顺序不是 Flash 的逐帧 display list 顺序；
-	# Aizen 的 k52/bs/sbs/cbs 等击飞收尾段经常刚好落在 beHitGap 末尾，被误判 ignored，
-	# 结果就是“前面扣血，但最终 hurtType=1 不进入 playHurtFly”。
-	# Step87：hurtType=1 是原版明确的击飞/倒地指令。只要攻击面已经相交到目标 body，
-	# 就不再让 beHitGap 吞掉该收尾段；这相当于把 Flash 帧级恢复 isAllowBeHit 的时序兜底补回。
 	if not is_allow_be_hit:
-		if incoming_hurt_type == 1:
-			is_allow_be_hit = true
-			be_hit_gap_timer = 0.0
-			print("Step87：hurtType=1 击飞收尾穿过 beHitGap 兜底，HitVO=", str(hit_vo.get("id", "")))
-		else:
-			return {"result":"ignored"}
+		return {"result":"ignored"}
 
 	# 原版 FighterMcCtrler.beHit：若 _action.hurtAction 存在，先 doAction(hurtAction)，不走普通受击伤害。
 	if original_hurt_action != "":
@@ -1651,7 +2020,7 @@ func apply_original_hit(hit_vo: Dictionary, attacker_facing: int) -> Dictionary:
 	var _is_break_def: bool = hit_vo.get("isBreakDef", false) == true
 	var _can_defend_direct: bool = facing == -attacker_facing
 
-	if hit_type == 11:
+	if _is_catch_hit_vo(hit_vo):
 		# HitType.CATCH：不可按普通防御处理；原版 doHurt 中使用“被打”不跳到第 7 帧。
 		hp = maxf(0.0, hp - damage)
 		if hp <= 0.0:
@@ -1664,46 +2033,57 @@ func apply_original_hit(hit_vo: Dictionary, attacker_facing: int) -> Dictionary:
 		velocity_x = 0.0
 		velocity_y = 0.0
 		damping_x = 0.0
-		_set_be_hit_gap(10)
+		_set_be_hit_gap(4)
 		play_action("hurt")
+		original_hurt_hit_id = hit_id
 		mark_original_hit_result("catch", damage)
 		return {"result":"catch", "damage":damage, "hit_id":hit_id}
 
 	# 原版防御：真实伤害/抓取不可防；破防招消耗大量 energy，不够则破防。
-	if is_original_hit_guardable(hit_vo, attacker_facing):
+	if is_original_hit_guardable(hit_vo, attacker_facing, attacker_x):
 		var def_energy: float = get_original_defense_energy_cost(hit_vo, damage)
 
 		if has_energy(def_energy, false):
 			use_energy(def_energy)
 			var guard_damage: float = damage * DEFENSE_LOSE_HP_RATE
 			hp = maxf(0.0, hp - guard_damage)
-			defense_hit_timer = 10.0 / ORIGINAL_FPS
+			var hold := clampi(int(float(hit_vo.get("hurtTime", 300)) * 60.0 / 5000.0), 5, 10)
+			defense_hit_timer = (10.0 if incoming_hurt_type != 0 else float(hold)) / ORIGINAL_FPS
 			_set_be_hit_gap(8 if int(hit_vo.get("hurtType", 0)) == 1 else 4)
 			velocity_x = float(attacker_facing) * float(hit_vo.get("hitx", 0.0)) * HIT_SPEED_SCALE
-			damping_x = 500.0
+			original_defense_hitting = true
+			velocity_y = 0.0
+			flash_vertical_damping = 0.0
+			damping_x = 1.0 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 			print("DEFENSE HitVO=", hit_id, " guard_damage=", guard_damage, " energy=", energy, "/", energy_max)
 			if hp <= 0.0:
 				is_alive = false
+			original_defense_hit_id = hit_id
 			mark_original_hit_result("defense", guard_damage)
 			return {"result":"defense", "damage":guard_damage}
 
 		# 原版 doBreakDefense：破防时扣约 1/10 伤害，进入受击硬直。
-		var break_damage: float = damage / 10.0
+		var break_damage: float = damage * DEFENSE_LOSE_HP_RATE + damage / 10.0
 		hp = maxf(0.0, hp - break_damage)
 		use_energy(def_energy)
+		energy_overload = false
 		print("BREAK DEFENSE HitVO=", hit_id, " break_damage=", break_damage, " energy=", energy, "/", energy_max)
 		in_hitstun = true
 		action_locked = true
 		hurt_timer = 42.0 / ORIGINAL_FPS
 		_set_be_hit_gap(10 if int(hit_vo.get("hurtType", 0)) == 1 else 4)
 		velocity_x = float(attacker_facing) * clampf(float(hit_vo.get("hitx", 5.0)), 5.0, 10.0) * HIT_SPEED_SCALE
-		damping_x = 300.0
+		original_defense_hitting = false
+		velocity_y = 0.0
+		flash_vertical_damping = 0.0
+		damping_x = 0.1 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 		if hp <= 0.0:
 			is_alive = false
 		set_steel_body(false)
 		# 原版 doBreakDefense: _mc.goFrame("被打", true, 7)，不是从 0000 开始。
 		play_action_from_original_frame("hurt", 7)
 		original_guard_break_timer = maxf(original_guard_break_timer, 18.0 / ORIGINAL_FPS)
+		original_hurt_hit_id = hit_id
 		mark_original_hit_result("break_defense", break_damage)
 		return {"result":"break_defense", "damage":break_damage}
 
@@ -1723,13 +2103,6 @@ func apply_original_hit(hit_vo: Dictionary, attacker_facing: int) -> Dictionary:
 	elif hity < 0.0:
 		hity -= 6.0
 
-	# hurtType=1 对应原版 FighterMC.playHurtFly(hitx,hity)。
-	# 如果 HitVO 没有给垂直速度，例如 zh1 / bs / zh3 的 hity=0，原版仍进入 HURT_FLYING 状态；
-	# Godot 若保留 0 会看起来像普通受击，甚至后续 KO 兜底读到缓存 0 后误判成普通倒地。
-	# Step85：在缓存“本角色实际收到的最后一击”之前就补上最小上抛速度，确保比赛中与 KO 都走同一份击飞/倒地流程。
-	if hurt_type == 1 and absf(hity) < 0.1:
-		hity = -6.0
-
 	cache_original_received_hit(hit_vo, attacker_facing, hitx, hity, hurt_type)
 
 	print("APPLY HitVO id=", hit_id, " damage=", damage, " hp=", hp, "/", hp_max,
@@ -1737,7 +2110,7 @@ func apply_original_hit(hit_vo: Dictionary, attacker_facing: int) -> Dictionary:
 		" hitx=", hitx, " hity=", hity, " hurtTime=", hurt_time_ms)
 
 	velocity_x = hitx * HIT_SPEED_SCALE
-	damping_x = absf(hitx) * HIT_SPEED_SCALE * 3.0 + 180.0
+	damping_x = 0.1 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 
 	# 原版 doHurt 会 setSteelBody(false)。
 	set_steel_body(false)
@@ -1749,14 +2122,17 @@ func apply_original_hit(hit_vo: Dictionary, attacker_facing: int) -> Dictionary:
 		in_hitstun = true
 		action_locked = true
 
+		velocity_y = hity * HIT_SPEED_SCALE
+		flash_vertical_damping = 0.5 * ORIGINAL_FPS * ORIGINAL_GAME_RENDER_FPS
 		if hity != 0.0:
 			in_air = true
-			velocity_y = hity * HIT_SPEED_SCALE
 
 		_set_be_hit_gap(4)
 		# 原版 doHurt(hurtType=0 且非 CATCH): _mc.goFrame("被打", true, 7)。
 		# 第 0 帧只给 playHurtFly / CATCH 使用；普通受击应从相对第 7 帧开始。
 		play_action_from_original_frame("hurt", 7)
+		apply_gravity_enabled = bool(hit_vo.get("isApplyG",true))
+		original_hurt_hit_id = hit_id
 		mark_original_hit_result("hurt", damage)
 		return {"result":"hurt", "damage":damage}
 
@@ -1764,30 +2140,11 @@ func apply_original_hit(hit_vo: Dictionary, attacker_facing: int) -> Dictionary:
 	# Step85：此处不再重新判断 hity==0，因为上面已经在 cache 前完成最小上抛修正。
 	_set_be_hit_gap(4)
 	_start_original_hurt_fly(hitx, hity)
+	play_original_hurt_voice()
+	original_hurt_hit_id = hit_id
 	mark_original_hit_result("knock_fly", damage)
 	return {"result":"knock_fly", "damage":damage, "hit_id":hit_id, "hurt_type":hurt_type}
 
-
-
-func get_original_strict_visual_frame_path(rel_path: String) -> String:
-	# Step35：恢复 U/招1 的角色抬手动作和闪电特效。
-	# 不再把整个 skill1 显示替换成 idle；仍显示原始 skill1 帧。
-	# 后撤观感改由 get_original_skill1_visual_offset() 的逐帧注册点补偿解决。
-	return rel_path
-
-
-
-const ORIGINAL_SKILL1_VISUAL_OFFSET_X: Array[float] = [-13.0, -13.0, -13.0, -13.0, -13.0, -13.0, -13.0, -13.0, -13.0, -13.0, -13.0, -13.0, 0.0, 0.0, 0.0, 0.0, 3.0, 57.0, 57.0, 110.0, 109.0, 160.0, 160.0, 153.0, 153.0, 159.0, 158.0, 140.0, 141.0, 95.0, 95.0, 3.0, 2.0, 2.0, 3.0, 3.0, 3.0, 3.0, 2.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-
-
-func get_original_skill1_visual_offset() -> Vector2:
-	# Step35：基于当前 actions_game/skill1 实战帧逐帧计算的“脚部锚点”补偿。
-	# 原版 U/招1 无根移动；这里只移动 Sprite2D 的本地显示位置，不改 Node2D.position / hitbox / timing。
-	# facing=1 时使用 target_anchor - frame_anchor；facing=-1 时反向。
-	if current_action != "skill1":
-		return Vector2.ZERO
-	var idx: int = clampi(frame_index, 0, ORIGINAL_SKILL1_VISUAL_OFFSET_X.size() - 1)
-	return Vector2(ORIGINAL_SKILL1_VISUAL_OFFSET_X[idx] * float(facing), 0.0)
 
 
 # Step73：A 方案——保持原版胜利时间轴，不替换 0034 之后 终帧，只做本地 Sprite 注册点补偿。
@@ -1821,12 +2178,65 @@ func get_original_frame_visual_offset() -> Vector2:
 	# 这些补偿目前是基于 Aizen 的 mc_023 / 导出帧测得，不能套到 Naruto。
 	if character_id != "aizen":
 		return Vector2.ZERO
-	return get_original_skill1_visual_offset() + get_original_win_visual_offset()
+	if current_action == "skill1":
+		# 111 is the playable idle foot anchor; the XFL artwork ends 25 px below its origin.
+		return Vector2(0.0, 111.0 - 25.0 * 0.8)
+	return get_original_win_visual_offset()
 
 
 func force_reapply_original_no_world_move_anchor() -> void:
 	# BattlePlaceholder 在自己 _process 末尾再调用一次，防止任何父级逻辑在本帧最后又改变 skill1 的世界坐标。
 	apply_original_no_world_move_anchor()
+
+
+# Ranges use [first, end) in the same local space as the attack manifests.
+# Only the main timeline's attack instances participate in this lookup.
+func get_main_hit_window(action_name: String, frame: int) -> Dictionary:
+	var action: Dictionary = manifest["actions"].get(action_name, {})
+	var measured: Dictionary = action.get("flash_hits", {})
+	if facing < 0 and action.get("flash_hits_left",{}).has(str(frame)):
+		measured = action.flash_hits_left
+	if measured.has(str(frame)):
+		var sample: Array = measured[str(frame)]
+		if sample.is_empty():
+			return {}
+		return {"rect":Rect2(sample[1],sample[2],sample[3],sample[4]),"label":action_name+" / "+str(sample[0]),
+			"hit":sample[0],"key":action_name+":"+str(sample[0])}
+	for span: Array in action.get("attack_frames", []):
+		if frame >= int(span[0]) and frame < int(span[1]):
+			var id: String = span[2]
+			return {"rect": fighter_clip_rect(Rect2(span[3], span[4], span[5], span[6])),
+				"label": action_name + " / " + id + "atm", "hit": id, "key": action_name + ":" + id}
+	return {}
+
+
+func fighter_clip_rect(rect: Rect2) -> Rect2:
+	# FighterMC's matrix in FighterMain. Flash quantizes each edge to twips.
+	var factor := 0.95 if character_id == "aizen" else 1.0
+	var registration: Array = manifest.get("clip_offset",[-0.65,-23.7 if character_id == "aizen" else -23.9])
+	var offset := Vector2(float(registration[0]),float(registration[1]))
+	var start := (offset + rect.position * factor).snapped(Vector2(0.05,0.05))
+	var end := (offset + rect.end * factor).snapped(Vector2(0.05,0.05))
+	return Rect2(start,end-start)
+
+func sample_original_body_frame() -> void:
+	# FighterMC.goFrame does not findBodyArea; renderAnimate populates this
+	# per-main-frame cache, retained when a previously visited pose is reused.
+	original_body_cached_frames[current_action+":"+str(frame_index)] = true
+
+func get_local_body_rect(fallback: Rect2) -> Rect2:
+	if not original_body_cached_frames.has(current_action+":"+str(frame_index)):
+		return Rect2()
+	var action: Dictionary = manifest.get("actions", {}).get(current_action, {})
+	var sample: Array = action.get("flash_bodies",{}).get(str(frame_index),[])
+	if not sample.is_empty():
+		return Rect2(sample[0],sample[1],sample[2],sample[3])
+	if not action.has("body_frames"):
+		return fallback
+	for span: Array in action["body_frames"]:
+		if frame_index >= int(span[0]) and frame_index < int(span[1]):
+			return fighter_clip_rect(Rect2(float(span[2]), float(span[3]), float(span[4]), float(span[5])))
+	return Rect2()
 
 
 func update_frame() -> void:
@@ -1837,10 +2247,19 @@ func update_frame() -> void:
 		return
 
 	var rel_path: String = str(frames[frame_index])
-	var visual_rel_path: String = get_original_strict_visual_frame_path(rel_path)
-	var full_path: String = manifest_base_dir + visual_rel_path
+	var full_path: String = manifest_base_dir + rel_path
 
-	var tex: Texture2D = load(full_path)
+	var tex: Texture2D = frame_textures.get(full_path)
+	if tex == null:
+		tex = load(full_path)
+		if tex != null:
+			if frame_slots.size() < FRAME_CACHE_CAPACITY:
+				frame_slots.append(full_path)
+			else:
+				frame_textures.erase(frame_slots[next_frame_slot])
+				frame_slots[next_frame_slot] = full_path
+				next_frame_slot = (next_frame_slot + 1) % FRAME_CACHE_CAPACITY
+			frame_textures[full_path] = tex
 
 	if tex == null:
 		push_warning("Cannot load frame: " + full_path)
@@ -1853,4 +2272,24 @@ func update_frame() -> void:
 		sprite.self_modulate = Color.WHITE
 	sprite.texture = tex
 	sprite.flip_h = facing < 0
-	sprite.position = get_original_frame_visual_offset()
+	apply_pose_registration(action)
+
+func apply_pose_registration(action: Dictionary) -> void:
+	var parts: Array = action.get("flash_layers",{}).get(str(frame_index),[])
+	sprite.visible = parts.is_empty()
+	if not parts.is_empty() and flash_layers == null:
+		flash_layers = preload("res://scripts/character/FlashPoseLayers.gd").new()
+		visual_root.add_child(flash_layers)
+	if flash_layers != null:
+		flash_layers.position = Vector2(0,111)
+		flash_layers.scale = Vector2.ONE / scale
+		flash_layers.show_layers(parts,manifest_base_dir,facing)
+	var pose: Array = action.get("pixel_offsets", action.get("flash_offsets", {})).get(str(frame_index), [])
+	if pose.is_empty():
+		sprite.scale = Vector2.ONE * float(action.get("texture_scale", 1.0))
+		sprite.position = get_original_frame_visual_offset()
+	else:
+		sprite.scale = Vector2.ONE * float(pose[2]) / scale
+		sprite.position = Vector2(float(pose[0])*facing,float(pose[1])) / scale + Vector2(0,111)
+
+var flash_layers: Node2D

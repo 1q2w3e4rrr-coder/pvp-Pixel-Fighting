@@ -4,246 +4,2112 @@
   "effects": {
     "sbsmc": {
       "frames": [
-        "effects_game/sbsmc/0000.png",
-        "effects_game/sbsmc/0001.png",
-        "effects_game/sbsmc/0002.png",
-        "effects_game/sbsmc/0003.png",
-        "effects_game/sbsmc/0004.png",
-        "effects_game/sbsmc/0005.png",
-        "effects_game/sbsmc/0006.png",
-        "effects_game/sbsmc/0007.png",
-        "effects_game/sbsmc/0008.png",
-        "effects_game/sbsmc/0009.png",
-        "effects_game/sbsmc/0010.png",
-        "effects_game/sbsmc/0011.png",
-        "effects_game/sbsmc/0012.png",
-        "effects_game/sbsmc/0013.png",
-        "effects_game/sbsmc/0014.png",
-        "effects_game/sbsmc/0015.png",
-        "effects_game/sbsmc/0016.png",
-        "effects_game/sbsmc/0017.png",
-        "effects_game/sbsmc/0018.png",
-        "effects_game/sbsmc/0019.png",
-        "effects_game/sbsmc/0020.png",
-        "effects_game/sbsmc/0021.png",
-        "effects_game/sbsmc/0022.png",
-        "effects_game/sbsmc/0023.png",
-        "effects_game/sbsmc/0024.png",
-        "effects_game/sbsmc/0025.png",
-        "effects_game/sbsmc/0026.png",
-        "effects_game/sbsmc/0027.png",
-        "effects_game/sbsmc/0028.png",
-        "effects_game/sbsmc/0029.png",
-        "effects_game/sbsmc/0030.png",
-        "effects_game/sbsmc/0031.png",
-        "effects_game/sbsmc/0032.png",
-        "effects_game/sbsmc/0033.png",
-        "effects_game/sbsmc/0034.png",
-        "effects_game/sbsmc/0035.png",
-        "effects_game/sbsmc/0036.png",
-        "effects_game/sbsmc/0037.png",
-        "effects_game/sbsmc/0038.png",
-        "effects_game/sbsmc/0039.png",
-        "effects_game/sbsmc/0040.png",
-        "effects_game/sbsmc/0041.png",
-        "effects_game/sbsmc/0042.png",
-        "effects_game/sbsmc/0043.png",
-        "effects_game/sbsmc/0044.png",
-        "effects_game/sbsmc/0045.png",
-        "effects_game/sbsmc/0046.png",
-        "effects_game/sbsmc/0047.png",
-        "effects_game/sbsmc/0048.png",
-        "effects_game/sbsmc/0049.png",
-        "effects_game/sbsmc/0050.png",
-        "effects_game/sbsmc/0051.png",
-        "effects_game/sbsmc/0052.png",
-        "effects_game/sbsmc/0053.png",
-        "effects_game/sbsmc/0054.png",
-        "effects_game/sbsmc/0055.png",
-        "effects_game/sbsmc/0056.png",
-        "effects_game/sbsmc/0057.png",
-        "effects_game/sbsmc/0058.png",
-        "effects_game/sbsmc/0059.png",
-        "effects_game/sbsmc/0060.png",
-        "effects_game/sbsmc/0061.png",
-        "effects_game/sbsmc/0062.png",
-        "effects_game/sbsmc/0063.png",
-        "effects_game/sbsmc/0064.png",
-        "effects_game/sbsmc/0065.png",
-        "effects_game/sbsmc/0066.png",
-        "effects_game/sbsmc/0067.png",
-        "effects_game/sbsmc/0068.png",
-        "effects_game/sbsmc/0069.png",
-        "effects_game/sbsmc/0070.png",
-        "effects_game/sbsmc/0071.png",
-        "effects_game/sbsmc/0072.png"
+        "pixels/20cca7a501c2c275ebb5d355d0b5b526.png",
+        "pixels/20cca7a501c2c275ebb5d355d0b5b526.png",
+        "pixels/a4d981a071c18e997919b23b3d4389ca.png",
+        "pixels/7a4da261d04e67b1968522fcb488c4d0.png",
+        "pixels/2792a1aabf6dc1c114fa787db90d5e53.png",
+        "pixels/ee5bb138359179aefb61886608f10058.png",
+        "pixels/c6b4dce157c4b1617a5d390ec2982eeb.png",
+        "pixels/359b0802db14f71ad1e682609890abaf.png",
+        "pixels/e5aa5b134cc9ffbd59b22b22d160f76d.png",
+        "pixels/c28605c7c3a8261f3729002d3acbd136.png",
+        "pixels/90797332f960cae1d0e4bd93682f1460.png",
+        "pixels/4745987079e87ad33ec2018edfd82b6a.png",
+        "pixels/cc884521e4a110609bafe25e69ec8a15.png",
+        "pixels/8bf7f9c26947604ce83a3657415f7b1e.png",
+        "pixels/5720f21d2cbd634a8d8ac4f70dccf885.png",
+        "pixels/29f131d242c6cc8ca9a5de5475d897e8.png",
+        "pixels/bc2e1311116a4605bf0ac5ef0c74bf2c.png",
+        "pixels/ce4225c300fe7e507b1178672d48a9ce.png",
+        "pixels/7c225dee6dda3f785411e01eee4b1ba9.png",
+        "pixels/4ed24732fa5a1c5b2dfc6689d67fa2d6.png",
+        "pixels/90b96c8c8b7d599f19d111bfb414e040.png",
+        "pixels/050ef6cf96ab802f736280be6a703435.png",
+        "pixels/c9e4f334f5306c101e48346bde7d0c48.png",
+        "pixels/867ee7a07e4d2b471e0ccb4eb6a78d6b.png",
+        "pixels/3b68c65afaaef46823fb5703bc8ee16e.png",
+        "pixels/49a758e40e0883bfdecc7b015e6dbeef.png",
+        "pixels/4282fcfc4a81925a1f1e62a1c42c1ed4.png",
+        "pixels/aaedd99b5f66bf8bdc9d6e82db022e18.png",
+        "pixels/a663f66f225f382aff091ff09d987f22.png",
+        "pixels/fa6b8771bef1fc211a3cab15d172fb66.png",
+        "pixels/58b33e2da480be71bc61aa6b5056f6dc.png",
+        "pixels/84a2a20aa2a1dda5c8207df6db6b114e.png",
+        "pixels/2516378d46b376a44ee71387c5f39b2f.png",
+        "pixels/f29d20a5586a65b65b194cd69d1c9a9e.png",
+        "pixels/dbf26a23a7950a744804e0ccfaa53650.png",
+        "pixels/0786297e09654f5f75eb68ad3a0b186e.png",
+        "pixels/624dd54ea8d6ac78d6ef76b8ad511e94.png",
+        "pixels/1251110f027c5adb784b6079902cd15f.png",
+        "pixels/42119c8d0ce3c4049c87ef7fc3ba7291.png",
+        "pixels/9b5f647389e20fe5e86db5dc6220c5a9.png",
+        "pixels/e05bc12aba36de39a9c2ff09068d322d.png",
+        "pixels/581d0971287ac41c6a5ec1714148dda1.png",
+        "pixels/84dac760c8fe8288bbca24924abf9866.png",
+        "pixels/33b38b22e4a981579c3d602f61bfaf6d.png",
+        "pixels/929171c27f8a14d30a1062de6d87c2ba.png",
+        "pixels/f32b0ececae7eb11066aa83601daa754.png",
+        "pixels/41c00de70617cf863b97da8fe4e483ff.png",
+        "pixels/5eb86c891370cea50d2e0f46e548627e.png",
+        "pixels/2cb3846e6059f60aaf69052aea05ee60.png",
+        "pixels/53360ae2c7426b8d1120a6bdf8c2d71f.png",
+        "pixels/26e77195a63a2153a23e74d73be1dc83.png",
+        "pixels/1fc6c62f3432deba5329f79310f44103.png",
+        "pixels/659638e10a79f7befca4d054af7cea89.png",
+        "pixels/09ad9aac08166e0a163f7afcff09b645.png",
+        "pixels/a94778c124ed221ac613e7b748001966.png",
+        "pixels/97688170ef3fade78a44305a92da272f.png",
+        "pixels/6baf7c63c5e43f8724c4008ade7feeca.png",
+        "pixels/6baf7c63c5e43f8724c4008ade7feeca.png",
+        "pixels/ec959e59393ee4c501a08e74e9103623.png",
+        "pixels/ec959e59393ee4c501a08e74e9103623.png",
+        "pixels/0bbb52c4e126b3a2363c7a6a211b89e3.png",
+        "pixels/0bbb52c4e126b3a2363c7a6a211b89e3.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png"
       ],
       "fps": 30,
       "loop": false,
       "source_ffdec_dir": "sprites/DefineSprite_518_naruto_fla.鸣人_砍技2_14",
       "source_library": "元件/mc_0033",
       "visual_offset": [
-        0,
-        0
+        1.3,
+        -107
       ],
-      "visual_offset_mirrors_with_facing": true
+      "visual_offset_mirrors_with_facing": true,
+      "flash_offsets": {
+        "1": [
+          -101.75,
+          -136.5,
+          0.5
+        ],
+        "2": [
+          -104.5,
+          -145.0,
+          0.5
+        ],
+        "3": [
+          -99.5,
+          -138.25,
+          0.5
+        ],
+        "4": [
+          -1.5,
+          -86.0,
+          0.5
+        ],
+        "5": [
+          -1.5,
+          -86.0,
+          0.5
+        ],
+        "6": [
+          -2.25,
+          -89.75,
+          0.5
+        ],
+        "7": [
+          -2.25,
+          -89.75,
+          0.5
+        ],
+        "8": [
+          -1.5,
+          -88.75,
+          0.5
+        ],
+        "9": [
+          -1.5,
+          -88.75,
+          0.5
+        ],
+        "10": [
+          13.5,
+          -87.0,
+          0.5
+        ],
+        "11": [
+          9.0,
+          -90.0,
+          0.5
+        ],
+        "12": [
+          7.5,
+          -91.0,
+          0.5
+        ],
+        "13": [
+          8.75,
+          -100.25,
+          0.5
+        ],
+        "14": [
+          0.25,
+          -99.5,
+          0.5
+        ],
+        "15": [
+          -8.25,
+          -101.25,
+          0.5
+        ],
+        "16": [
+          -8.75,
+          -101.25,
+          0.5
+        ],
+        "17": [
+          -9.5,
+          -104.5,
+          0.5
+        ],
+        "18": [
+          -21.25,
+          -104.5,
+          0.5
+        ],
+        "19": [
+          -25.25,
+          -108.5,
+          0.5
+        ],
+        "20": [
+          -25.25,
+          -108.5,
+          0.5
+        ],
+        "21": [
+          -36.25,
+          -93.0,
+          0.5
+        ],
+        "22": [
+          -35.25,
+          -93.0,
+          0.5
+        ],
+        "23": [
+          -1.5,
+          -90.75,
+          0.5
+        ],
+        "24": [
+          -1.5,
+          -90.75,
+          0.5
+        ],
+        "25": [
+          -2.25,
+          -88.75,
+          0.5
+        ],
+        "26": [
+          -2.25,
+          -88.75,
+          0.5
+        ],
+        "27": [
+          -1.5,
+          -88.75,
+          0.5
+        ],
+        "28": [
+          -1.5,
+          -88.75,
+          0.5
+        ],
+        "29": [
+          13.5,
+          -87.0,
+          0.5
+        ],
+        "30": [
+          9.0,
+          -90.0,
+          0.5
+        ],
+        "31": [
+          7.5,
+          -91.0,
+          0.5
+        ],
+        "32": [
+          8.75,
+          -100.25,
+          0.5
+        ],
+        "33": [
+          0.25,
+          -99.5,
+          0.5
+        ],
+        "34": [
+          -8.25,
+          -101.25,
+          0.5
+        ],
+        "35": [
+          -8.75,
+          -101.25,
+          0.5
+        ],
+        "36": [
+          -9.5,
+          -104.5,
+          0.5
+        ],
+        "37": [
+          -21.25,
+          -104.5,
+          0.5
+        ],
+        "38": [
+          -22.0,
+          -108.5,
+          0.5
+        ],
+        "39": [
+          -22.0,
+          -108.5,
+          0.5
+        ],
+        "40": [
+          -31.0,
+          -93.0,
+          0.5
+        ],
+        "41": [
+          -30.75,
+          -93.0,
+          0.5
+        ],
+        "42": [
+          -30.25,
+          -93.5,
+          0.5
+        ],
+        "43": [
+          -31.5,
+          -93.5,
+          0.5
+        ],
+        "44": [
+          3.25,
+          -36.75,
+          0.5
+        ],
+        "45": [
+          7.0,
+          -36.75,
+          0.5
+        ],
+        "46": [
+          9.25,
+          -40.25,
+          0.5
+        ],
+        "47": [
+          9.25,
+          -40.25,
+          0.5
+        ],
+        "48": [
+          9.0,
+          -43.5,
+          0.5
+        ],
+        "49": [
+          7.5,
+          -44.0,
+          0.5
+        ],
+        "50": [
+          8.75,
+          -33.5,
+          0.5
+        ],
+        "51": [
+          2.5,
+          -31.75,
+          0.5
+        ],
+        "52": [
+          0.75,
+          -31.0,
+          0.5
+        ],
+        "53": [
+          0.75,
+          -31.5,
+          0.5
+        ],
+        "54": [
+          -9.5,
+          -32.5,
+          0.5
+        ],
+        "55": [
+          -12.75,
+          -32.5,
+          0.5
+        ],
+        "56": [
+          -13.0,
+          -36.5,
+          0.5
+        ],
+        "57": [
+          -13.0,
+          -36.5,
+          0.5
+        ],
+        "58": [
+          -12.5,
+          -39.75,
+          0.5
+        ],
+        "59": [
+          -12.5,
+          -39.75,
+          0.5
+        ],
+        "60": [
+          -13.5,
+          -42.75,
+          0.5
+        ],
+        "61": [
+          -13.5,
+          -42.75,
+          0.5
+        ],
+        "62": [
+          0,
+          0,
+          1
+        ],
+        "63": [
+          0,
+          0,
+          1
+        ],
+        "64": [
+          0,
+          0,
+          1
+        ],
+        "65": [
+          0,
+          0,
+          1
+        ],
+        "66": [
+          0,
+          0,
+          1
+        ],
+        "67": [
+          0,
+          0,
+          1
+        ],
+        "68": [
+          0,
+          0,
+          1
+        ],
+        "69": [
+          0,
+          0,
+          1
+        ],
+        "70": [
+          0,
+          0,
+          1
+        ]
+      },
+      "pixel_offsets": {
+        "0": [
+          -101.75,
+          -136.5,
+          0.25
+        ],
+        "1": [
+          -101.75,
+          -136.5,
+          0.25
+        ],
+        "2": [
+          -104.375,
+          -144.875,
+          0.25
+        ],
+        "3": [
+          -99.75,
+          -138.25,
+          0.25
+        ],
+        "4": [
+          -1.5,
+          -85.875,
+          0.25
+        ],
+        "5": [
+          -1.5,
+          -85.875,
+          0.25
+        ],
+        "6": [
+          -2.25,
+          -89.625,
+          0.25
+        ],
+        "7": [
+          -2.25,
+          -89.625,
+          0.25
+        ],
+        "8": [
+          -1.5,
+          -88.625,
+          0.25
+        ],
+        "9": [
+          -1.5,
+          -88.625,
+          0.25
+        ],
+        "10": [
+          13.625,
+          -87,
+          0.25
+        ],
+        "11": [
+          9,
+          -89.75,
+          0.25
+        ],
+        "12": [
+          7.5,
+          -90.75,
+          0.25
+        ],
+        "13": [
+          8.75,
+          -100.125,
+          0.25
+        ],
+        "14": [
+          0.25,
+          -99.375,
+          0.25
+        ],
+        "15": [
+          -8.25,
+          -101,
+          0.25
+        ],
+        "16": [
+          -8.75,
+          -101,
+          0.25
+        ],
+        "17": [
+          -9.5,
+          -104.25,
+          0.25
+        ],
+        "18": [
+          -21.375,
+          -104.25,
+          0.25
+        ],
+        "19": [
+          -25.375,
+          -108.375,
+          0.25
+        ],
+        "20": [
+          -25.375,
+          -108.375,
+          0.25
+        ],
+        "21": [
+          -36.25,
+          -92.75,
+          0.25
+        ],
+        "22": [
+          -35.375,
+          -92.75,
+          0.25
+        ],
+        "23": [
+          -1.5,
+          -90.625,
+          0.25
+        ],
+        "24": [
+          -1.5,
+          -90.625,
+          0.25
+        ],
+        "25": [
+          -2.25,
+          -88.75,
+          0.25
+        ],
+        "26": [
+          -2.25,
+          -88.75,
+          0.25
+        ],
+        "27": [
+          -1.5,
+          -88.625,
+          0.25
+        ],
+        "28": [
+          -1.5,
+          -88.625,
+          0.25
+        ],
+        "29": [
+          13.625,
+          -87,
+          0.25
+        ],
+        "30": [
+          9,
+          -89.75,
+          0.25
+        ],
+        "31": [
+          7.5,
+          -90.75,
+          0.25
+        ],
+        "32": [
+          8.75,
+          -100.125,
+          0.25
+        ],
+        "33": [
+          0.25,
+          -99.375,
+          0.25
+        ],
+        "34": [
+          -8.25,
+          -101,
+          0.25
+        ],
+        "35": [
+          -8.75,
+          -101,
+          0.25
+        ],
+        "36": [
+          -9.5,
+          -104.25,
+          0.25
+        ],
+        "37": [
+          -21.375,
+          -104.25,
+          0.25
+        ],
+        "38": [
+          -22.125,
+          -108.375,
+          0.25
+        ],
+        "39": [
+          -22.125,
+          -108.375,
+          0.25
+        ],
+        "40": [
+          -31.125,
+          -92.75,
+          0.25
+        ],
+        "41": [
+          -30.875,
+          -92.75,
+          0.25
+        ],
+        "42": [
+          -30.375,
+          -93.375,
+          0.25
+        ],
+        "43": [
+          -31.625,
+          -93.375,
+          0.25
+        ],
+        "44": [
+          3.375,
+          -36.75,
+          0.25
+        ],
+        "45": [
+          7,
+          -36.75,
+          0.25
+        ],
+        "46": [
+          9.125,
+          -40.5,
+          0.25
+        ],
+        "47": [
+          9.25,
+          -40.5,
+          0.25
+        ],
+        "48": [
+          9,
+          -43.25,
+          0.25
+        ],
+        "49": [
+          7.5,
+          -43.75,
+          0.25
+        ],
+        "50": [
+          8.75,
+          -33.5,
+          0.25
+        ],
+        "51": [
+          2.25,
+          -31.75,
+          0.25
+        ],
+        "52": [
+          0.75,
+          -31,
+          0.25
+        ],
+        "53": [
+          0.75,
+          -31.5,
+          0.25
+        ],
+        "54": [
+          -9.5,
+          -32.5,
+          0.25
+        ],
+        "55": [
+          -12.75,
+          -32.5,
+          0.25
+        ],
+        "56": [
+          -13,
+          -36.5,
+          0.25
+        ],
+        "57": [
+          -13,
+          -36.5,
+          0.25
+        ],
+        "58": [
+          -12.5,
+          -39.75,
+          0.25
+        ],
+        "59": [
+          -12.5,
+          -39.75,
+          0.25
+        ],
+        "60": [
+          -13.5,
+          -42.75,
+          0.25
+        ],
+        "61": [
+          -13.5,
+          -42.75,
+          0.25
+        ],
+        "62": [
+          0,
+          0,
+          1
+        ],
+        "63": [
+          0,
+          0,
+          1
+        ],
+        "64": [
+          0,
+          0,
+          1
+        ],
+        "65": [
+          0,
+          0,
+          1
+        ],
+        "66": [
+          0,
+          0,
+          1
+        ],
+        "67": [
+          0,
+          0,
+          1
+        ],
+        "68": [
+          0,
+          0,
+          1
+        ],
+        "69": [
+          0,
+          0,
+          1
+        ],
+        "70": [
+          0,
+          0,
+          1
+        ],
+        "71": [
+          0,
+          0,
+          1
+        ],
+        "72": [
+          0,
+          0,
+          1
+        ]
+      }
     },
     "cbsmc": {
       "frames": [
-        "effects_game/cbsmc/0000.png",
-        "effects_game/cbsmc/0001.png",
-        "effects_game/cbsmc/0002.png",
-        "effects_game/cbsmc/0003.png",
-        "effects_game/cbsmc/0004.png",
-        "effects_game/cbsmc/0005.png",
-        "effects_game/cbsmc/0006.png",
-        "effects_game/cbsmc/0007.png",
-        "effects_game/cbsmc/0008.png",
-        "effects_game/cbsmc/0009.png",
-        "effects_game/cbsmc/0010.png",
-        "effects_game/cbsmc/0011.png",
-        "effects_game/cbsmc/0012.png",
-        "effects_game/cbsmc/0013.png",
-        "effects_game/cbsmc/0014.png",
-        "effects_game/cbsmc/0015.png",
-        "effects_game/cbsmc/0016.png",
-        "effects_game/cbsmc/0017.png",
-        "effects_game/cbsmc/0018.png",
-        "effects_game/cbsmc/0019.png",
-        "effects_game/cbsmc/0020.png",
-        "effects_game/cbsmc/0021.png",
-        "effects_game/cbsmc/0022.png",
-        "effects_game/cbsmc/0023.png",
-        "effects_game/cbsmc/0024.png",
-        "effects_game/cbsmc/0025.png",
-        "effects_game/cbsmc/0026.png",
-        "effects_game/cbsmc/0027.png",
-        "effects_game/cbsmc/0028.png",
-        "effects_game/cbsmc/0029.png",
-        "effects_game/cbsmc/0030.png",
-        "effects_game/cbsmc/0031.png",
-        "effects_game/cbsmc/0032.png",
-        "effects_game/cbsmc/0033.png",
-        "effects_game/cbsmc/0034.png",
-        "effects_game/cbsmc/0035.png",
-        "effects_game/cbsmc/0036.png",
-        "effects_game/cbsmc/0037.png",
-        "effects_game/cbsmc/0038.png",
-        "effects_game/cbsmc/0039.png"
+        "pixels/d264d67e964f09a68db3879ef038dd18.png",
+        "pixels/899a510c0b7c5fa303993ef0bc281ca8.png",
+        "pixels/45fb69fa4f313633bfb300a1a5f90505.png",
+        "pixels/3f910414adf7e93f9ea5995397d4f69b.png",
+        "pixels/6a940fb539866633200c19a7f82d0d27.png",
+        "pixels/ace5f29f2ce62fde16e788abed1f9372.png",
+        "pixels/a4615523c33ea89f156576f86bedad13.png",
+        "pixels/7bfe91dd67698b80096b1da1dbc7ef2f.png",
+        "pixels/82141d945cca7dccf0dc72631d594d37.png",
+        "pixels/53d386ebc35873c108399522976a56cd.png",
+        "pixels/1ee6f18e5791bc17d1de8ce72828294f.png",
+        "pixels/0596c2852d4faaaae76ab05e2f449bff.png",
+        "pixels/0596c2852d4faaaae76ab05e2f449bff.png",
+        "pixels/48a0c7d85710915e41123b149c3f1a50.png",
+        "pixels/48a0c7d85710915e41123b149c3f1a50.png",
+        "pixels/1354393ad18bbb47c13f59fa4897b525.png",
+        "pixels/1354393ad18bbb47c13f59fa4897b525.png",
+        "pixels/1ee6f18e5791bc17d1de8ce72828294f.png",
+        "pixels/1ee6f18e5791bc17d1de8ce72828294f.png",
+        "pixels/0596c2852d4faaaae76ab05e2f449bff.png",
+        "pixels/0596c2852d4faaaae76ab05e2f449bff.png",
+        "pixels/48a0c7d85710915e41123b149c3f1a50.png",
+        "pixels/48a0c7d85710915e41123b149c3f1a50.png",
+        "pixels/1354393ad18bbb47c13f59fa4897b525.png",
+        "pixels/1354393ad18bbb47c13f59fa4897b525.png",
+        "pixels/1ee6f18e5791bc17d1de8ce72828294f.png",
+        "pixels/1ee6f18e5791bc17d1de8ce72828294f.png",
+        "pixels/0596c2852d4faaaae76ab05e2f449bff.png",
+        "pixels/0596c2852d4faaaae76ab05e2f449bff.png",
+        "pixels/48a0c7d85710915e41123b149c3f1a50.png",
+        "pixels/48a0c7d85710915e41123b149c3f1a50.png",
+        "pixels/1354393ad18bbb47c13f59fa4897b525.png",
+        "pixels/1354393ad18bbb47c13f59fa4897b525.png",
+        "pixels/b88c80f934fe186029c036ce00a15f29.png",
+        "pixels/b88c80f934fe186029c036ce00a15f29.png",
+        "pixels/4634ee54e2159ce2b3c3954fd1d8c898.png",
+        "pixels/4634ee54e2159ce2b3c3954fd1d8c898.png",
+        "pixels/1e89266b0466189c0a3e8f90164a1347.png",
+        "pixels/1e89266b0466189c0a3e8f90164a1347.png",
+        "pixels/blank.png"
       ],
       "fps": 30,
       "loop": false,
       "source_ffdec_dir": "sprites/DefineSprite_581_naruto_fla.元件13_16",
       "source_library": "元件/mc_0009",
       "visual_offset": [
-        0,
-        0
+        103.83,
+        29.92
       ],
-      "visual_offset_mirrors_with_facing": true
+      "visual_offset_mirrors_with_facing": true,
+      "flash_offsets": {
+        "1": [
+          121.5,
+          82.25,
+          0.5
+        ],
+        "2": [
+          110.75,
+          64.0,
+          0.5
+        ],
+        "3": [
+          110.75,
+          59.75,
+          0.5
+        ],
+        "4": [
+          127.75,
+          54.75,
+          0.5
+        ],
+        "5": [
+          128.25,
+          50.5,
+          0.5
+        ],
+        "6": [
+          125.75,
+          46.75,
+          0.5
+        ],
+        "7": [
+          126.0,
+          42.25,
+          0.5
+        ],
+        "8": [
+          123.0,
+          55.75,
+          0.5
+        ],
+        "9": [
+          123.25,
+          51.75,
+          0.5
+        ],
+        "10": [
+          123.75,
+          48.0,
+          0.5
+        ],
+        "11": [
+          109.0,
+          29.25,
+          0.5
+        ],
+        "12": [
+          109.0,
+          29.25,
+          0.5
+        ],
+        "13": [
+          130.5,
+          28.75,
+          0.5
+        ],
+        "14": [
+          130.5,
+          28.75,
+          0.5
+        ],
+        "15": [
+          127.25,
+          29.25,
+          0.5
+        ],
+        "16": [
+          127.25,
+          29.25,
+          0.5
+        ],
+        "17": [
+          123.75,
+          48.0,
+          0.5
+        ],
+        "18": [
+          123.75,
+          48.0,
+          0.5
+        ],
+        "19": [
+          109.0,
+          29.25,
+          0.5
+        ],
+        "20": [
+          109.0,
+          29.25,
+          0.5
+        ],
+        "21": [
+          130.5,
+          28.75,
+          0.5
+        ],
+        "22": [
+          130.5,
+          28.75,
+          0.5
+        ],
+        "23": [
+          127.25,
+          29.25,
+          0.5
+        ],
+        "24": [
+          127.25,
+          29.25,
+          0.5
+        ],
+        "25": [
+          123.75,
+          48.0,
+          0.5
+        ],
+        "26": [
+          123.75,
+          48.0,
+          0.5
+        ],
+        "27": [
+          109.0,
+          29.25,
+          0.5
+        ],
+        "28": [
+          109.0,
+          29.25,
+          0.5
+        ],
+        "29": [
+          130.5,
+          28.75,
+          0.5
+        ],
+        "30": [
+          130.5,
+          28.75,
+          0.5
+        ],
+        "31": [
+          127.25,
+          29.25,
+          0.5
+        ],
+        "32": [
+          127.25,
+          29.25,
+          0.5
+        ],
+        "33": [
+          103.0,
+          81.0,
+          0.5
+        ],
+        "34": [
+          103.0,
+          81.0,
+          0.5
+        ],
+        "35": [
+          50.5,
+          82.75,
+          0.5
+        ],
+        "36": [
+          50.5,
+          82.75,
+          0.5
+        ],
+        "37": [
+          139.5,
+          81.0,
+          0.5
+        ]
+      },
+      "pixel_offsets": {
+        "0": [
+          121.375,
+          86.25,
+          0.25
+        ],
+        "1": [
+          121.625,
+          82.5,
+          0.25
+        ],
+        "2": [
+          110.75,
+          64.375,
+          0.25
+        ],
+        "3": [
+          110.375,
+          59.875,
+          0.25
+        ],
+        "4": [
+          127.75,
+          54.875,
+          0.25
+        ],
+        "5": [
+          128.25,
+          50.5,
+          0.25
+        ],
+        "6": [
+          125.75,
+          47,
+          0.25
+        ],
+        "7": [
+          126.125,
+          42.625,
+          0.25
+        ],
+        "8": [
+          123.25,
+          55.75,
+          0.25
+        ],
+        "9": [
+          123.25,
+          52,
+          0.25
+        ],
+        "10": [
+          123.625,
+          48.375,
+          0.25
+        ],
+        "11": [
+          109.125,
+          29.5,
+          0.25
+        ],
+        "12": [
+          109.125,
+          29.5,
+          0.25
+        ],
+        "13": [
+          130.625,
+          28.625,
+          0.25
+        ],
+        "14": [
+          130.625,
+          28.625,
+          0.25
+        ],
+        "15": [
+          127.125,
+          29.5,
+          0.25
+        ],
+        "16": [
+          127.125,
+          29.5,
+          0.25
+        ],
+        "17": [
+          123.625,
+          48.375,
+          0.25
+        ],
+        "18": [
+          123.625,
+          48.375,
+          0.25
+        ],
+        "19": [
+          109.125,
+          29.5,
+          0.25
+        ],
+        "20": [
+          109.125,
+          29.5,
+          0.25
+        ],
+        "21": [
+          130.625,
+          28.625,
+          0.25
+        ],
+        "22": [
+          130.625,
+          28.625,
+          0.25
+        ],
+        "23": [
+          127.125,
+          29.5,
+          0.25
+        ],
+        "24": [
+          127.125,
+          29.5,
+          0.25
+        ],
+        "25": [
+          123.625,
+          48.375,
+          0.25
+        ],
+        "26": [
+          123.625,
+          48.375,
+          0.25
+        ],
+        "27": [
+          109.125,
+          29.5,
+          0.25
+        ],
+        "28": [
+          109.125,
+          29.5,
+          0.25
+        ],
+        "29": [
+          130.625,
+          28.625,
+          0.25
+        ],
+        "30": [
+          130.625,
+          28.625,
+          0.25
+        ],
+        "31": [
+          127.125,
+          29.5,
+          0.25
+        ],
+        "32": [
+          127.125,
+          29.5,
+          0.25
+        ],
+        "33": [
+          103.125,
+          81,
+          0.25
+        ],
+        "34": [
+          103.125,
+          81,
+          0.25
+        ],
+        "35": [
+          50.625,
+          82.75,
+          0.25
+        ],
+        "36": [
+          50.625,
+          82.75,
+          0.25
+        ],
+        "37": [
+          140.125,
+          81,
+          0.25
+        ],
+        "38": [
+          140.125,
+          81,
+          0.25
+        ],
+        "39": [
+          0,
+          0,
+          1
+        ]
+      }
     },
     "kj2mc": {
       "frames": [
-        "effects_game/kj2mc/0000.png",
-        "effects_game/kj2mc/0001.png",
-        "effects_game/kj2mc/0002.png",
-        "effects_game/kj2mc/0003.png",
-        "effects_game/kj2mc/0004.png",
-        "effects_game/kj2mc/0005.png",
-        "effects_game/kj2mc/0006.png",
-        "effects_game/kj2mc/0007.png",
-        "effects_game/kj2mc/0008.png",
-        "effects_game/kj2mc/0009.png",
-        "effects_game/kj2mc/0010.png",
-        "effects_game/kj2mc/0011.png",
-        "effects_game/kj2mc/0012.png",
-        "effects_game/kj2mc/0013.png",
-        "effects_game/kj2mc/0014.png",
-        "effects_game/kj2mc/0015.png",
-        "effects_game/kj2mc/0016.png",
-        "effects_game/kj2mc/0017.png",
-        "effects_game/kj2mc/0018.png",
-        "effects_game/kj2mc/0019.png",
-        "effects_game/kj2mc/0020.png",
-        "effects_game/kj2mc/0021.png",
-        "effects_game/kj2mc/0022.png",
-        "effects_game/kj2mc/0023.png",
-        "effects_game/kj2mc/0024.png",
-        "effects_game/kj2mc/0025.png",
-        "effects_game/kj2mc/0026.png",
-        "effects_game/kj2mc/0027.png",
-        "effects_game/kj2mc/0028.png",
-        "effects_game/kj2mc/0029.png",
-        "effects_game/kj2mc/0030.png",
-        "effects_game/kj2mc/0031.png",
-        "effects_game/kj2mc/0032.png",
-        "effects_game/kj2mc/0033.png",
-        "effects_game/kj2mc/0034.png",
-        "effects_game/kj2mc/0035.png"
+        "pixels/26fe6b9aa08cfe5a3bf97c9c9491ab8a.png",
+        "pixels/26fe6b9aa08cfe5a3bf97c9c9491ab8a.png",
+        "pixels/26fe6b9aa08cfe5a3bf97c9c9491ab8a.png",
+        "pixels/26fe6b9aa08cfe5a3bf97c9c9491ab8a.png",
+        "pixels/3faa6c075bdfb95b121b091fc23b44e9.png",
+        "pixels/3faa6c075bdfb95b121b091fc23b44e9.png",
+        "pixels/2f7f60b3ca5285a15cba7fee1d5d1b58.png",
+        "pixels/2f7f60b3ca5285a15cba7fee1d5d1b58.png",
+        "pixels/2f7f60b3ca5285a15cba7fee1d5d1b58.png",
+        "pixels/4cff7a3505b314d62f83c4b9f024e252.png",
+        "pixels/4cff7a3505b314d62f83c4b9f024e252.png",
+        "pixels/29638465aca840670bc0c558f0a88158.png",
+        "pixels/29638465aca840670bc0c558f0a88158.png",
+        "pixels/ea3a0bf3f4f315042b965edda6b7b6d1.png",
+        "pixels/ea3a0bf3f4f315042b965edda6b7b6d1.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/386b5d644e14a7c16a76272956c02dae.png",
+        "pixels/70af6c614566ed0075ce621705ee6155.png",
+        "pixels/70af6c614566ed0075ce621705ee6155.png",
+        "pixels/69649ef92124869d2e9fbfd4f67e3ce0.png",
+        "pixels/69649ef92124869d2e9fbfd4f67e3ce0.png",
+        "pixels/b47a9dc47b5aaf210b8e4c13ee216156.png",
+        "pixels/b47a9dc47b5aaf210b8e4c13ee216156.png",
+        "pixels/ec959e59393ee4c501a08e74e9103623.png",
+        "pixels/ec959e59393ee4c501a08e74e9103623.png",
+        "pixels/0bbb52c4e126b3a2363c7a6a211b89e3.png",
+        "pixels/0bbb52c4e126b3a2363c7a6a211b89e3.png",
+        "pixels/blank.png",
+        "pixels/blank.png"
       ],
       "fps": 30,
       "loop": false,
       "source_ffdec_dir": "sprites/DefineSprite_236_naruto_fla.鸣人__砍技2副本2_8",
       "source_library": "元件/mc_0035",
       "visual_offset": [
-        0,
-        0
+        -5,
+        -30.95
       ],
-      "visual_offset_mirrors_with_facing": true
+      "visual_offset_mirrors_with_facing": true,
+      "flash_offsets": {
+        "1": [
+          3.5,
+          -22.0,
+          0.5
+        ],
+        "2": [
+          3.5,
+          -22.0,
+          0.5
+        ],
+        "3": [
+          3.5,
+          -22.0,
+          0.5
+        ],
+        "4": [
+          4.5,
+          -24.0,
+          0.5
+        ],
+        "5": [
+          4.5,
+          -24.0,
+          0.5
+        ],
+        "6": [
+          6.5,
+          -23.0,
+          0.5
+        ],
+        "7": [
+          6.5,
+          -23.0,
+          0.5
+        ],
+        "8": [
+          6.5,
+          -23.0,
+          0.5
+        ],
+        "9": [
+          0.5,
+          -24.0,
+          0.5
+        ],
+        "10": [
+          0.5,
+          -24.0,
+          0.5
+        ],
+        "11": [
+          -7.5,
+          -23.5,
+          0.5
+        ],
+        "12": [
+          -7.5,
+          -23.5,
+          0.5
+        ],
+        "13": [
+          -4.0,
+          -20.5,
+          0.5
+        ],
+        "14": [
+          -4.0,
+          -20.5,
+          0.5
+        ],
+        "15": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "16": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "17": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "18": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "19": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "20": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "21": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "22": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "23": [
+          -6.0,
+          -20.5,
+          0.5
+        ],
+        "24": [
+          -6.0,
+          -18.75,
+          0.5
+        ],
+        "25": [
+          -6.0,
+          -18.75,
+          0.5
+        ],
+        "26": [
+          -6.0,
+          -23.75,
+          0.5
+        ],
+        "27": [
+          -6.0,
+          -23.75,
+          0.5
+        ],
+        "28": [
+          -5.5,
+          -30.75,
+          0.5
+        ],
+        "29": [
+          -5.5,
+          -30.75,
+          0.5
+        ],
+        "30": [
+          -5.0,
+          -39.25,
+          0.5
+        ],
+        "31": [
+          -5.0,
+          -39.25,
+          0.5
+        ],
+        "32": [
+          -6.0,
+          -42.25,
+          0.5
+        ],
+        "33": [
+          -6.0,
+          -42.25,
+          0.5
+        ]
+      },
+      "pixel_offsets": {
+        "0": [
+          3.5,
+          -22,
+          0.25
+        ],
+        "1": [
+          3.5,
+          -22,
+          0.25
+        ],
+        "2": [
+          3.5,
+          -22,
+          0.25
+        ],
+        "3": [
+          3.5,
+          -22,
+          0.25
+        ],
+        "4": [
+          4.5,
+          -24,
+          0.25
+        ],
+        "5": [
+          4.5,
+          -24,
+          0.25
+        ],
+        "6": [
+          6.5,
+          -23,
+          0.25
+        ],
+        "7": [
+          6.5,
+          -23,
+          0.25
+        ],
+        "8": [
+          6.5,
+          -23,
+          0.25
+        ],
+        "9": [
+          0.5,
+          -24,
+          0.25
+        ],
+        "10": [
+          0.5,
+          -24,
+          0.25
+        ],
+        "11": [
+          -7.5,
+          -23.5,
+          0.25
+        ],
+        "12": [
+          -7.5,
+          -23.5,
+          0.25
+        ],
+        "13": [
+          -4,
+          -20.5,
+          0.25
+        ],
+        "14": [
+          -4,
+          -20.5,
+          0.25
+        ],
+        "15": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "16": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "17": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "18": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "19": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "20": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "21": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "22": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "23": [
+          -6,
+          -20.5,
+          0.25
+        ],
+        "24": [
+          -6,
+          -18.625,
+          0.25
+        ],
+        "25": [
+          -6,
+          -18.625,
+          0.25
+        ],
+        "26": [
+          -6,
+          -23.75,
+          0.25
+        ],
+        "27": [
+          -6,
+          -23.75,
+          0.25
+        ],
+        "28": [
+          -5.5,
+          -30.75,
+          0.25
+        ],
+        "29": [
+          -5.5,
+          -30.75,
+          0.25
+        ],
+        "30": [
+          -5,
+          -39.25,
+          0.25
+        ],
+        "31": [
+          -5,
+          -39.25,
+          0.25
+        ],
+        "32": [
+          -6,
+          -42.25,
+          0.25
+        ],
+        "33": [
+          -6,
+          -42.25,
+          0.25
+        ],
+        "34": [
+          0,
+          0,
+          1
+        ],
+        "35": [
+          0,
+          0,
+          1
+        ]
+      }
     },
     "kj2mc2": {
       "frames": [
-        "effects_game/kj2mc2/0000.png",
-        "effects_game/kj2mc2/0001.png",
-        "effects_game/kj2mc2/0002.png",
-        "effects_game/kj2mc2/0003.png",
-        "effects_game/kj2mc2/0004.png",
-        "effects_game/kj2mc2/0005.png",
-        "effects_game/kj2mc2/0006.png",
-        "effects_game/kj2mc2/0007.png",
-        "effects_game/kj2mc2/0008.png",
-        "effects_game/kj2mc2/0009.png",
-        "effects_game/kj2mc2/0010.png",
-        "effects_game/kj2mc2/0011.png",
-        "effects_game/kj2mc2/0012.png",
-        "effects_game/kj2mc2/0013.png",
-        "effects_game/kj2mc2/0014.png",
-        "effects_game/kj2mc2/0015.png",
-        "effects_game/kj2mc2/0016.png",
-        "effects_game/kj2mc2/0017.png",
-        "effects_game/kj2mc2/0018.png",
-        "effects_game/kj2mc2/0019.png",
-        "effects_game/kj2mc2/0020.png",
-        "effects_game/kj2mc2/0021.png",
-        "effects_game/kj2mc2/0022.png",
-        "effects_game/kj2mc2/0023.png",
-        "effects_game/kj2mc2/0024.png",
-        "effects_game/kj2mc2/0025.png",
-        "effects_game/kj2mc2/0026.png",
-        "effects_game/kj2mc2/0027.png",
-        "effects_game/kj2mc2/0028.png",
-        "effects_game/kj2mc2/0029.png",
-        "effects_game/kj2mc2/0030.png",
-        "effects_game/kj2mc2/0031.png",
-        "effects_game/kj2mc2/0032.png",
-        "effects_game/kj2mc2/0033.png",
-        "effects_game/kj2mc2/0034.png",
-        "effects_game/kj2mc2/0035.png",
-        "effects_game/kj2mc2/0036.png",
-        "effects_game/kj2mc2/0037.png",
-        "effects_game/kj2mc2/0038.png",
-        "effects_game/kj2mc2/0039.png",
-        "effects_game/kj2mc2/0040.png",
-        "effects_game/kj2mc2/0041.png"
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/17cae76531ee1bd014349e001ad3626c.png",
+        "pixels/b058a577ce5ba69efaabbdd5b513dab5.png",
+        "pixels/b058a577ce5ba69efaabbdd5b513dab5.png",
+        "pixels/2fd2f92b4c71f05e81b0089e3c78ab37.png",
+        "pixels/2fd2f92b4c71f05e81b0089e3c78ab37.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/7e00b9062c97b1d2cb5473ba7b6a824a.png",
+        "pixels/b219f23023e174f67d5092a5062e34d3.png",
+        "pixels/b219f23023e174f67d5092a5062e34d3.png",
+        "pixels/69649ef92124869d2e9fbfd4f67e3ce0.png",
+        "pixels/69649ef92124869d2e9fbfd4f67e3ce0.png",
+        "pixels/b47a9dc47b5aaf210b8e4c13ee216156.png",
+        "pixels/b47a9dc47b5aaf210b8e4c13ee216156.png",
+        "pixels/ec959e59393ee4c501a08e74e9103623.png",
+        "pixels/ec959e59393ee4c501a08e74e9103623.png",
+        "pixels/0bbb52c4e126b3a2363c7a6a211b89e3.png",
+        "pixels/0bbb52c4e126b3a2363c7a6a211b89e3.png",
+        "pixels/blank.png",
+        "pixels/blank.png",
+        "pixels/blank.png"
       ],
       "fps": 30,
       "loop": false,
       "source_ffdec_dir": "sprites/DefineSprite_249_naruto_fla.鸣人__砍技2副本_9",
       "source_library": "元件/mc_0034",
       "visual_offset": [
-        0,
-        0
+        -0.5,
+        -29.45
       ],
-      "visual_offset_mirrors_with_facing": true
+      "visual_offset_mirrors_with_facing": true,
+      "flash_offsets": {
+        "1": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "2": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "3": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "4": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "5": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "6": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "7": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "8": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "9": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "10": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "11": [
+          5.0,
+          -20.5,
+          0.5
+        ],
+        "12": [
+          -3.5,
+          -14.0,
+          0.5
+        ],
+        "13": [
+          -3.5,
+          -14.0,
+          0.5
+        ],
+        "14": [
+          -6.5,
+          -19.5,
+          0.5
+        ],
+        "15": [
+          -6.5,
+          -19.5,
+          0.5
+        ],
+        "16": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "17": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "18": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "19": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "20": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "21": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "22": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "23": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "24": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "25": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "26": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "27": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "28": [
+          -7.0,
+          -19.0,
+          0.5
+        ],
+        "29": [
+          -5.0,
+          -18.5,
+          0.5
+        ],
+        "30": [
+          -5.0,
+          -18.5,
+          0.5
+        ],
+        "31": [
+          -7.5,
+          -22.25,
+          0.5
+        ],
+        "32": [
+          -7.5,
+          -22.25,
+          0.5
+        ],
+        "33": [
+          -7.0,
+          -29.25,
+          0.5
+        ],
+        "34": [
+          -7.0,
+          -29.25,
+          0.5
+        ],
+        "35": [
+          -6.5,
+          -37.75,
+          0.5
+        ],
+        "36": [
+          -6.5,
+          -37.75,
+          0.5
+        ],
+        "37": [
+          -7.5,
+          -40.75,
+          0.5
+        ],
+        "38": [
+          -7.5,
+          -40.75,
+          0.5
+        ],
+        "39": [
+          0,
+          0,
+          1
+        ]
+      },
+      "pixel_offsets": {
+        "0": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "1": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "2": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "3": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "4": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "5": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "6": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "7": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "8": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "9": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "10": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "11": [
+          5,
+          -20.5,
+          0.25
+        ],
+        "12": [
+          -3.5,
+          -14,
+          0.25
+        ],
+        "13": [
+          -3.5,
+          -14,
+          0.25
+        ],
+        "14": [
+          -6.5,
+          -19.5,
+          0.25
+        ],
+        "15": [
+          -6.5,
+          -19.5,
+          0.25
+        ],
+        "16": [
+          -7,
+          -19,
+          0.25
+        ],
+        "17": [
+          -7,
+          -19,
+          0.25
+        ],
+        "18": [
+          -7,
+          -19,
+          0.25
+        ],
+        "19": [
+          -7,
+          -19,
+          0.25
+        ],
+        "20": [
+          -7,
+          -19,
+          0.25
+        ],
+        "21": [
+          -7,
+          -19,
+          0.25
+        ],
+        "22": [
+          -7,
+          -19,
+          0.25
+        ],
+        "23": [
+          -7,
+          -19,
+          0.25
+        ],
+        "24": [
+          -7,
+          -19,
+          0.25
+        ],
+        "25": [
+          -7,
+          -19,
+          0.25
+        ],
+        "26": [
+          -7,
+          -19,
+          0.25
+        ],
+        "27": [
+          -7,
+          -19,
+          0.25
+        ],
+        "28": [
+          -7,
+          -19,
+          0.25
+        ],
+        "29": [
+          -5,
+          -18.375,
+          0.25
+        ],
+        "30": [
+          -5,
+          -18.375,
+          0.25
+        ],
+        "31": [
+          -7.5,
+          -22.25,
+          0.25
+        ],
+        "32": [
+          -7.5,
+          -22.25,
+          0.25
+        ],
+        "33": [
+          -7,
+          -29.25,
+          0.25
+        ],
+        "34": [
+          -7,
+          -29.25,
+          0.25
+        ],
+        "35": [
+          -6.5,
+          -37.75,
+          0.25
+        ],
+        "36": [
+          -6.5,
+          -37.75,
+          0.25
+        ],
+        "37": [
+          -7.5,
+          -40.75,
+          0.25
+        ],
+        "38": [
+          -7.5,
+          -40.75,
+          0.25
+        ],
+        "39": [
+          0,
+          0,
+          1
+        ],
+        "40": [
+          0,
+          0,
+          1
+        ],
+        "41": [
+          0,
+          0,
+          1
+        ]
+      }
     }
   }
 }
